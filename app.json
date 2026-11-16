@@ -1,24 +1,24 @@
 {
   "expo": {
     "name": "Final Project",
-    "slug": "cs147l-final-project-starter",
+    "slug": "along",
     "version": "1.0.0",
     "platforms": [
       "ios",
       "android"
     ],
-    "scheme": "cs147lstarter",
+    "scheme": "cs147l-26au-along",
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.cs147lfinalstarter"
+      "bundleIdentifier": "edu.stanford.cs147l.au2026.along"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.example.cs147lfinalstarter"
+      "package": "edu.stanford.cs147l.au2026.along"
     },
     "plugins": [
       "expo-router",
@@ -34,6 +34,17 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "cs147l-26au",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "acc52112-5b9d-43e2-adc5-e5702449fd34"
+      }
     }
   }
 }
