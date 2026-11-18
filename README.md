@@ -1,142 +1,83 @@
-# CS 147L final project starter
+# ALONG
 
-A minimal Expo SDK 58 + TypeScript app with Expo Router.
+ALONG pairs short everyday activities with a companion. This Expo SDK 58 app implements the Simple task in React Native for iOS and Android. From Home, choose Sleepy, Rabbit, or Tabby, then tap **Choose activities** to get three suggestions for your energy level or browse all 18 illustrated activities. Library and History also lead to activity setup. From setup, you can save the activity, read its instructions, change the duration, and start a session.
 
-## Start with Expo Go
+The loop ends with a result and a history entry for completed activities. Completed low-, medium-, and high-energy activities add 5, 8, and 10 familiarity points. Finishing a timed session early or leaving an active session adds zero. Use **Finish** to complete an untimed activity. The app pauses an unfinished session when it goes into the background. The companion, saved activities, familiarity, and completion history use on-device storage. An in-progress session clears when the app process closes.
 
-Use **Node.js 22.23.3** and npm. In this directory, run:
+## Run locally
+
+Open the checkout containing this README. Use Node.js **22.23.3** and npm.
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
-Make sure you have an **SDK 58-compatible Expo Go** app installed on your phone.
-Scan the QR code with your phone and edit `src/app/index.tsx`. Keep the computer
-and phone on the same network. If the network blocks local connections, try
-`npm start -- --tunnel` and follow any CLI setup prompts.
+Scan the QR code with an SDK 58-compatible Expo Go app on a phone on the same network. Run `npm run start:tunnel` if the network blocks local access. Use `npm run android` or `npm run ios` to open the Expo Go target on an emulator or simulator. Use `npm run web` for a quick browser check. Test platform behavior on iOS and Android.
 
-## The two application files
+The catalog, setup, session, and locally saved data need no environment variables. In **Read a little page**, **Find something to read** fetches a credited poem from PoetryDB. A failed request offers a retry, and the activity can proceed without the poem. [Reading API details](docs/backend-next-steps.md#reading-api)
 
-```text
-src/app/_layout.tsx    Router outlet; replace it with your own navigation layout
-src/app/index.tsx      Initial screen; replace it with your own UI
-```
+## Build the native app
 
-Route files go in `src/app/`. Put reusable components, helpers, and API/database
-code outside that directory.
+The teaching team has already configured the ALONG app in `app.json`. Keep the iOS bundle identifier, Android package, Expo owner, slug, URL scheme, and EAS project ID attached to that project. The development client is already in the lockfile.
 
-## Move to your group's development build
-
-**Before shared or EAS builds, the teaching team must configure your group.**
-The `com.example.cs147lfinalstarter` identifiers in `app.json` are placeholders
-for local native builds. The teaching team will push a commit that replaces both `ios.bundleIdentifier` and
-`android.package` with your group's unique identifiers and sets the Expo owner,
-EAS project ID (`extra.eas.projectId`), slug, and URL scheme. Do not register the
-placeholder identifiers for your group's app.
-
-After that configuration, one build leader installs the development client:
+With Android Studio and the Android SDK configured, or with Xcode installed on macOS, run the corresponding command to compile and install a local development build:
 
 ```sh
-npx expo install expo-dev-client
+npm run build:android
+npm run build:ios
 ```
 
-Commit both `package.json` and `package-lock.json`. Teammates pull those changes
-and run `npm ci`. Build and install the matching development app as described
-below, then start its server:
+Once the development app is installed, run `npm run start:dev` and open the device QR code, or press `a` or `i` for an emulator or simulator. Use `npm run start:dev:tunnel` if needed. Rebuild after changing native dependencies or app configuration.
 
-```sh
-npm run start:dev
-```
+### Shared builds with EAS
 
-Scan the QR code to open your installed development app. 
-
-## For build leaders: generate builds
-
-After the teaching team configures your EAS project and you have installed
-`expo-dev-client`, sign in with **your own invited Expo account**:
+Sign in with your invited Expo account and check that `project:info` points to the course's ALONG project. Choose the platform and profile you need.
 
 ```sh
 npx eas-cli@latest login
 npx eas-cli@latest whoami
 npx eas-cli@latest project:info
-```
 
-Confirm that the owner and project are your assigned group. Run only the command
-for the platform and kind of build you need:
-
-```sh
-# Development app for a physical device; loads code from a development server.
+# Development build, which loads code from a development server
 npx eas-cli@latest build --profile development --platform ios
 npx eas-cli@latest build --profile development --platform android
 
-# Standalone preview; bundles the current code for independent testing.
+# Standalone preview, which bundles the app for independent testing
 npx eas-cli@latest build --profile preview --platform ios
 npx eas-cli@latest build --profile preview --platform android
-```
 
-Share the resulting installation link. Physical iOS devices must be registered
-in the class Apple Developer account's provisioning profile, which the teaching team will contact you about.
-
-**One app identity:** The profiles use the same app identifiers. Installing a
-preview replaces the development app on that device. Reinstall the development
-app before returning to `npm run start:dev`.
-
-### Development builds for simulators
-
-An iPhone build cannot run in an iOS Simulator. For a simulator development app,
-use the separate profile, then install the completed simulator build:
-
-```sh
+# iOS Simulator development build
 npx eas-cli@latest build --profile development-simulator --platform ios
 npx eas-cli@latest build:run --platform ios
 ```
 
-Select the simulator build when prompted, then use `npm run start:dev` and press
-`i`. For Android, install the development APK on your emulator and press `a`.
+The preview profile produces an Android APK. A physical iOS device must be registered in the class Apple Developer provisioning profile. Development and preview share an app identity, so preview replaces the development app on the device. Reinstall the development app before connecting to Metro again. Keep credentials and signing files out of Git.
 
-Alternatively, with the native development tools installed and your group's
-configuration ready, build and install locally:
+## Where to make changes
 
-```sh
-npx expo run:ios
-npx expo run:android
-```
+| Change                                | Files                                                                                                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a screen or change navigation     | [src/app/](src/app/) contains Expo Router entry points. Screen implementations live in [src/screens/](src/screens/). Discovery starts at `/discover`, Library and History live under it, and setup uses `/activity/[id]`.                                                                   |
+| Edit an activity or its art           | Edit [activities.ts](src/data/activities.ts) for titles, energy, defaults, materials, and steps. Keep existing IDs stable for saved items and history. Pair each new ID with its illustration entries in [assets.ts](src/theme/assets.ts), which references [assets/along/](assets/along/). |
+| Change suggestions or library filters | Edit [discovery.ts](src/domain/discovery.ts). Refresh draws a replacement set and Undo restores the previous set for the current energy.                                                                                                                                                    |
+| Change timing or familiarity          | Edit [session.ts](src/domain/session.ts) for elapsed time, completion, and reward values. [DurationEditor.tsx](src/components/DurationEditor.tsx) handles the time entry. The valid setting is 15–3,600 whole seconds or `null` for **No timer**.                                           |
+| Change profile or storage             | [AlongProvider.tsx](src/state/AlongProvider.tsx) connects AsyncStorage, app lifecycle, and session state. [profile.ts](src/domain/profile.ts) parses saved data and records completion once per session ID.                                                                                 |
+| Change the optional poem              | [ReadingCard.tsx](src/components/ReadingCard.tsx) renders the request states. [poetry.ts](src/services/poetry.ts) fetches and validates the response.                                                                                                                                       |
 
-These commands compile native apps. They differ from `npm run ios` and
-`npm run android`, which open Expo Go. Rebuild your development app after adding
-native libraries or changing native configuration.
-
-## Replace the placeholder branding
-
-Change `expo.name` in `app.json`. Replace `assets/icon.png`,
-`assets/adaptive-icon.png`, and `assets/splash-icon.png` with your own PNGs. The
-included images are all 1024 x 1024; the app icon is opaque and the adaptive/splash
-images have transparent backgrounds. Adjust the splash plugin's background color
-and image width in `app.json` as needed.
-
-Verify the installed icon and splash screen in a **preview build**. Rebuild after
-changing these native assets.
-
-## Checks and credentials
+## Verify changes
 
 ```sh
+npm test
 npm run typecheck
 npx expo install --check
 npx expo-doctor@latest
 ```
 
-Keep passwords, signing files, and server-side keys out of the repository.
+See [Testing the Simple task](docs/testing.md) for checks, a device walkthrough, and the current verification status.
 
-## Reference
+## Final project scope
 
-- [Expo CLI launch targets](https://docs.expo.dev/more/expo-cli/)
-- [Start developing and Expo Go sign-in](https://docs.expo.dev/get-started/start-developing/)
-- [SDK 58 release notes and tunnels](https://expo.dev/changelog/sdk-58)
-- [Expo Router setup](https://docs.expo.dev/router/installation/)
-- [Development builds](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Build profiles](https://docs.expo.dev/build/eas-json/)
-- [iOS Simulator builds](https://docs.expo.dev/build-reference/simulators/)
-- [Internal distribution](https://docs.expo.dev/build/internal-distribution/)
-- [Splash screen and app icon](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/)
-- [Environment variables](https://docs.expo.dev/guides/environment-variables/)
+The room and garden scenes use labeled sample photos. AR, audio, invitations, My Day, and companion unlocks are outside this slice. Supabase accounts and synchronized data are pending, along with the other team flows and an independently installable course preview. See the [CS 147L final project requirements](https://docs.google.com/document/d/1JYTKLeSa6cYHQ8Osds0tUg7I2VA52CppNQjR1blsymc/edit?tab=t.0#heading=h.at6o2fr2z837) and [Backend next steps](docs/backend-next-steps.md).
+
+Codex helped implement the Simple task from the user-approved prototype and artwork, including the React Native screens, application logic, and tests.

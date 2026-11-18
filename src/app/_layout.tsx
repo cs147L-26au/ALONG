@@ -1,5 +1,41 @@
-import { Slot } from "expo-router";
+import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import * as SplashScreen from "expo-splash-screen";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AlongProvider } from "../state/AlongProvider";
+import { fontAssets } from "../theme/assets";
+import { colors } from "../theme/theme";
 
+void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
-  return <Slot />;
+  const [loaded, error] = useFonts({
+    Inter: fontAssets.inter,
+    Lora: fontAssets.lora,
+  });
+  useEffect(() => {
+    if (loaded || error) void SplashScreen.hideAsync();
+  }, [loaded, error]);
+  if (!loaded && !error) return null;
+  return (
+    <SafeAreaProvider>
+      <AlongProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.paper },
+            animation: "slide_from_right",
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="discover" />
+          <Stack.Screen name="activity/[id]" />
+          <Stack.Screen name="session" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="result" options={{ gestureEnabled: false }} />
+        </Stack>
+      </AlongProvider>
+    </SafeAreaProvider>
+  );
 }
