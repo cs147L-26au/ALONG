@@ -30,6 +30,14 @@ npm run build:ios
 
 Once the development app is installed, run `npm run start:dev` and open the device QR code, or press `a` or `i` for an emulator or simulator. Use `npm run start:dev:tunnel` if needed. Rebuild after changing native dependencies or app configuration.
 
+### Local Android release APK
+
+```sh
+npx expo run:android --variant release
+```
+
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. It bundles JavaScript and assets for testing without Metro and uses a local debug signature. Use the EAS preview profile below for the course build.
+
 ### Shared builds with EAS
 
 Sign in with your invited Expo account and check that `project:info` points to the course's ALONG project. Choose the platform and profile you need.
@@ -78,6 +86,6 @@ See [Testing the Simple task](docs/testing.md) for checks, a device walkthrough,
 
 ## Final project scope
 
-The room and garden scenes use labeled sample photos. AR, audio, invitations, My Day, and companion unlocks are outside this slice. Supabase accounts and synchronized data are pending, along with the other team flows and an independently installable course preview. See the [CS 147L final project requirements](https://docs.google.com/document/d/1JYTKLeSa6cYHQ8Osds0tUg7I2VA52CppNQjR1blsymc/edit?tab=t.0#heading=h.at6o2fr2z837) and [Backend next steps](docs/backend-next-steps.md).
+The room and garden scenes use labeled sample photos. AR, audio, invitations, My Day, and companion unlocks are outside this slice. A local Android release APK has been built, installed, and launched on an emulator. The shared course EAS previews, Supabase accounts and synchronized data, and other team flows are pending. See the [CS 147L final project requirements](https://docs.google.com/document/d/1JYTKLeSa6cYHQ8Osds0tUg7I2VA52CppNQjR1blsymc/edit?tab=t.0#heading=h.at6o2fr2z837) and [Backend next steps](docs/backend-next-steps.md).
 
 Codex helped implement the Simple task from the user-approved prototype and artwork, including the React Native screens, application logic, and tests.
