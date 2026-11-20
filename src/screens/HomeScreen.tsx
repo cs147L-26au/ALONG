@@ -1,12 +1,21 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import {
   Image,
-  ImageBackground,
+  Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from "react-native";
-import { Button, Icon, Page, Text } from "../components/ui";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
+import { HomeCompanion, useReducedMotion } from "../components/HomeCompanion";
+import { Button, Text } from "../components/ui";
 import { useAlong } from "../state/AlongProvider";
 import {
   companionAssets,
@@ -14,184 +23,436 @@ import {
   sceneAssets,
   type CompanionId,
 } from "../theme/assets";
-import { colors, shared } from "../theme/theme";
+import { colors } from "../theme/theme";
 
 const companions: CompanionId[] = ["sleepy", "rabbit", "tabby"];
+
+// Original inline symbols from the running Figma prototype.
+function HomeSymbol({
+  name,
+}: {
+  name: "previous" | "next" | "camera" | "expand";
+}) {
+  const paths = {
+    previous: "m15 5-7 7 7 7",
+    next: "m9 5 7 7-7 7",
+    camera: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+    expand: "M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6",
+  };
+  return (
+    <Svg
+      width={name === "camera" ? 23 : 24}
+      height={name === "camera" ? 23 : 24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={colors.text}
+      strokeWidth={name === "previous" || name === "next" ? 2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Path d={paths[name]} />
+    </Svg>
+  );
+}
+
 export default function HomeScreen() {
   const router = useRouter();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { profile, selectCompanion, beginDiscovery, storageError } = useAlong();
+  const [placeholder, setPlaceholder] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
   const current = companions.indexOf(profile.companion);
+  const companion = companionAssets[profile.companion];
+  const contentWidth = Math.min(width - insets.left - insets.right, 600);
+  const viewportHeight = Math.min(height - insets.top - insets.bottom, 844);
+  const gutter = contentWidth <= 350 ? Math.max(10, contentWidth * 0.033) : 16;
+  const gap = Math.max(10, Math.min(viewportHeight * 0.016, 16));
+  const bottomPadding = Math.max(22, Math.min(viewportHeight * 0.065, 62));
+  const artSize = viewportHeight <= 735 ? 52 : 73;
+  const sceneWidth = contentWidth - gutter * 2 - 2;
+  const sceneHeight = Math.max(
+    Math.max(210, Math.min(viewportHeight * 0.43, 400)),
+    viewportHeight - 60 - 4 - bottomPadding - gap - (artSize + 40) - 58,
+  );
+  // Match object-fit: cover and object-position: center 59% from Figma.
+  const roomScale = Math.max(sceneWidth / 700, sceneHeight / 1244);
   const choose = (offset: number) =>
     selectCompanion(
       companions[(current + offset + companions.length) % companions.length],
     );
+  const actions = [
+    {
+      label: "Activities",
+      image: companion.activities,
+      style: styles.activities,
+      onPress: () => {
+        beginDiscovery();
+        router.push("/discover");
+      },
+    },
+    {
+      label: `Invite ${companion.name}`,
+      image: companion.invite,
+      style: styles.invite,
+      onPress: () => setPlaceholder(`Invite ${companion.name}`),
+    },
+    {
+      label: "My day",
+      image: companion.chat,
+      style: styles.myDay,
+      onPress: () => setPlaceholder("My day"),
+    },
+  ];
+
   return (
-    <Page>
-      <View style={[shared.row, { justifyContent: "space-between" }]}>
-        <View style={shared.row}>
-          <Image source={navigationAssets.logo} style={styles.logo} />
-          <Text style={styles.brand}>ALONG</Text>
-        </View>
-        <View
-          accessible
-          accessibilityLabel={`${profile.familiarity} total familiarity`}
-          style={styles.score}
-        >
-          <Icon name="paw" size={21} />
-          <Text style={{ fontWeight: "600" }}>{profile.familiarity}</Text>
-        </View>
-      </View>
-      <Text variant="title" accessibilityRole="header">
-        What would you like to do today?
-      </Text>
-      <View style={styles.sceneCard}>
-        <ImageBackground
-          source={sceneAssets.window}
-          style={styles.scene}
-          imageStyle={styles.sceneImage}
-        >
-          <View style={styles.sample}>
-            <Text variant="small">Sample room</Text>
-          </View>
-          <View style={styles.group}>
-            {companions.map((id, index) => (
+    <SafeAreaView style={styles.page}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.content}>
+          <View style={[styles.header, width <= 350 && styles.compactHeader]}>
+            <View style={[styles.brandGroup, width <= 350 && { gap: 5 }]}>
+              <Image
+                source={navigationAssets.logo}
+                style={[styles.logo, width <= 350 && { width: 40, height: 40 }]}
+                accessible={false}
+              />
+              <Text
+                accessibilityRole="header"
+                accessibilityLabel="ALONG home"
+                style={[styles.brand, width <= 350 && { fontSize: 26 }]}
+              >
+                ALONG
+              </Text>
+            </View>
+            <View style={[styles.headerTools, width <= 350 && { gap: 4 }]}>
               <Pressable
-                key={id}
-                onPress={() => selectCompanion(id)}
                 accessibilityRole="button"
-                accessibilityLabel={`Choose ${companionAssets[id].name} as your companion`}
-                accessibilityState={{ selected: profile.companion === id }}
-                style={[
-                  styles.pet,
-                  {
-                    left: `${index * 31}%`,
-                    bottom: profile.companion === id ? 10 : 56,
-                    zIndex: profile.companion === id ? 2 : 1,
-                  },
+                accessibilityLabel="Camera preview"
+                onPress={() => setPlaceholder("Camera preview")}
+                style={[styles.camera, width <= 350 && { width: 44 }]}
+              >
+                <HomeSymbol name="camera" />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Friends"
+                onPress={() => setPlaceholder("Friends")}
+                style={({ pressed }) => [
+                  styles.friends,
+                  width <= 350 && { paddingHorizontal: 8 },
+                  pressed && styles.pressed,
                 ]}
               >
                 <Image
-                  source={companionAssets[id].body}
-                  style={[
-                    styles.petArt,
-                    profile.companion !== id && styles.backgroundPet,
-                  ]}
+                  source={navigationAssets.library}
+                  style={styles.friendsArt}
+                  accessible={false}
                 />
+                <Text
+                  style={[
+                    styles.friendsLabel,
+                    width <= 350 && { fontSize: 15 },
+                  ]}
+                >
+                  Friends
+                </Text>
               </Pressable>
-            ))}
-          </View>
-        </ImageBackground>
-        <View style={styles.companionControl}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Previous companion"
-            onPress={() => choose(-1)}
-            style={styles.arrow}
-          >
-            <View style={{ transform: [{ rotate: "180deg" }] }}>
-              <Icon name="chevron" />
             </View>
-          </Pressable>
-          <View style={{ flex: 1, alignItems: "center" }}>
-            <Text variant="small">Choose your companion</Text>
-            <Text style={{ fontWeight: "600" }}>
-              {companionAssets[profile.companion].name}
-            </Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Next companion"
-            onPress={() => choose(1)}
-            style={styles.arrow}
+          <View
+            style={[
+              styles.body,
+              { paddingHorizontal: gutter, paddingBottom: bottomPadding, gap },
+            ]}
           >
-            <Icon name="chevron" />
-          </Pressable>
+            <View style={styles.sceneCard}>
+              <View style={{ height: sceneHeight, overflow: "hidden" }}>
+                <Image
+                  source={sceneAssets.window}
+                  accessibilityLabel="Room photograph"
+                  style={{
+                    position: "absolute",
+                    width: 700 * roomScale,
+                    height: 1244 * roomScale,
+                    left: (sceneWidth - 700 * roomScale) / 2,
+                    top: (sceneHeight - 1244 * roomScale) * 0.59,
+                  }}
+                />
+                <View style={styles.previewBadge}>
+                  <Text style={styles.previewLabel}>AR preview</Text>
+                </View>
+                {companions.map((id, index) => (
+                  <HomeCompanion
+                    key={id}
+                    id={id}
+                    selected={profile.companion === id}
+                    next={index === (current + 1) % companions.length}
+                    sceneWidth={sceneWidth}
+                    sceneHeight={sceneHeight}
+                    reducedMotion={reducedMotion}
+                    onSelect={() => selectCompanion(id)}
+                  />
+                ))}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Expand scene"
+                  onPress={() => setPlaceholder("Expand scene")}
+                  style={styles.expand}
+                >
+                  <HomeSymbol name="expand" />
+                </Pressable>
+              </View>
+              <View style={styles.companionControl}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Previous companion"
+                  onPress={() => choose(-1)}
+                  style={styles.arrow}
+                >
+                  <HomeSymbol name="previous" />
+                </Pressable>
+                <View style={styles.caption}>
+                  <Text style={styles.companionHint}>
+                    Choose your companion
+                  </Text>
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={styles.companionName}
+                  >
+                    {companion.name}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next companion"
+                  onPress={() => choose(1)}
+                  style={styles.arrow}
+                >
+                  <HomeSymbol name="next" />
+                </Pressable>
+              </View>
+            </View>
+            <View
+              style={[
+                styles.actions,
+                { gap: Math.max(6, Math.min(contentWidth * 0.02, 10)) },
+              ]}
+            >
+              {actions.map((action) => (
+                <Pressable
+                  key={action.label}
+                  accessibilityRole="button"
+                  accessibilityLabel={action.label}
+                  onPress={action.onPress}
+                  style={({ pressed }) => [
+                    styles.action,
+                    action.style,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Image
+                    source={action.image}
+                    style={{
+                      width: artSize,
+                      height: artSize,
+                      resizeMode: "contain",
+                    }}
+                    accessible={false}
+                  />
+                  <Text style={styles.actionLabel}>{action.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {storageError && (
+              <Text accessibilityRole="alert" variant="small">
+                {storageError}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
-      <Button
-        label="Choose activities"
-        icon={
-          <Image
-            source={companionAssets[profile.companion].activities}
-            style={styles.actionArt}
-          />
-        }
-        onPress={() => {
-          beginDiscovery();
-          router.push("/discover");
-        }}
-        style={{ minHeight: 74 }}
-      />
-      <View style={shared.row}>
-        <Button
-          label="Library"
-          secondary
-          icon={<Icon name="library" />}
-          onPress={() => router.push("/discover/library")}
-          style={{ flex: 1 }}
-        />
-        <Button
-          label="History"
-          secondary
-          icon={<Icon name="history" />}
-          onPress={() => router.push("/discover/history")}
-          style={{ flex: 1 }}
-        />
-      </View>
-      {storageError && (
-        <Text accessibilityRole="alert" variant="small">
-          {storageError}
-        </Text>
-      )}
-    </Page>
+      </ScrollView>
+      <Modal
+        visible={placeholder !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPlaceholder(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={styles.modalCard}
+            accessibilityViewIsModal
+            onAccessibilityEscape={() => setPlaceholder(null)}
+          >
+            <Text variant="heading" accessibilityRole="header">
+              {placeholder}
+            </Text>
+            <Text>Function not implemented yet. Come back later!</Text>
+            <Button label="OK" onPress={() => setPlaceholder(null)} />
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 }
+
 const styles = StyleSheet.create({
-  logo: { width: 46, height: 46, resizeMode: "contain" },
-  brand: { fontFamily: "Lora", fontSize: 29, lineHeight: 38 },
-  score: {
-    flexDirection: "row",
-    gap: 7,
-    alignItems: "center",
-    minHeight: 48,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    backgroundColor: colors.sage,
-  },
-  sceneCard: {
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: "hidden",
-    backgroundColor: colors.card,
-  },
-  scene: { height: 300 },
-  sceneImage: { resizeMode: "cover" },
-  sample: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    paddingHorizontal: 10,
+  page: { flex: 1, backgroundColor: colors.paper },
+  scroll: { flexGrow: 1 },
+  content: { width: "100%", maxWidth: 600, alignSelf: "center" },
+  header: {
+    minHeight: 60,
     paddingVertical: 4,
-    backgroundColor: colors.card,
-    borderRadius: 12,
-  },
-  group: { position: "absolute", inset: 0 },
-  pet: {
-    position: "absolute",
-    width: "38%",
-    height: 220,
+    paddingHorizontal: 20,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
+    gap: 10,
   },
-  petArt: { width: "100%", height: 205, resizeMode: "contain" },
-  backgroundPet: { height: 145 },
-  companionControl: { flexDirection: "row", alignItems: "center", padding: 5 },
-  arrow: {
-    height: 52,
-    width: 52,
+  compactHeader: { paddingHorizontal: 12, gap: 5 },
+  brandGroup: { flexDirection: "row", alignItems: "center", gap: 9 },
+  logo: { width: 46, height: 46, borderRadius: 8, resizeMode: "contain" },
+  brand: {
+    fontFamily: "Lora",
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: "500",
+  },
+  headerTools: { flexDirection: "row", alignItems: "center", gap: 7 },
+  camera: {
+    width: 46,
+    height: 48,
+    borderWidth: 1,
+    borderColor: "#E2D8BF",
+    borderRadius: 15,
+    backgroundColor: colors.card,
     alignItems: "center",
     justifyContent: "center",
   },
-  actionArt: { width: 44, height: 44, resizeMode: "contain" },
+  friends: {
+    minHeight: 52,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: "#A69B83",
+    borderRadius: 17,
+    backgroundColor: colors.card,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+  },
+  friendsArt: { width: 26, height: 30, resizeMode: "contain" },
+  friendsLabel: { fontSize: 17, lineHeight: 23, fontWeight: "600" },
+  body: { paddingTop: 4 },
+  sceneCard: {
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "#E2D8BF",
+    overflow: "hidden",
+    backgroundColor: colors.card,
+  },
+  previewBadge: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    zIndex: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9,
+    backgroundColor: "#FFFAF0F5",
+  },
+  previewLabel: { fontSize: 13, lineHeight: 17, fontWeight: "600" },
+  petArt: { width: "100%", height: "100%", resizeMode: "contain" },
+  petHitArea: {
+    position: "absolute",
+    left: "12%",
+    right: "12%",
+    top: "6%",
+    bottom: "7%",
+    borderRadius: 999,
+  },
+  petShadow: {
+    position: "absolute",
+    left: "24%",
+    bottom: "5%",
+    width: "52%",
+    height: "6%",
+    borderRadius: 999,
+    opacity: 0.45,
+    boxShadow: "0px 0px 4px rgba(55,41,23,0.2)",
+  },
+  expand: {
+    position: "absolute",
+    right: 9,
+    bottom: 9,
+    zIndex: 3,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#C9C5AE",
+    backgroundColor: "#FFFAF0F5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  companionControl: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 4,
+    paddingHorizontal: 9,
+  },
+  arrow: {
+    height: 48,
+    width: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  caption: { flex: 1, alignItems: "center", gap: 2 },
+  companionHint: { fontSize: 14, lineHeight: 17, fontWeight: "500" },
+  companionName: {
+    fontFamily: "LoraHomeCompanion",
+    fontSize: 21,
+    lineHeight: 25,
+  },
+  actions: { flexDirection: "row", alignItems: "stretch" },
+  action: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    paddingTop: 8,
+    paddingHorizontal: 3,
+    paddingBottom: 9,
+    borderWidth: 1,
+    borderRadius: 18,
+    boxShadow: "0px 3px 0px rgba(60,69,34,0.08)",
+  },
+  activities: { backgroundColor: "#E8EBD9", borderColor: "#CFCAAC" },
+  invite: { backgroundColor: "#F7E7D1", borderColor: "#E2CDB0" },
+  myDay: { backgroundColor: "#F5ECDA", borderColor: "#DDD1B6" },
+  actionLabel: {
+    fontFamily: "InterHomeAction",
+    fontSize: 15,
+    lineHeight: 18,
+    textAlign: "center",
+  },
+  pressed: { opacity: 0.75 },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "#18211470",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 360,
+    padding: 24,
+    gap: 18,
+    borderRadius: 24,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 });

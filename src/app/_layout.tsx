@@ -13,6 +13,8 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     Inter: fontAssets.inter,
     Lora: fontAssets.lora,
+    InterHomeAction: fontAssets.homeAction,
+    LoraHomeCompanion: fontAssets.homeCompanion,
   });
   useEffect(() => {
     if (loaded || error) void SplashScreen.hideAsync();

@@ -198,6 +198,8 @@ export function Page({
   home,
   right,
   scroll = true,
+  header,
+  contentStyle,
 }: {
   children: ReactNode;
   title?: string;
@@ -205,49 +207,54 @@ export function Page({
   home?: () => void;
   right?: ReactNode;
   scroll?: boolean;
+  header?: ReactNode;
+  contentStyle?: StyleProp<ViewStyle>;
 }) {
-  const content = <View style={styles.content}>{children}</View>;
+  const content = (
+    <View style={[styles.content, contentStyle]}>{children}</View>
+  );
   return (
     <SafeAreaView
       style={styles.page}
       edges={["top", "bottom", "left", "right"]}
     >
-      {title && (
-        <View style={styles.header}>
-          {back ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              onPress={back}
-              style={styles.nav}
-            >
-              <Image source={navigationAssets.back} style={styles.navArt} />
-            </Pressable>
-          ) : (
-            <View style={styles.navSpace} />
-          )}
-          <Text
-            accessibilityRole="header"
-            variant="heading"
-            style={styles.headerTitle}
-          >
-            {title}
-          </Text>
-          {right ??
-            (home ? (
+      {header ??
+        (title && (
+          <View style={styles.header}>
+            {back ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Go home"
-                onPress={home}
+                accessibilityLabel="Go back"
+                onPress={back}
                 style={styles.nav}
               >
-                <Image source={navigationAssets.home} style={styles.navArt} />
+                <Image source={navigationAssets.back} style={styles.navArt} />
               </Pressable>
             ) : (
               <View style={styles.navSpace} />
-            ))}
-        </View>
-      )}
+            )}
+            <Text
+              accessibilityRole="header"
+              variant="heading"
+              style={styles.headerTitle}
+            >
+              {title}
+            </Text>
+            {right ??
+              (home ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Go home"
+                  onPress={home}
+                  style={styles.nav}
+                >
+                  <Image source={navigationAssets.home} style={styles.navArt} />
+                </Pressable>
+              ) : (
+                <View style={styles.navSpace} />
+              ))}
+          </View>
+        ))}
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.scroll}

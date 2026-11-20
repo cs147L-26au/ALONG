@@ -1,15 +1,23 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Image, View } from "react-native";
-import { Button, Icon, Page, Text } from "../components/ui";
+import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button, Page, Text } from "../components/ui";
 import { activityById, type ActivityId } from "../data/activities";
 import { rewardForSession } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
-import { companionAssets, companionActivityAssets } from "../theme/assets";
-import { colors, shared } from "../theme/theme";
-
+import { companionAssets, navigationAssets } from "../theme/assets";
+import { colors } from "../theme/theme";
+const closing: Partial<Record<ActivityId, string>> = {
+  read: "Mark your page if you’d like to come back to it.",
+  collage: "Take a photo if you’d like to keep this arrangement.",
+};
 export default function ResultScreen() {
   const router = useRouter();
-  const { session, profile, beginDiscovery } = useAlong();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { session, profile, beginDiscovery, continueActivity } = useAlong();
+  const [notice, setNotice] = useState("");
   if (!session)
     return (
       <Page title="Your activities" home={() => router.dismissTo("/")}>
@@ -18,46 +26,97 @@ export default function ResultScreen() {
     );
   const activity = activityById[session.activityId as ActivityId];
   const completed = session.status === "completed";
+  const companion = companionAssets[profile.companion];
+  const continued = (session.continuationCount ?? 0) > 0;
+  const picture =
+    completed && profile.companion === "sleepy"
+      ? navigationAssets.cheer
+      : companion.body;
   return (
     <Page
-      title={completed ? "Activity complete" : "Activity ended"}
+      title={completed ? "Activity complete" : "Activity stopped"}
+      back={() => router.dismissTo("/")}
       home={() => router.dismissTo("/")}
+      contentStyle={{ gap: 14 }}
     >
-      <Text variant="title" accessibilityRole="header">
-        {activity.title.replaceAll(
-          "Sleepy",
-          companionAssets[profile.companion].name,
-        )}
+      <Text variant="title" accessibilityRole="header" style={styles.title}>
+        {activity.title.replaceAll("Sleepy", companion.name)}
       </Text>
-      <Image
-        source={companionActivityAssets[profile.companion][activity.id]}
-        style={{ width: "100%", height: 260, resizeMode: "contain" }}
-      />
-      <Text variant="heading">
-        {completed
-          ? "Thank you for spending this moment together."
-          : "You can come back whenever you’re ready."}
-      </Text>
-      <View style={[shared.card, { backgroundColor: colors.sage, gap: 6 }]}>
-        <View style={shared.row}>
-          <Icon name="paw" filled={completed} />
-          <Text style={{ fontWeight: "600" }}>
-            {completed
-              ? `+${rewardForSession(session)} familiarity`
-              : "No points added"}
+      <View
+        style={[
+          styles.outcome,
+          {
+            minHeight: Math.max(210, height - insets.top - insets.bottom - 340),
+          },
+        ]}
+      >
+        <Image
+          source={picture}
+          accessibilityLabel={companion.name}
+          style={styles.picture}
+        />
+        {(!completed || closing[activity.id]) && (
+          <Text variant="heading" style={styles.closing}>
+            {completed ? closing[activity.id] : "We can stop here."}
           </Text>
-        </View>
-        <Text variant="small">Total familiarity: {profile.familiarity}</Text>
+        )}
+        {completed && !continued ? (
+          <Text style={styles.reward}>
+            +{rewardForSession(session)} familiarity
+          </Text>
+        ) : !completed ? (
+          <Text variant="small">0 points added</Text>
+        ) : null}
       </View>
-      <Button label="Back to home" onPress={() => router.dismissTo("/")} />
-      <Button
-        secondary
-        label="Choose another activity"
-        onPress={() => {
-          beginDiscovery();
-          router.dismissTo("/discover");
-        }}
-      />
+      <View style={{ gap: 8 }}>
+        <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+        <Button
+          secondary
+          label="Choose another activity"
+          onPress={() => {
+            beginDiscovery();
+            router.dismissTo("/discover");
+          }}
+        />
+        {completed && (
+          <Button
+            secondary
+            label="Continue a little longer"
+            onPress={() => {
+              if (continueActivity()) router.replace("/session");
+              else if (
+                session.durationSeconds !== null &&
+                session.durationSeconds + 60 > 3600
+              )
+                setNotice(
+                  "This session has reached its one-hour limit. Finish and choose No timer for an open-ended activity.",
+                );
+            }}
+          />
+        )}
+        {notice ? (
+          <Text accessibilityRole="alert" variant="small">
+            {notice}
+          </Text>
+        ) : null}
+      </View>
     </Page>
   );
 }
+const styles = StyleSheet.create({
+  title: { fontSize: 28, lineHeight: 35 },
+  outcome: { alignItems: "center", justifyContent: "center", gap: 14 },
+  picture: { width: 220, height: 220, resizeMode: "contain" },
+  closing: { textAlign: "center", fontSize: 20, lineHeight: 27 },
+  reward: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.text,
+    backgroundColor: colors.sage,
+    borderWidth: 1,
+    borderColor: "#A6B191",
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+});

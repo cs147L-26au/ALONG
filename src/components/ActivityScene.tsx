@@ -1,16 +1,25 @@
 import { Image, ImageBackground, StyleSheet, View } from "react-native";
+import type { ReactNode } from "react";
 import type { Activity } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
 import { companionSceneActivityAssets, sceneAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
 import { Text } from "./ui";
 
-export function ActivityScene({ activity }: { activity: Activity }) {
+export function ActivityScene({
+  activity,
+  overlay,
+  height,
+}: {
+  activity: Activity;
+  overlay?: ReactNode;
+  height?: number;
+}) {
   const { profile } = useAlong();
   return (
     <ImageBackground
       source={sceneAssets[activity.scene]}
-      style={styles.scene}
+      style={[styles.scene, height === undefined ? undefined : { height }]}
       imageStyle={styles.background}
     >
       <View style={styles.label}>
@@ -22,11 +31,13 @@ export function ActivityScene({ activity }: { activity: Activity }) {
         source={companionSceneActivityAssets[profile.companion][activity.id]}
         style={styles.companion}
       />
+      {overlay}
     </ImageBackground>
   );
 }
 const styles = StyleSheet.create({
   scene: {
+    width: "100%",
     height: 300,
     borderRadius: 26,
     overflow: "hidden",

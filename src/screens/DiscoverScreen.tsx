@@ -1,15 +1,10 @@
-import Slider from "@react-native-community/slider";
+import { EnergySlider } from "../components/EnergySlider";
 import { useRouter } from "expo-router";
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  View,
-  type ImageURISource,
-} from "react-native";
-
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { ActivityCard } from "../components/ActivityCard";
-import { Button, Icon, Page, Text } from "../components/ui";
+import { DiscoveryNavigation } from "../components/DiscoveryNavigation";
+import { DiscoverySymbol } from "../components/DiscoverySymbol";
+import { Page, Text } from "../components/ui";
 import {
   activityById,
   energies,
@@ -17,172 +12,166 @@ import {
   type Energy,
 } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
-import { companionAssets, navigationAssets } from "../theme/assets";
+import { companionAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
-
-// Slider accepts a static image module at runtime and resolves it on native.
-const energyThumb = navigationAssets.energyPaw as unknown as ImageURISource;
-
-const energyLabels: Record<Energy, string> = {
+const labels: Record<Energy, string> = {
   low: "Low",
   medium: "Medium",
   high: "High",
 };
-const energyDescriptions: Record<Energy, string> = {
+const descriptions: Record<Energy, string> = {
   low: "Still and restful",
   medium: "Gentle movement or focus",
   high: "More active or involved",
 };
-
 export default function DiscoverScreen() {
   const router = useRouter();
   const { profile, energy, setEnergy, suggestions, refresh, undo } = useAlong();
-
   return (
     <Page
-      title="Choose an activity"
-      back={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))}
-      home={() => router.dismissTo("/")}
+      header={<DiscoveryNavigation collections />}
+      contentStyle={{ paddingTop: 6, gap: 14 }}
     >
-      <View style={styles.content}>
-        <View style={styles.toolbar}>
-          <Button
-            secondary
-            label="History"
-            onPress={() => router.push("/discover/history")}
-            icon={<Icon name="history" size={21} />}
-            style={styles.toolbarButton}
-          />
-          <Button
-            secondary
-            label="Library"
-            onPress={() => router.push("/discover/library")}
-            icon={<Icon name="library" size={21} />}
-            style={styles.toolbarButton}
+      <Text accessibilityRole="header" variant="title" style={styles.title}>
+        Choose an activity
+      </Text>
+      <View style={styles.energyPanel}>
+        <View style={styles.intro}>
+          <View style={{ flex: 1 }}>
+            <Text variant="small">Your energy</Text>
+            <Text style={styles.description}>
+              {labels[energy]} · {descriptions[energy]}
+            </Text>
+          </View>
+          <Image
+            source={companionAssets[profile.companion].energy[energy]}
+            style={styles.companion}
+            accessible={false}
           />
         </View>
-        <View style={styles.energyPanel}>
-          <View style={styles.energyIntro}>
-            <View style={styles.introCopy}>
-              <Text variant="heading" accessibilityRole="header">
-                How is your energy today?
-              </Text>
-              <View style={styles.description}>
-                <Text>{energyDescriptions[energy]}</Text>
-              </View>
-            </View>
-            <Image
-              accessible={false}
-              resizeMode="contain"
-              source={companionAssets[profile.companion].energy[energy]}
-              style={styles.companion}
-            />
-          </View>
-          <Slider
-            accessibilityLabel="Energy"
-            accessibilityValue={{ text: energyLabels[energy] }}
-            tapToSeek
-            minimumValue={0}
-            maximumValue={2}
-            step={1}
-            value={energies.indexOf(energy)}
-            onValueChange={(value) => setEnergy(energies[Math.round(value)])}
-            minimumTrackTintColor={colors.primary}
-            maximumTrackTintColor={colors.border}
-            thumbImage={energyThumb}
-            thumbSize={36}
-            style={styles.slider}
-          />
-          <View style={styles.actions}>
-            {energies.map((level) => (
-              <Pressable
-                key={level}
-                accessibilityRole="button"
-                accessibilityState={{ selected: energy === level }}
-                onPress={() => setEnergy(level)}
+        <EnergySlider
+          value={energies.indexOf(energy)}
+          description={`${labels[energy]} · ${descriptions[energy]}`}
+          onChange={(value) => setEnergy(energies[Math.round(value)])}
+        />
+        <View style={styles.labels}>
+          {energies.map((level) => (
+            <Pressable
+              key={level}
+              accessibilityRole="button"
+              accessibilityLabel={`${labels[level]} energy`}
+              accessibilityState={{ selected: level === energy }}
+              aria-pressed={level === energy}
+              onPress={() => setEnergy(level)}
+              style={styles.energyLabel}
+            >
+              <Text
                 style={[
-                  styles.energyLabel,
-                  level === energy && styles.selected,
+                  styles.level,
+                  level === energy && { fontWeight: "700", color: colors.text },
                 ]}
               >
-                <Text style={level === energy && styles.selectedText}>
-                  {energyLabels[level]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+                {labels[level]}
+              </Text>
+            </Pressable>
+          ))}
         </View>
-
-        <Text variant="heading" accessibilityRole="header">
+      </View>
+      <View style={styles.section}>
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          style={{ fontSize: 20, lineHeight: 26 }}
+        >
           Suggestions
         </Text>
-        <View style={styles.cards}>
-          {suggestions.current[energy].map((id) => {
-            const activity = activityById[id as ActivityId];
-            return (
-              <ActivityCard
-                key={id}
-                activity={activity}
-                onPress={() =>
-                  router.push({ pathname: "/activity/[id]", params: { id } })
-                }
-              />
-            );
-          })}
-        </View>
-        <View style={styles.toolbar}>
-          <Button
-            secondary
-            label="Refresh"
+        <View style={styles.tools}>
+          {suggestions.previous[energy] && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Undo refresh"
+              onPress={undo}
+              style={styles.undo}
+            >
+              <DiscoverySymbol name="undo" size={21} />
+              <Text style={{ fontSize: 14, fontWeight: "600" }}>Undo</Text>
+            </Pressable>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Refresh suggestions"
             onPress={refresh}
-            icon={<Icon name="refresh" />}
-            style={styles.toolbarButton}
-          />
-          <Button
-            secondary
-            label="Undo"
-            onPress={undo}
-            icon={<Icon name="undo" />}
-            disabled={!suggestions.previous[energy]}
-            style={styles.toolbarButton}
-          />
+            style={styles.refresh}
+          >
+            <DiscoverySymbol name="refresh" />
+          </Pressable>
         </View>
+      </View>
+      <View style={{ gap: 8 }}>
+        {suggestions.current[energy].map((id) => (
+          <ActivityCard
+            key={id}
+            activity={activityById[id as ActivityId]}
+            onPress={() =>
+              router.push({ pathname: "/activity/[id]", params: { id } })
+            }
+          />
+        ))}
       </View>
     </Page>
   );
 }
-
 const styles = StyleSheet.create({
-  content: { gap: 16 },
-  actions: { flexDirection: "row", gap: 4 },
+  title: { fontSize: 28, lineHeight: 35 },
   energyPanel: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
+    backgroundColor: "#E8ECDD",
+    borderColor: "#C7D0B9",
     borderWidth: 1,
-    borderRadius: 24,
-    padding: 14,
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingTop: 9,
+    paddingBottom: 6,
+    gap: 1,
   },
-  energyIntro: { flexDirection: "row", alignItems: "center", gap: 8 },
-  introCopy: { flex: 1, gap: 8 },
+  intro: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54 },
   description: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.sage,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "600",
+    minHeight: 44,
   },
-  companion: { width: 90, height: 90 },
-  slider: { width: "100%", minHeight: 48 },
+  companion: { width: 48, height: 48, resizeMode: "contain" },
+  labels: { flexDirection: "row", justifyContent: "space-between" },
   energyLabel: {
-    flex: 1,
-    minHeight: 48,
+    minWidth: 48,
+    minHeight: 30,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
   },
-  selected: { backgroundColor: colors.sage },
-  selectedText: { color: colors.primary, fontWeight: "700" },
-  cards: { gap: 10 },
-  toolbar: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  toolbarButton: { flexGrow: 1 },
+  level: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  section: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBottom: -8,
+  },
+  tools: { flexDirection: "row", alignItems: "center", gap: 5 },
+  undo: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 6,
+  },
+  refresh: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

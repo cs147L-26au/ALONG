@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Switch,
-  TextInput,
-  View,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { validateDuration } from "../domain/session";
 import { colors, shared } from "../theme/theme";
 import { Button, Icon, Text } from "./ui";
+import { DurationWheel } from "./DurationWheel";
+
+const minuteValues = Array.from({ length: 61 }, (_, index) => index);
+const allSeconds = Array.from({ length: 60 }, (_, index) => index);
+const firstMinuteSeconds = allSeconds.slice(15);
+const maximumMinuteSeconds = [0];
 
 export function DurationEditor({
   visible,
@@ -24,34 +22,46 @@ export function DurationEditor({
   onClose: () => void;
   onSave: (seconds: number | null) => void;
 }) {
-  const [minutes, setMinutes] = useState("2");
-  const [seconds, setSeconds] = useState("0");
-  const [untimed, setUntimed] = useState(false);
-  const [error, setError] = useState("");
+  const insets = useSafeAreaInsets();
+  const lastTimed = useRef(value ?? 120);
+  const [draft, setDraft] = useState(value ?? 120);
+  const [untimed, setUntimed] = useState(value === null);
+
   useEffect(() => {
     if (visible) {
-      setMinutes(String(Math.floor((value ?? 120) / 60)));
-      setSeconds(String((value ?? 120) % 60));
+      if (value !== null) lastTimed.current = value;
+      setDraft(value ?? lastTimed.current);
       setUntimed(value === null);
-      setError("");
     }
   }, [visible, value]);
-  const save = () => {
-    if (untimed) {
-      onSave(null);
-      return;
-    }
-    const m = /^\d+$/.test(minutes) ? Number(minutes) : NaN;
-    const s = /^\d+$/.test(seconds) ? Number(seconds) : NaN;
-    try {
-      if (s > 59) throw new Error();
-      onSave(validateDuration(m * 60 + s));
-    } catch {
-      setError(
-        "Choose a time from 15 seconds to 60 minutes. Seconds must be 0–59.",
+
+  const minutes = Math.floor(draft / 60);
+  const seconds = draft % 60;
+  const secondValues =
+    minutes === 60
+      ? maximumMinuteSeconds
+      : minutes === 0
+        ? firstMinuteSeconds
+        : allSeconds;
+  const changeMinutes = (next: number) => {
+    // Restrict the seconds wheel to valid choices at both duration limits.
+    setDraft((current) => {
+      const currentSeconds = current % 60;
+      return (
+        next * 60 +
+        (next === 60
+          ? 0
+          : next === 0
+            ? Math.max(15, currentSeconds)
+            : currentSeconds)
       );
-    }
+    });
   };
+  const save = () => {
+    lastTimed.current = validateDuration(draft);
+    onSave(untimed ? null : draft);
+  };
+
   return (
     <Modal
       visible={visible}
@@ -59,78 +69,84 @@ export function DurationEditor({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.overlay}
-      >
-        <View style={styles.sheet} accessibilityViewIsModal>
-          <View style={[shared.row, { justifyContent: "space-between" }]}>
-            <Text variant="heading" accessibilityRole="header">
-              Activity duration
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close duration settings"
-              onPress={onClose}
-              style={styles.close}
-            >
-              <Icon name="close" />
-            </Pressable>
-          </View>
-          <View style={shared.row}>
-            <View style={{ flex: 1, gap: 8 }}>
-              <Text>Minutes</Text>
-              <TextInput
-                accessibilityLabel="Minutes"
-                keyboardType="number-pad"
-                maxLength={2}
-                editable={!untimed}
+      <View style={styles.overlay}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 24) }]}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+        >
+          <ScrollView contentContainerStyle={styles.content} bounces={false}>
+            <View style={[shared.row, { justifyContent: "space-between" }]}>
+              <Text variant="heading" accessibilityRole="header">
+                Edit time
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cancel editing time"
+                onPress={onClose}
+                style={styles.close}
+              >
+                <Icon name="close" />
+              </Pressable>
+            </View>
+            <View style={styles.wheels}>
+              <DurationWheel
+                label="Minutes"
+                values={minuteValues}
                 value={minutes}
-                onChangeText={setMinutes}
-                selectTextOnFocus
-                style={[styles.input, untimed && { opacity: 0.5 }]}
+                disabled={untimed}
+                onChange={changeMinutes}
               />
-            </View>
-            <Text variant="heading">:</Text>
-            <View style={{ flex: 1, gap: 8 }}>
-              <Text>Seconds</Text>
-              <TextInput
-                accessibilityLabel="Seconds"
-                keyboardType="number-pad"
-                maxLength={2}
-                editable={!untimed}
+              <Text style={styles.separator}>:</Text>
+              <DurationWheel
+                key={
+                  minutes === 60
+                    ? "maximum"
+                    : minutes === 0
+                      ? "first-minute"
+                      : "seconds"
+                }
+                label="Seconds"
+                values={secondValues}
                 value={seconds}
-                onChangeText={setSeconds}
-                selectTextOnFocus
-                style={[styles.input, untimed && { opacity: 0.5 }]}
+                disabled={untimed}
+                onChange={(next) =>
+                  setDraft((current) => {
+                    const currentMinutes = Math.floor(current / 60);
+                    return (
+                      currentMinutes * 60 +
+                      (currentMinutes === 60
+                        ? 0
+                        : currentMinutes === 0
+                          ? Math.max(15, next)
+                          : next)
+                    );
+                  })
+                }
               />
             </View>
-          </View>
-          <View
-            style={[
-              shared.row,
-              { justifyContent: "space-between", minHeight: 52 },
-            ]}
-          >
-            <Text>No timer</Text>
-            <Switch
+            <Text variant="small">Choose 15 seconds to 60 minutes.</Text>
+            <Pressable
+              accessibilityRole="checkbox"
               accessibilityLabel="No timer"
-              value={untimed}
-              onValueChange={setUntimed}
-              trackColor={{ true: colors.primary }}
-            />
-          </View>
-          {!!error && (
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {error}
-            </Text>
-          )}
-          <Button label="Save time" onPress={save} />
+              accessibilityState={{ checked: untimed }}
+              onPress={() => setUntimed((current) => !current)}
+              style={styles.untimed}
+            >
+              <View style={[styles.checkbox, untimed && styles.checked]}>
+                {untimed && <Icon name="check" size={18} color={colors.card} />}
+              </View>
+              <Text>No timer</Text>
+            </Pressable>
+            <Button label="Save time" onPress={save} />
+            <Button label="Cancel" secondary onPress={onClose} />
+          </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
+
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
@@ -141,29 +157,42 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    padding: 24,
-    paddingBottom: 40,
-    gap: 20,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     width: "100%",
     maxWidth: 600,
+    maxHeight: "92%",
     alignSelf: "center",
   },
+  content: { gap: 16 },
   close: {
     width: 48,
     height: 48,
     alignItems: "center",
     justifyContent: "center",
   },
-  input: {
-    fontFamily: "Inter",
-    color: colors.text,
+  wheels: { flexDirection: "row", alignItems: "center", gap: 12 },
+  separator: {
+    fontFamily: "Lora",
     fontSize: 26,
-    textAlign: "center",
+    lineHeight: 32,
+    paddingTop: 28,
+  },
+  untimed: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 48,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 18,
-    padding: 14,
-    minHeight: 60,
+    borderColor: colors.text,
+    borderRadius: 5,
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.card,
   },
+  checked: { backgroundColor: colors.primary },
 });

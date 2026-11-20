@@ -1,5 +1,48 @@
 import type { Energy } from "./discovery.ts";
 
+export type TimerDisplay = "remaining" | "elapsed" | "hidden";
+export type PromptFrequency = "occasional" | "request" | "quiet";
+export type SessionSettings = {
+  timerDisplay: TimerDisplay;
+  promptFrequency: PromptFrequency;
+  showCaptions: boolean;
+  muted: boolean;
+};
+
+export const DEFAULT_SESSION_SETTINGS: Readonly<SessionSettings> = {
+  timerDisplay: "remaining",
+  promptFrequency: "occasional",
+  showCaptions: true,
+  muted: false,
+};
+export const PROMPT_GAP_SECONDS = 60;
+
+export function parseSessionSettings(raw: string | null): SessionSettings {
+  let saved: Partial<SessionSettings> | null = null;
+  try {
+    saved = raw ? JSON.parse(raw) : null;
+  } catch {
+    /* Use defaults for damaged local preferences. */
+  }
+  if (!saved || typeof saved !== "object" || Array.isArray(saved))
+    return { ...DEFAULT_SESSION_SETTINGS };
+  return {
+    timerDisplay: ["remaining", "elapsed", "hidden"].includes(
+      saved.timerDisplay ?? "",
+    )
+      ? saved.timerDisplay!
+      : "remaining",
+    promptFrequency: ["occasional", "request", "quiet"].includes(
+      saved.promptFrequency ?? "",
+    )
+      ? saved.promptFrequency!
+      : "occasional",
+    showCaptions:
+      typeof saved.showCaptions === "boolean" ? saved.showCaptions : true,
+    muted: typeof saved.muted === "boolean" ? saved.muted : false,
+  };
+}
+
 export type Session = {
   id: string;
   activityId: string;
@@ -8,6 +51,10 @@ export type Session = {
   elapsedSeconds: number;
   runningSince: number | null;
   status: "running" | "paused" | "completed" | "stopped";
+  settings?: SessionSettings;
+  continuationCount?: number;
+  promptIndex?: number;
+  nextPromptAt?: number;
 };
 
 const rewards: Record<Energy, number> = { low: 5, medium: 8, high: 10 };
@@ -18,6 +65,7 @@ export function createSession(
   energy: Energy,
   seconds: number | null,
   now: number,
+  settings: Readonly<SessionSettings> = DEFAULT_SESSION_SETTINGS,
 ): Session {
   return {
     id,
@@ -27,6 +75,9 @@ export function createSession(
     elapsedSeconds: 0,
     runningSince: now,
     status: "running",
+    settings: { ...settings },
+    promptIndex: -1,
+    nextPromptAt: 0,
   };
 }
 
@@ -65,6 +116,89 @@ export function pauseSession(session: Session, now: number): Session {
 export function resumeSession(session: Session, now: number): Session {
   if (session.status !== "paused") return session;
   return { ...session, runningSince: now, status: "running" };
+}
+
+export function sessionSettings(session: Session): SessionSettings {
+  // Also support sessions that were already open when Fast Refresh ran.
+  return session.settings ?? { ...DEFAULT_SESSION_SETTINGS };
+}
+
+export function updateSessionSettings(
+  session: Session,
+  patch: Partial<SessionSettings>,
+  now: number,
+): Session {
+  if (session.status !== "running" && session.status !== "paused")
+    return session;
+  const previous = sessionSettings(session);
+  const next = { ...previous, ...patch };
+  if (
+    Object.keys(next).every(
+      (key) =>
+        next[key as keyof SessionSettings] ===
+        previous[key as keyof SessionSettings],
+    )
+  )
+    return session;
+  const changedMode = next.promptFrequency !== previous.promptFrequency;
+  return {
+    ...session,
+    settings: next,
+    ...(changedMode
+      ? {
+          nextPromptAt:
+            elapsed(session, now) +
+            ((session.promptIndex ?? -1) < 0 ? 0 : PROMPT_GAP_SECONDS),
+        }
+      : {}),
+  };
+}
+
+export function addSessionMinute(session: Session, now: number): Session {
+  if (
+    (session.status !== "running" && session.status !== "paused") ||
+    session.durationSeconds === null
+  )
+    return session;
+  if (remaining(session, now) === 0) return finishSession(session, now);
+  if (session.durationSeconds + 60 > 3600) return session;
+  return { ...session, durationSeconds: session.durationSeconds + 60 };
+}
+
+// Continue the same completed session so profile credit remains idempotent.
+export function continueSession(session: Session, now: number): Session {
+  if (session.status !== "completed") return session;
+  if (session.durationSeconds !== null && session.durationSeconds + 60 > 3600)
+    return session;
+  return {
+    ...session,
+    durationSeconds:
+      session.durationSeconds === null ? null : session.durationSeconds + 60,
+    runningSince: now,
+    status: "running",
+    continuationCount: (session.continuationCount ?? 0) + 1,
+  };
+}
+
+export function advanceSessionPrompt(
+  session: Session,
+  promptCount: number,
+  now: number,
+  requested = false,
+): Session {
+  if (session.status !== "running") return session;
+  if (remaining(session, now) === 0) return finishSession(session, now);
+  const mode = sessionSettings(session).promptFrequency;
+  if (requested ? mode !== "request" : mode !== "occasional") return session;
+  const current = session.promptIndex ?? -1;
+  if (current + 1 >= promptCount) return session;
+  const activeSeconds = elapsed(session, now);
+  if (!requested && activeSeconds < (session.nextPromptAt ?? 0)) return session;
+  return {
+    ...session,
+    promptIndex: current + 1,
+    nextPromptAt: activeSeconds + PROMPT_GAP_SECONDS,
+  };
 }
 
 export function finishSession(session: Session, now: number): Session {

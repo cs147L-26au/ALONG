@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { activities, type ActivityId, type Energy } from "../data/activities";
+import { companionPrompts } from "../data/companionPrompts";
 import {
   createSuggestions,
   refreshSuggestions,
@@ -24,17 +25,26 @@ import {
 } from "../domain/profile";
 import {
   createSession,
+  continueSession,
   finishSession,
   pauseSession,
   remaining,
   resumeSession,
   stopSession,
   type Session,
+  type SessionSettings,
+  DEFAULT_SESSION_SETTINGS,
+  parseSessionSettings,
+  sessionSettings,
+  updateSessionSettings,
+  addSessionMinute,
+  advanceSessionPrompt,
 } from "../domain/session";
 import { colors } from "../theme/theme";
 import type { CompanionId } from "../theme/assets";
 
 const STORAGE_KEY = "along-native-profile-v1";
+const SETTINGS_KEY = "along-native-session-settings-v1";
 function useAlongState() {
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [ready, setReady] = useState(false);
@@ -44,20 +54,30 @@ function useAlongState() {
     createSuggestions(activities),
   );
   const [session, setSession] = useState<Session | null>(null);
+  const [preferences, setPreferences] = useState<SessionSettings>({
+    ...DEFAULT_SESSION_SETTINGS,
+  });
   const writeQueue = useRef(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
 
   useEffect(() => {
     let active = true;
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (active)
+    AsyncStorage.multiGet([STORAGE_KEY, SETTINGS_KEY])
+      .then((entries) => {
+        if (active) {
+          const raw = entries.find(([key]) => key === STORAGE_KEY)?.[1] ?? null;
           setProfile(
             parseProfile(
               raw,
               activities.map((a) => a.id),
             ),
           );
+          setPreferences(
+            parseSessionSettings(
+              entries.find(([key]) => key === SETTINGS_KEY)?.[1] ?? null,
+            ),
+          );
+        }
       })
       .catch(() => {
         if (active)
@@ -84,6 +104,19 @@ function useAlongState() {
         );
       });
   }, [profile, ready, storageError]);
+
+  useEffect(() => {
+    if (!ready || storageError) return;
+    writeQueue.current = writeQueue.current
+      .then(() =>
+        AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(preferences)),
+      )
+      .catch(() =>
+        setStorageError(
+          "Changes are kept for this visit, but could not be saved on this device.",
+        ),
+      );
+  }, [preferences, ready, storageError]);
 
   const transitionSession = useCallback(
     (transition: (current: Session, now: number) => Session) => {
@@ -119,6 +152,10 @@ function useAlongState() {
   const stop = useCallback(() => {
     transitionSession(stopSession);
   }, [transitionSession]);
+  const continueActivity = useCallback(() => {
+    const previous = transitionSession(continueSession);
+    return previous?.status === "completed" && sessionRef.current !== previous;
+  }, [transitionSession]);
   const settleTimer = useCallback(() => {
     transitionSession((current, now) =>
       current.status === "running" && remaining(current, now) === 0
@@ -126,6 +163,38 @@ function useAlongState() {
         : current,
     );
   }, [transitionSession]);
+
+  const configureSession = useCallback(
+    (patch: Partial<SessionSettings>) => {
+      transitionSession((current, now) =>
+        updateSessionSettings(current, patch, now),
+      );
+      const current = sessionRef.current;
+      if (
+        current &&
+        (current.status === "running" || current.status === "paused")
+      ) {
+        setPreferences(sessionSettings(current));
+      }
+    },
+    [transitionSession],
+  );
+  const addMinute = useCallback(() => {
+    transitionSession(addSessionMinute);
+  }, [transitionSession]);
+  const advancePrompt = useCallback(
+    (requested = false) => {
+      transitionSession((current, now) =>
+        advanceSessionPrompt(
+          current,
+          companionPrompts[current.activityId as ActivityId]?.length ?? 0,
+          now,
+          requested,
+        ),
+      );
+    },
+    [transitionSession],
+  );
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -143,11 +212,12 @@ function useAlongState() {
         activity.energy,
         seconds,
         Date.now(),
+        preferences,
       );
       sessionRef.current = next;
       setSession(next);
     },
-    [],
+    [preferences],
   );
 
   return {
@@ -171,6 +241,10 @@ function useAlongState() {
     pause,
     resume,
     settleTimer,
+    continueActivity,
+    configureSession,
+    addMinute,
+    advancePrompt,
   };
 }
 type AlongState = ReturnType<typeof useAlongState>;

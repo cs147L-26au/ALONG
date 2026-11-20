@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Linking, Pressable, View } from "react-native";
+import {
+  Image,
+  Linking,
+  Pressable,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { DiscoverySymbol } from "../components/DiscoverySymbol";
 import { ActivityScene } from "../components/ActivityScene";
 import { DurationEditor } from "../components/DurationEditor";
 import { ReadingCard } from "../components/ReadingCard";
@@ -8,7 +16,7 @@ import { Button, Icon, Page, Text } from "../components/ui";
 import { activityById, type ActivityId } from "../data/activities";
 import { formatTime } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
-import { companionAssets } from "../theme/assets";
+import { companionAssets, navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
 
 export default function SetupScreen() {
@@ -18,6 +26,8 @@ export default function SetupScreen() {
       ? activityById[routeId as ActivityId]
       : undefined;
   const router = useRouter();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { profile, toggleSaved, start } = useAlong();
   const [duration, setDuration] = useState<number | null>(
     activity?.seconds ?? 120,
@@ -45,15 +55,21 @@ export default function SetupScreen() {
       title="Activity setup"
       back={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))}
       home={() => router.dismissTo("/")}
+      contentStyle={{ gap: 12 }}
     >
       <View style={shared.row}>
-        <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+        <Text
+          variant="title"
+          accessibilityRole="header"
+          style={{ flex: 1, fontSize: 28, lineHeight: 35 }}
+        >
           {title}
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${saved ? "Unsave" : "Save"} ${title}`}
           accessibilityState={{ selected: saved }}
+          aria-pressed={saved}
           onPress={() => toggleSaved(id)}
           style={{
             width: 52,
@@ -62,26 +78,54 @@ export default function SetupScreen() {
             justifyContent: "center",
           }}
         >
-          <Icon name="paw" filled={saved} />
+          <DiscoverySymbol name="paw-bookmark" selected={saved} size={28} />
         </Pressable>
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Duration ${duration === null ? "no timer" : formatTime(duration)}. Edit time`}
         onPress={() => setEditing(true)}
-        style={[shared.card, shared.row, { minHeight: 64 }]}
+        style={[
+          shared.row,
+          {
+            minHeight: 64,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 18,
+          },
+        ]}
       >
-        <Icon name="clock" />
-        <Text style={{ flex: 1 }}>
-          {duration === null ? "No timer" : `${formatTime(duration)} duration`}
-        </Text>
+        <DiscoverySymbol name="clock" />
+        <View style={{ flex: 1 }}>
+          <Text variant="small">Duration</Text>
+          <Text style={{ fontWeight: "600" }}>
+            {duration === null
+              ? "No timer"
+              : `${Math.floor(duration / 60) ? `${Math.floor(duration / 60)} min ` : ""}${duration % 60 ? `${duration % 60} sec` : ""}`.trim()}
+          </Text>
+        </View>
         <Text style={{ fontWeight: "600" }}>Edit time</Text>
         <Icon name="chevron" size={18} />
       </Pressable>
-      <ActivityScene activity={activity} />
+      <ActivityScene
+        activity={activity}
+        height={Math.max(
+          250,
+          Math.min(500, height - insets.top - insets.bottom - 345),
+        )}
+      />
       <Button
         label="Start together"
-        icon={<Icon name="play" color={colors.card} />}
+        icon={
+          <Image
+            source={navigationAssets.start}
+            style={{ width: 28, height: 28, resizeMode: "contain" }}
+            accessible={false}
+          />
+        }
         onPress={() => {
           start(id, duration);
           router.push("/session");
@@ -95,7 +139,7 @@ export default function SetupScreen() {
           onPress={() => setGuideOpen((v) => !v)}
           style={[shared.row, { minHeight: 60, padding: 16 }]}
         >
-          <Icon name="library" />
+          <DiscoverySymbol name="library" />
           <Text style={{ flex: 1, fontWeight: "600" }}>
             How to do this activity
           </Text>

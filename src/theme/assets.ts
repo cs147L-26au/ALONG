@@ -171,6 +171,7 @@ export const navigationAssets = {
   move: require("../../assets/along/27-move-sleepy.png"),
   close: require("../../assets/along/35-close-cancel.png"),
   scan: require("../../assets/along/53-ar-scan.png"),
+  cheer: require("../../assets/along/sleepy-cheer.png"),
   finished: require("../../assets/along/29-activity-ended.png"),
   energyPaw: require("../../assets/along/energy-paw.png"),
   library: require("../../assets/along/puppy-library.png"),
@@ -180,4 +181,6 @@ export const navigationAssets = {
 export const fontAssets = {
   inter: require("../../assets/along/Inter.ttf"),
   lora: require("../../assets/along/Lora.ttf"),
+  homeAction: require("../../assets/along/Inter-HomeAction.ttf"),
+  homeCompanion: require("../../assets/along/Lora-HomeCompanion.ttf"),
 };
