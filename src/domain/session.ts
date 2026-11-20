@@ -1,7 +1,7 @@
 import type { Energy } from "./discovery.ts";
 
 export type TimerDisplay = "remaining" | "elapsed" | "hidden";
-export type PromptFrequency = "occasional" | "request" | "quiet";
+export type PromptFrequency = "occasional" | "request";
 export type SessionSettings = {
   timerDisplay: TimerDisplay;
   promptFrequency: PromptFrequency;
@@ -17,30 +17,35 @@ export const DEFAULT_SESSION_SETTINGS: Readonly<SessionSettings> = {
 };
 export const PROMPT_GAP_SECONDS = 60;
 
-export function parseSessionSettings(raw: string | null): SessionSettings {
-  let saved: Partial<SessionSettings> | null = null;
-  try {
-    saved = raw ? JSON.parse(raw) : null;
-  } catch {
-    /* Use defaults for damaged local preferences. */
-  }
-  if (!saved || typeof saved !== "object" || Array.isArray(saved))
+export function normalizeSessionSettings(value: unknown): SessionSettings {
+  if (!value || typeof value !== "object" || Array.isArray(value))
     return { ...DEFAULT_SESSION_SETTINGS };
+  const saved = value as Record<string, unknown>;
+  const legacyQuiet = saved.promptFrequency === "quiet";
   return {
-    timerDisplay: ["remaining", "elapsed", "hidden"].includes(
-      saved.timerDisplay ?? "",
-    )
-      ? saved.timerDisplay!
-      : "remaining",
-    promptFrequency: ["occasional", "request", "quiet"].includes(
-      saved.promptFrequency ?? "",
-    )
-      ? saved.promptFrequency!
-      : "occasional",
-    showCaptions:
-      typeof saved.showCaptions === "boolean" ? saved.showCaptions : true,
-    muted: typeof saved.muted === "boolean" ? saved.muted : false,
+    timerDisplay:
+      saved.timerDisplay === "elapsed" || saved.timerDisplay === "hidden"
+        ? saved.timerDisplay
+        : "remaining",
+    promptFrequency:
+      saved.promptFrequency === "request" ? "request" : "occasional",
+    // Retain the old silent experience while removing Quiet as a prompt mode.
+    muted:
+      legacyQuiet || (typeof saved.muted === "boolean" ? saved.muted : false),
+    showCaptions: legacyQuiet
+      ? false
+      : typeof saved.showCaptions === "boolean"
+        ? saved.showCaptions
+        : true,
   };
+}
+
+export function parseSessionSettings(raw: string | null): SessionSettings {
+  try {
+    return normalizeSessionSettings(raw === null ? null : JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_SESSION_SETTINGS };
+  }
 }
 
 export type Session = {
@@ -75,7 +80,7 @@ export function createSession(
     elapsedSeconds: 0,
     runningSince: now,
     status: "running",
-    settings: { ...settings },
+    settings: normalizeSessionSettings(settings),
     promptIndex: -1,
     nextPromptAt: 0,
   };
@@ -120,7 +125,7 @@ export function resumeSession(session: Session, now: number): Session {
 
 export function sessionSettings(session: Session): SessionSettings {
   // Also support sessions that were already open when Fast Refresh ran.
-  return session.settings ?? { ...DEFAULT_SESSION_SETTINGS };
+  return normalizeSessionSettings(session.settings);
 }
 
 export function updateSessionSettings(
@@ -131,7 +136,7 @@ export function updateSessionSettings(
   if (session.status !== "running" && session.status !== "paused")
     return session;
   const previous = sessionSettings(session);
-  const next = { ...previous, ...patch };
+  const next = normalizeSessionSettings({ ...previous, ...patch });
   if (
     Object.keys(next).every(
       (key) =>

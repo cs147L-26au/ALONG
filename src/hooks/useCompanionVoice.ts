@@ -1,0 +1,129 @@
+import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { voiceSource } from "../data/voiceAssets";
+import { sessionSettings, type Session } from "../domain/session";
+import {
+  CompanionVoiceController,
+  type VoiceLedger,
+  type VoiceOutput,
+  type VoiceReport,
+  type VoiceSnapshot,
+} from "../services/companionVoice";
+import type { CompanionId } from "../theme/assets";
+
+let audioMode: Promise<void> | null = null;
+function configureVoiceAudio() {
+  if (!audioMode)
+    audioMode = setAudioModeAsync({
+      playsInSilentMode: true,
+      allowsRecording: false,
+      shouldPlayInBackground: false,
+      interruptionMode: "mixWithOthers",
+      shouldRouteThroughEarpiece: false,
+    }).catch((error) => {
+      audioMode = null;
+      throw error;
+    });
+  return audioMode;
+}
+const output: VoiceOutput = {
+  create(source, notify) {
+    const player = createAudioPlayer(source, {
+      updateInterval: 100,
+      keepAudioSessionActive: false,
+      allowsExternalPlayback: false,
+    });
+    const subscription = player.addListener("playbackStatusUpdate", (status) =>
+      notify({
+        playing: status.playing && status.isLoaded,
+        finished: status.didJustFinish,
+        error: status.error,
+      }),
+    );
+    return {
+      play: () => player.play(),
+      pause: () => player.pause(),
+      remove: () => {
+        subscription.remove();
+        player.remove();
+      },
+    };
+  },
+};
+
+export function useCompanionVoice(
+  session: Session | null,
+  companion: CompanionId,
+  ledger: VoiceLedger,
+) {
+  const [report, setReport] = useState<VoiceReport>({
+    state: "idle",
+    error: null,
+  });
+  const controller = useRef<CompanionVoiceController | null>(null);
+  const blocked = useRef(
+    AppState.currentState === "background" ||
+      AppState.currentState === "inactive",
+  );
+  const settings = session ? sessionSettings(session) : null;
+  const index = session?.promptIndex ?? -1;
+  const current = useRef<VoiceSnapshot | null>(null);
+  current.current = {
+    sessionId: session?.id ?? null,
+    cueKey:
+      session && index >= 0
+        ? `${session.id}:${companion}:${session.activityId}:${index}`
+        : null,
+    source: session
+      ? voiceSource(companion, session.activityId, index)
+      : undefined,
+    active: session?.status === "running" || session?.status === "paused",
+    running: session?.status === "running",
+    muted: settings?.muted ?? true,
+    blocked: blocked.current,
+  };
+  const apply = useRef<() => void>(() => {});
+  useEffect(() => {
+    const manager = new CompanionVoiceController(output, ledger, setReport);
+    controller.current = manager;
+    const update = () => {
+      if (!current.current) return;
+      // Foregrounding does not resume a session. Provider pauses it in the background.
+      if (
+        AppState.currentState === "active" &&
+        current.current.active &&
+        !current.current.running
+      )
+        blocked.current = false;
+      manager.update({ ...current.current, blocked: blocked.current });
+    };
+    apply.current = update;
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") blocked.current = true;
+      update();
+    });
+    update();
+    void configureVoiceAudio()
+      .then(() => manager.setReady(true))
+      .catch(() => manager.setupFailed());
+    return () => {
+      subscription.remove();
+      manager.dispose();
+      controller.current = null;
+      apply.current = () => {};
+    };
+  }, [ledger]);
+  useEffect(() => apply.current(), [session, companion]);
+  const retry = () => {
+    const manager = controller.current;
+    if (!manager) return;
+    void configureVoiceAudio()
+      .then(() => {
+        manager.setReady(true);
+        manager.retry();
+      })
+      .catch(() => manager.setupFailed());
+  };
+  return { ...report, retry };
+}

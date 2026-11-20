@@ -27,12 +27,15 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
+            gestureEnabled: false,
             contentStyle: { backgroundColor: colors.paper },
             animation: "slide_from_right",
           }}
         >
           <Stack.Screen name="index" />
           <Stack.Screen name="discover" />
+          <Stack.Screen name="friends" />
+          <Stack.Screen name="companion/[id]" />
           <Stack.Screen name="activity/[id]" />
           <Stack.Screen name="session" options={{ gestureEnabled: false }} />
           <Stack.Screen name="result" options={{ gestureEnabled: false }} />

@@ -7,7 +7,7 @@ import type {
   PromptFrequency,
 } from "../domain/session";
 import { colors } from "../theme/theme";
-import { Icon, Text } from "./ui";
+import { Text } from "./ui";
 import { SessionSymbol, type SessionSymbolName } from "./SessionSymbol";
 
 type Choice<T> = { value: T; label: string; symbol: SessionSymbolName };
@@ -19,7 +19,6 @@ const timerChoices: Choice<TimerDisplay>[] = [
 const promptChoices: Choice<PromptFrequency>[] = [
   { value: "occasional", label: "Occasional", symbol: "occasional" },
   { value: "request", label: "On request", symbol: "request" },
-  { value: "quiet", label: "Quiet", symbol: "quiet" },
 ];
 
 function Choices<T extends string>({
@@ -151,32 +150,9 @@ export function ActivitySettings({
               onChange={(promptFrequency) => onChange({ promptFrequency })}
             />
           </View>
-          <View style={styles.captionOptions}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel="Show captions"
-              accessibilityState={{ checked: settings.showCaptions }}
-              aria-checked={settings.showCaptions}
-              onPress={() => onChange({ showCaptions: !settings.showCaptions })}
-              style={styles.checkboxRow}
-            >
-              <View
-                style={[
-                  styles.checkbox,
-                  settings.showCaptions && styles.checked,
-                ]}
-              >
-                {settings.showCaptions && (
-                  <Icon name="check" size={17} color={colors.card} />
-                )}
-              </View>
-              <Text>Show captions</Text>
-            </Pressable>
-            <Text variant="small" style={styles.explanation}>
-              A minute of quiet between lines. Quiet turns off voice and
-              captions.
-            </Text>
-          </View>
+          <Text variant="small" style={styles.explanation}>
+            A minute between occasional prompts.
+          </Text>
           <View style={styles.guide}>
             <Pressable
               accessibilityRole="button"
@@ -311,24 +287,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   notice: { marginTop: 8 },
-  captionOptions: { paddingBottom: 14 },
-  checkboxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    minHeight: 44,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: colors.text,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.card,
-  },
-  checked: { backgroundColor: colors.primary },
   explanation: { fontSize: 14, lineHeight: 20, marginBottom: 8 },
   guide: { borderTopWidth: 1, borderColor: colors.border },
   guideSummary: {

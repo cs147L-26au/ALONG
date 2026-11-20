@@ -20,6 +20,7 @@ import {
   initialProfile,
   parseProfile,
   recordCompletion,
+  acknowledgeCompanionNotice,
   toggleSaved as toggleSavedProfile,
   type Profile,
 } from "../domain/profile";
@@ -40,6 +41,8 @@ import {
   addSessionMinute,
   advanceSessionPrompt,
 } from "../domain/session";
+import { VoiceLedger } from "../services/companionVoice";
+import { CompanionNotice } from "../components/CompanionNotice";
 import { colors } from "../theme/theme";
 import type { CompanionId } from "../theme/assets";
 
@@ -59,6 +62,7 @@ function useAlongState() {
   });
   const writeQueue = useRef(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
+  const voiceLedger = useRef(new VoiceLedger()).current;
 
   useEffect(() => {
     let active = true;
@@ -222,12 +226,14 @@ function useAlongState() {
 
   return {
     profile,
+    dismissCompanionNotice: () => setProfile(acknowledgeCompanionNotice),
     ready,
     storageError,
     energy,
     setEnergy,
     suggestions,
     session,
+    voiceLedger,
     selectCompanion: (companion: CompanionId) =>
       setProfile((p) => ({ ...p, companion })),
     toggleSaved: (id: string) => setProfile((p) => toggleSavedProfile(p, id)),
@@ -268,7 +274,13 @@ export function AlongProvider({ children }: { children: ReactNode }) {
       </View>
     );
   return (
-    <AlongContext.Provider value={state}>{children}</AlongContext.Provider>
+    <AlongContext.Provider value={state}>
+      {children}
+      <CompanionNotice
+        visible={state.profile.pendingCompanionNotice === true}
+        onDismiss={state.dismissCompanionNotice}
+      />
+    </AlongContext.Provider>
   );
 }
 export function useAlong() {

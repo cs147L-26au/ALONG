@@ -1,0 +1,2189 @@
+{
+  "version": 1,
+  "generator": "mlx-audio Qwen3-TTS local reference-conditioned generation",
+  "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16",
+  "sampleRate": 24000,
+  "format": "mp3",
+  "bitrate": 64000,
+  "provenance": "Generated locally from the three user-provided companion MP3 references.",
+  "companions": {
+    "sleepy": {
+      "water": [
+        {
+          "src": "assets/voices/sleepy/water-0.mp3",
+          "text": "If you like, notice the color of your cup before taking a sip.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.6144,
+          "bytes": 35948,
+          "sha256": "f97158a645f41ee803964f2f76ad1c3674a27b859e30ece7f829ff327b1f130e",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.88
+        },
+        {
+          "src": "assets/voices/sleepy/water-1.mp3",
+          "text": "You could feel where the cup rests against your hand.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.5911,
+          "bytes": 29420,
+          "sha256": "e3276ca3b0dfd43c36f5d6001dc93534c0ef110336b55ddcbd5a64f379928167",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.21
+        },
+        {
+          "src": "assets/voices/sleepy/water-2.mp3",
+          "text": "When you set it down, notice the spot where the cup meets the table.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.4804,
+          "bytes": 35948,
+          "sha256": "f35aaccc5732c1591a19762cc6e06fc606d5757bb037a39eee5e6469a0af842c",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.27
+        }
+      ],
+      "window": [
+        {
+          "src": "assets/voices/sleepy/window-0.mp3",
+          "text": "If you like, look for something moving outside. You can set your phone down while you watch.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 6.56,
+          "peak": 0.6542,
+          "bytes": 53228,
+          "sha256": "7d4e06f208ac95054b2a55767dbe7e5351c1418b115d877814e4b8b5697cc020",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.23
+        },
+        {
+          "src": "assets/voices/sleepy/window-1.mp3",
+          "text": "If you like, follow the outline of the window frame with your eyes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.72,
+          "peak": 0.6505,
+          "bytes": 38444,
+          "sha256": "d25afc7470ff1b98df2685f361f76a0be7f5ef1b8010b4f29826b778ea631475",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.45
+        },
+        {
+          "src": "assets/voices/sleepy/window-2.mp3",
+          "text": "Notice something outside that is moving, or something that is still.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.88,
+          "peak": 0.5718,
+          "bytes": 39788,
+          "sha256": "fd4f18d673e638097d96ef38277a6e1cfab6a67916c8abae2821492e994d2d3a",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.32
+        }
+      ],
+      "outside": [
+        {
+          "src": "assets/voices/sleepy/outside-0.mp3",
+          "text": "From a comfortable spot, you could notice the shape of one leaf or cloud.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.44,
+          "peak": 0.582,
+          "bytes": 44204,
+          "sha256": "f9911d0e471acbf32b63b7370f4415f32c251696603ae195f200fe174c6312a2",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.25
+        },
+        {
+          "src": "assets/voices/sleepy/outside-1.mp3",
+          "text": "If you like, feel the ground beneath your shoes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.6654,
+          "bytes": 29420,
+          "sha256": "bca6ebcbd350f9b08a72a760c1a5a1711785ec0cc3e172555d4eb0019c871b76",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.2
+        },
+        {
+          "src": "assets/voices/sleepy/outside-2.mp3",
+          "text": "Listen for a nearby sound, such as leaves moving or a passing bird.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.76,
+          "peak": 0.5374,
+          "bytes": 46700,
+          "sha256": "31daddaf74ca0afb74451ad25aa37a015d1b3e24adad9fd58bc33049c1c4db8f",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.88
+        }
+      ],
+      "stretch": [
+        {
+          "src": "assets/voices/sleepy/stretch-0.mp3",
+          "text": "If comfortable, you could slowly roll one shoulder and let it settle.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.4827,
+          "bytes": 40364,
+          "sha256": "78b5daab2e6b7ac32052b2cfaad6b49eaf9804c2212f244bb7dbef311a283518",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -3.14
+        },
+        {
+          "src": "assets/voices/sleepy/stretch-1.mp3",
+          "text": "You might open your fingers, then let your hand rest again.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.5682,
+          "bytes": 37100,
+          "sha256": "7d5fe6d34dec84591601220eb49a1249ca00cfc83c95e01438f2c2282bde7efd",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.16
+        },
+        {
+          "src": "assets/voices/sleepy/stretch-2.mp3",
+          "text": "Notice where your feet are resting. You can leave them there or change position.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.84,
+          "peak": 0.5116,
+          "bytes": 47468,
+          "sha256": "35859b2145507247df74ee7f78e8ae0e92820249fa1e24f3838f6195dbaa67d1",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": -2.15
+        }
+      ],
+      "tidy": [
+        {
+          "src": "assets/voices/sleepy/tidy-0.mp3",
+          "text": "You could choose one object in the small space in front of you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.48,
+          "peak": 0.5609,
+          "bytes": 36524,
+          "sha256": "8c3d8c780d233bcab5f583e946d5dac9c49d231765beabfc6976278ba1140119",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.42
+        },
+        {
+          "src": "assets/voices/sleepy/tidy-1.mp3",
+          "text": "If you like, put that object in a place you can reach easily.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.12,
+          "peak": 0.6398,
+          "bytes": 41708,
+          "sha256": "6e1b9531b9c25a4adddcbc0f3ffe4d937e90f8d7ec79535e31f4e5eecccc015c",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.22
+        },
+        {
+          "src": "assets/voices/sleepy/tidy-2.mp3",
+          "text": "Pause to look at the space around it, whether you moved anything or not.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.64,
+          "peak": 0.5389,
+          "bytes": 37868,
+          "sha256": "c90e7056e36ee69f0e0ee466a9590078f96ea172b8d2380fe0b4a7dd45e5fb50",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.8
+        }
+      ],
+      "doodle": [
+        {
+          "src": "assets/voices/sleepy/doodle-0.mp3",
+          "text": "You could start with a dot anywhere on the page.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.36,
+          "peak": 0.5651,
+          "bytes": 27500,
+          "sha256": "fea520d19fe2f52e20c536b40e37c59d70f8198815f9e3f57e0de7aeafa10f7a",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.54
+        },
+        {
+          "src": "assets/voices/sleepy/doodle-1.mp3",
+          "text": "If you like, draw a line that bends or loops around the dot.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.48,
+          "peak": 0.6297,
+          "bytes": 36524,
+          "sha256": "093568b0b7b109a0aeecbeb2d924aa36b58bb7def0b70a41d15792c03e8d9170",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.71
+        },
+        {
+          "src": "assets/voices/sleepy/doodle-2.mp3",
+          "text": "Notice a mark you made. You can add a color or leave it as it is.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.12,
+          "peak": 0.6391,
+          "bytes": 41708,
+          "sha256": "69dedc80a46c50663878a75d01d4e705a0799132009423a3a9af8d9d05c2021d",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.4
+        }
+      ],
+      "walk": [
+        {
+          "src": "assets/voices/sleepy/walk-0.mp3",
+          "text": "Before moving, look ahead for a clear, comfortable path.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.5379,
+          "bytes": 33260,
+          "sha256": "db5d931b912a0c347dfffc6dbba3f694484f42f3521308b9984349a8665b9445",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": -2.74
+        },
+        {
+          "src": "assets/voices/sleepy/walk-1.mp3",
+          "text": "At a safe spot, you could notice how one step feels beneath your shoes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.36,
+          "peak": 0.5314,
+          "bytes": 43628,
+          "sha256": "be2fab38998169d951e6830fa5a152c8c94ea25133989c399d771bbe1e84ef10",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -2.51
+        },
+        {
+          "src": "assets/voices/sleepy/walk-2.mp3",
+          "text": "If you pause, look for one color in the space around you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.64,
+          "peak": 0.5605,
+          "bytes": 37868,
+          "sha256": "18236431ab5317b09be9481d23a3e83e73c7bf61776c493123dfbc8ebf3368ee",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.7
+        }
+      ],
+      "dance": [
+        {
+          "src": "assets/voices/sleepy/dance-0.mp3",
+          "text": "If comfortable, you could sway a little or tap a hand while seated.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.5528,
+          "bytes": 40940,
+          "sha256": "51573ff81d37f8767c74daf3b1ce8702920166152e33f3c29bc68b9fbdfe7e1c",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.07
+        },
+        {
+          "src": "assets/voices/sleepy/dance-1.mp3",
+          "text": "You might choose a slow rhythm and repeat it with one small movement.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.64,
+          "peak": 0.5435,
+          "bytes": 37868,
+          "sha256": "c4be1fde3d87cd9b93e529a887782c50b59c2bd7f84fdf81cadf2e6852ca4c5f",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.35
+        },
+        {
+          "src": "assets/voices/sleepy/dance-2.mp3",
+          "text": "Notice where your feet or seat meet the surface beneath you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.5327,
+          "bytes": 35948,
+          "sha256": "495edf230158fcc93ad507e4585b2ecacf2c968b0b57e19dfb0f4cbac4d2ebde",
+          "rms": 0.0852,
+          "levelMatched": true,
+          "levelGainDB": -1.72
+        }
+      ],
+      "wonders": [
+        {
+          "src": "assets/voices/sleepy/wonders-0.mp3",
+          "text": "You could pick one nearby object and notice its outline.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.16,
+          "peak": 0.504,
+          "bytes": 34028,
+          "sha256": "2b0ede214c01258815c895ae3634be28196c53df2281a6acfc75301ec6704568",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": -2.98
+        },
+        {
+          "src": "assets/voices/sleepy/wonders-1.mp3",
+          "text": "If you like, look for a smooth, rough, or patterned surface on it.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.72,
+          "peak": 0.6653,
+          "bytes": 38444,
+          "sha256": "91285a712368497b9aaef8f0248c2a18ba78529fc83577e94a8959cbcbb8653b",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.12
+        },
+        {
+          "src": "assets/voices/sleepy/wonders-2.mp3",
+          "text": "Notice one color on the object and where that color changes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.4848,
+          "bytes": 37100,
+          "sha256": "da7b756dff6ba9dcdaa81e0ea15c97c970cf0c92048b9f36340ff0100d062282",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -3.15
+        }
+      ],
+      "cushion": [
+        {
+          "src": "assets/voices/sleepy/cushion-0.mp3",
+          "text": "If you have a cushion nearby, you could notice its fabric against your hand.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.52,
+          "peak": 0.567,
+          "bytes": 44780,
+          "sha256": "44db127f8188ed1187ef08228e5a2554a0d3b41cc10943a8be86e78ddcd8e5c4",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -2.41
+        },
+        {
+          "src": "assets/voices/sleepy/cushion-1.mp3",
+          "text": "Let it rest comfortably and notice its weight, if you like.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.6118,
+          "bytes": 35948,
+          "sha256": "3659102d8e7796a711e94480e448a72f6feec79ba6bf7db6b4cc6f6e8736054f",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.62
+        },
+        {
+          "src": "assets/voices/sleepy/cushion-2.mp3",
+          "text": "You might follow a seam or the outline of one corner with your eyes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.72,
+          "peak": 0.5909,
+          "bytes": 38444,
+          "sha256": "6f932510d366b2f22bc7a0dbaed95ff163633c56e1287b7ebbcdb1bfb9a0fd97",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.15
+        }
+      ],
+      "listen": [
+        {
+          "src": "assets/voices/sleepy/listen-0.mp3",
+          "text": "You could listen for the sound nearest to you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.04,
+          "peak": 0.5234,
+          "bytes": 25004,
+          "sha256": "ea0a65f15703cb89aaf2a3904103ebc52f275d3ae0f1432139f85a42e454a320",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.41
+        },
+        {
+          "src": "assets/voices/sleepy/listen-1.mp3",
+          "text": "If you like, notice whether a sound seems farther away.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.5228,
+          "bytes": 33260,
+          "sha256": "49de05b9cf7806136c4982234b403cfa8c7696418bf8d2b6d9116edefbb9c89e",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -3.17
+        },
+        {
+          "src": "assets/voices/sleepy/listen-2.mp3",
+          "text": "Listen to a pause between sounds, or the steady sound that remains.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.6,
+          "peak": 0.5825,
+          "bytes": 45548,
+          "sha256": "5b5174211db6222ce70ecb3fda972189aeab5715e4bcfa93fd1b07a2562a8cf1",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -1.92
+        }
+      ],
+      "photo": [
+        {
+          "src": "assets/voices/sleepy/photo-0.mp3",
+          "text": "If you choose a photo, you could notice one color in it.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.5398,
+          "bytes": 31340,
+          "sha256": "ea175dc67545525f6d5679600612ffeddb307da4d68a4dd77c9034383bdcbd63",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.54
+        },
+        {
+          "src": "assets/voices/sleepy/photo-1.mp3",
+          "text": "You might look along an edge of the photo or the shape of its frame.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.88,
+          "peak": 0.5185,
+          "bytes": 39788,
+          "sha256": "d07d6ecce706f5e10c978491e0f051c4ec7d2542db0a912032b41c0b1746dbae",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.42
+        },
+        {
+          "src": "assets/voices/sleepy/photo-2.mp3",
+          "text": "If you like, find a small detail in the background. You can keep it to yourself.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.6,
+          "peak": 0.6621,
+          "bytes": 45548,
+          "sha256": "16d21ed005e45b98cf02a8a16bd788e4ee0e3271c0e1a878d62190a01b5dabf3",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": -1.16
+        }
+      ],
+      "read": [
+        {
+          "src": "assets/voices/sleepy/read-0.mp3",
+          "text": "You could open a page and notice where the first line begins.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.32,
+          "peak": 0.5453,
+          "bytes": 35180,
+          "sha256": "85f6d763926a0d604638fac727c57bb68242d74672fd06a0e7db407b7337dfd0",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -2.29
+        },
+        {
+          "src": "assets/voices/sleepy/read-1.mp3",
+          "text": "If you like, choose one word and read it at your own pace.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.6986,
+          "bytes": 37100,
+          "sha256": "6a18d22cdd1b2199d09a67fe9705990f1201a1f43f16b3eba7a6099d83ee31f4",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -0.69
+        },
+        {
+          "src": "assets/voices/sleepy/read-2.mp3",
+          "text": "You might follow one line across the page, then pause wherever you want.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.52,
+          "peak": 0.5755,
+          "bytes": 44780,
+          "sha256": "5a3d94b13ed141ed1b58bb9a23218ed9ea3b893b4b0260e264ce9914f11b22dc",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.4
+        }
+      ],
+      "fold": [
+        {
+          "src": "assets/voices/sleepy/fold-0.mp3",
+          "text": "You could place a towel on a nearby surface and notice one edge.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.523,
+          "bytes": 37100,
+          "sha256": "dfdd0200d1cac3e94cb4f522da45f80924cdc0b6559fc2eda24f0d5275ac3215",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.85
+        },
+        {
+          "src": "assets/voices/sleepy/fold-1.mp3",
+          "text": "If you like, bring two corners together and see where they meet.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.6732,
+          "bytes": 37100,
+          "sha256": "62f3fa5e348d1e1d415d6843e1fac9b769a7cf536caf134b46b168adf2fcbd03",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -0.89
+        },
+        {
+          "src": "assets/voices/sleepy/fold-2.mp3",
+          "text": "You might smooth one fold with your hand, then let the towel rest.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.88,
+          "peak": 0.6377,
+          "bytes": 39788,
+          "sha256": "7bc5fef92838bdba698342e97c77fafe288a7b3bc3f2a9ff1756f6b8a10b3018",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.5
+        }
+      ],
+      "plant": [
+        {
+          "src": "assets/voices/sleepy/plant-0.mp3",
+          "text": "You could look at the outline of one leaf.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 2.88,
+          "peak": 0.6546,
+          "bytes": 23660,
+          "sha256": "1098940c2ff88eb11d3a383d81ea1a66702bdc564ec86d6e7cd9cf2748e2f876",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -0.99
+        },
+        {
+          "src": "assets/voices/sleepy/plant-1.mp3",
+          "text": "If you like, notice the surface of the soil without changing it.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.72,
+          "peak": 0.6808,
+          "bytes": 38444,
+          "sha256": "8fb9936a633164fa9c0149020a23a27cac842758b50122a0ad9f216fff21d814",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -0.95
+        },
+        {
+          "src": "assets/voices/sleepy/plant-2.mp3",
+          "text": "Find a color or a small detail on the pot or stem.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.5306,
+          "bytes": 37100,
+          "sha256": "029d89d55e4827b328676cd0885c5810f90586f632379c928dcdf745d3e2b89b",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.98
+        }
+      ],
+      "snack": [
+        {
+          "src": "assets/voices/sleepy/snack-0.mp3",
+          "text": "You could choose a familiar, ready-to-eat snack that suits you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.64,
+          "peak": 0.6049,
+          "bytes": 37868,
+          "sha256": "b78dee907850c1e920aa97e03be55001e5a9b6cfa7a2f0bfd3a73b8084357f32",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.91
+        },
+        {
+          "src": "assets/voices/sleepy/snack-1.mp3",
+          "text": "If you like, place it on a plate or a clear spot nearby.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.5748,
+          "bytes": 35948,
+          "sha256": "3ec39845f0e3d24c512fa0f7d6a04f6e26592b20f725ccee626da3418f993bed",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.18
+        },
+        {
+          "src": "assets/voices/sleepy/snack-2.mp3",
+          "text": "Before eating, you might notice one color or texture of the food.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.64,
+          "peak": 0.4917,
+          "bytes": 37868,
+          "sha256": "b583016f1b920a009fd965869462121d285a97be88142fafa71ce86a0e5c42d4",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -3.34
+        }
+      ],
+      "origami": [
+        {
+          "src": "assets/voices/sleepy/origami-0.mp3",
+          "text": "You could lay the paper flat and notice its corners.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.5675,
+          "bytes": 31340,
+          "sha256": "793e473bc10ec19b691d8034801dd0d77112a384801c8f53fd6aee2caefea12e",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.3
+        },
+        {
+          "src": "assets/voices/sleepy/origami-1.mp3",
+          "text": "If you like, bring one edge toward another to make a fold.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.48,
+          "peak": 0.597,
+          "bytes": 36524,
+          "sha256": "21ab9d3755b1abdee662d8740c069d2804d43c978ce66c07ea2ac59a501a77a7",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.97
+        },
+        {
+          "src": "assets/voices/sleepy/origami-2.mp3",
+          "text": "You might press along the crease with a finger, then look at the new shape.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.6322,
+          "bytes": 40940,
+          "sha256": "64b7081bf3e61178ff033a11f8be9659e52d2f9a89d53ed473c8ee2a7345dfd1",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -1.78
+        }
+      ],
+      "collage": [
+        {
+          "src": "assets/voices/sleepy/collage-0.mp3",
+          "text": "You could choose one piece of paper and notice its color.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.5999,
+          "bytes": 34604,
+          "sha256": "e1619ebd624cd0e67c0a0fd14a15124a5d0a38f4a3758974df145572b69fcf87",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.07
+        },
+        {
+          "src": "assets/voices/sleepy/collage-1.mp3",
+          "text": "If you like, place a second piece beside it and look at the two shapes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.6769,
+          "bytes": 40940,
+          "sha256": "a8ed678b876fd4508573f9b3e62b9bb9b29a76261e20b4a075991997d656511d",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -0.38
+        },
+        {
+          "src": "assets/voices/sleepy/collage-2.mp3",
+          "text": "You might turn a piece or move it to a different spot before deciding where it goes.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 5.84,
+          "peak": 0.5254,
+          "bytes": 47468,
+          "sha256": "c5e50b3a107fc720ba19a78035924c15ec2d066bb9f81cade814326f8d51b033",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -3.03
+        }
+      ],
+      "custom": [
+        {
+          "src": "assets/voices/sleepy/custom-0.mp3",
+          "text": "I'm here with you. What's one thing you notice around you?",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.32,
+          "peak": 0.5191,
+          "bytes": 35180,
+          "sha256": "7553ab91fb984726321ef2c0d958d4b162c0fe29c6212be82ae44c09550b63f5",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -2.36
+        },
+        {
+          "src": "assets/voices/sleepy/custom-1.mp3",
+          "text": "We can take our time. Notice where your hands are resting.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 4.0,
+          "peak": 0.4816,
+          "bytes": 32684,
+          "sha256": "462818489fb2a18b0dc609e090ea732d14a7190860bf6ccaed1e165bfae2f9f4",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -2.96
+        },
+        {
+          "src": "assets/voices/sleepy/custom-2.mp3",
+          "text": "You can pause whenever you need. I'll stay with you.",
+          "reference": "sleepy-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.6413,
+          "bytes": 31340,
+          "sha256": "9adacb36d16bc51c7e826b2c8a59842b4c1dae38ae4078d2e3a89042f6924a8e",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.42
+        }
+      ]
+    },
+    "rabbit": {
+      "water": [
+        {
+          "src": "assets/voices/rabbit/water-0.mp3",
+          "text": "If you like, notice the color of your cup before taking a sip.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.773,
+          "bytes": 37100,
+          "sha256": "060f69c8683b086bcfdce54b53e59c7aa325c6257d4937d66c662224a73b575a",
+          "rms": 0.0753,
+          "levelMatched": true,
+          "levelGainDB": 3.71
+        },
+        {
+          "src": "assets/voices/rabbit/water-1.mp3",
+          "text": "You could feel where the cup rests against your hand.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.44,
+          "peak": 0.7275,
+          "bytes": 28268,
+          "sha256": "e68de07a0b21462779ac661a80067f81484bde0b364b4fd7cf28673d77d3b455",
+          "rms": 0.0849,
+          "levelMatched": true,
+          "levelGainDB": 4.66
+        },
+        {
+          "src": "assets/voices/rabbit/water-2.mp3",
+          "text": "When you set it down, notice the spot where the cup meets the table.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.12,
+          "peak": 0.7879,
+          "bytes": 41708,
+          "sha256": "e06d2858296229bbe9c57246a144366cda5ae537b376fd504375dca215e12b86",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 3.43
+        }
+      ],
+      "window": [
+        {
+          "src": "assets/voices/rabbit/window-0.mp3",
+          "text": "If you like, look for something moving outside. You can set your phone down while you watch.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.84,
+          "peak": 0.7756,
+          "bytes": 47468,
+          "sha256": "e84b21d64189b77d7962b913a871a1c42e2b13feccf293e615a055b4d6525f38",
+          "rms": 0.0791,
+          "levelMatched": true,
+          "levelGainDB": 3.3
+        },
+        {
+          "src": "assets/voices/rabbit/window-1.mp3",
+          "text": "If you like, follow the outline of the window frame with your eyes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.6969,
+          "bytes": 40940,
+          "sha256": "5d14bbf00abcc91f38722b22ba58425173ca1df67091f0ea5d6ab913fe44dd17",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 6.46
+        },
+        {
+          "src": "assets/voices/rabbit/window-2.mp3",
+          "text": "Notice something outside that is moving, or something that is still.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.8,
+          "peak": 0.6989,
+          "bytes": 39020,
+          "sha256": "0cb7acf4625c6030e975e142fbb4828bda06bed2cc45e59613ad4035c7365230",
+          "rms": 0.0844,
+          "levelMatched": true,
+          "levelGainDB": 1.95
+        }
+      ],
+      "outside": [
+        {
+          "src": "assets/voices/rabbit/outside-0.mp3",
+          "text": "From a comfortable spot, you could notice the shape of one leaf or cloud.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.44,
+          "peak": 0.8144,
+          "bytes": 44204,
+          "sha256": "f36611d58206602877d6bfc9148974f98cec34ca2b6a8836f3b1a0ab4fa27251",
+          "rms": 0.0801,
+          "levelMatched": true,
+          "levelGainDB": 2.05
+        },
+        {
+          "src": "assets/voices/rabbit/outside-1.mp3",
+          "text": "If you like, feel the ground beneath your shoes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.6599,
+          "bytes": 30188,
+          "sha256": "74b3026999b5c7458fe699a3d11ec7443965e4119020fbe45e55c060719908ad",
+          "rms": 0.085,
+          "levelMatched": true,
+          "levelGainDB": 4.23
+        },
+        {
+          "src": "assets/voices/rabbit/outside-2.mp3",
+          "text": "Listen for a nearby sound, such as leaves moving or a passing bird.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.7985,
+          "bytes": 40940,
+          "sha256": "bab8ce0e81bde2525cde80c3cf3d4ada3138ea2254ed54e92feeed521c4dbb04",
+          "rms": 0.0799,
+          "levelMatched": true,
+          "levelGainDB": 3.96
+        }
+      ],
+      "stretch": [
+        {
+          "src": "assets/voices/rabbit/stretch-0.mp3",
+          "text": "If comfortable, you could slowly roll one shoulder and let it settle.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.6561,
+          "bytes": 33260,
+          "sha256": "e08670005463f01454c4c69acf14fdba52c44aab043dd3d6b3429a04066332bd",
+          "rms": 0.0836,
+          "levelMatched": true,
+          "levelGainDB": 6.1
+        },
+        {
+          "src": "assets/voices/rabbit/stretch-1.mp3",
+          "text": "You might open your fingers, then let your hand rest again.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.6879,
+          "bytes": 29420,
+          "sha256": "9ffd9652fc7d5d87b5e03122e2f083602a3a1b0737b3b41f9065fe8354a49762",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 5.37
+        },
+        {
+          "src": "assets/voices/rabbit/stretch-2.mp3",
+          "text": "Notice where your feet are resting. You can leave them there or change position.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.92,
+          "peak": 0.7812,
+          "bytes": 48044,
+          "sha256": "13b51d04f06845fb20856b5be2f1d5c00bea43662be77a69f113c8b7a86ef9f5",
+          "rms": 0.0726,
+          "levelMatched": true,
+          "levelGainDB": 1.67
+        }
+      ],
+      "tidy": [
+        {
+          "src": "assets/voices/rabbit/tidy-0.mp3",
+          "text": "You could choose one object in the small space in front of you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.16,
+          "peak": 0.7896,
+          "bytes": 34028,
+          "sha256": "87cee859e3b288f4e93e559613019f6cc4346cfe58f8b66db293640353566825",
+          "rms": 0.0721,
+          "levelMatched": true,
+          "levelGainDB": 1.04
+        },
+        {
+          "src": "assets/voices/rabbit/tidy-1.mp3",
+          "text": "If you like, put that object in a place you can reach easily.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.0,
+          "peak": 0.8031,
+          "bytes": 32684,
+          "sha256": "454147f006031aadb8b0f2092bbbbc2a8455041d89f27867dc48fe7c6b2d8a76",
+          "rms": 0.0847,
+          "levelMatched": true,
+          "levelGainDB": 4.04
+        },
+        {
+          "src": "assets/voices/rabbit/tidy-2.mp3",
+          "text": "Pause to look at the space around it, whether you moved anything or not.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.769,
+          "bytes": 40364,
+          "sha256": "8121660d25879084f4424be43d604ca96aa425bfa905c363e73e5d02498796bf",
+          "rms": 0.0783,
+          "levelMatched": true,
+          "levelGainDB": 2.27
+        }
+      ],
+      "doodle": [
+        {
+          "src": "assets/voices/rabbit/doodle-0.mp3",
+          "text": "You could start with a dot anywhere on the page.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.28,
+          "peak": 0.7022,
+          "bytes": 26924,
+          "sha256": "92f1d4fefc7fb9993c44bd7a1d020ca5ed46f25d3efd83631613b10d57fad7ad",
+          "rms": 0.0848,
+          "levelMatched": true,
+          "levelGainDB": 2.67
+        },
+        {
+          "src": "assets/voices/rabbit/doodle-1.mp3",
+          "text": "If you like, draw a line that bends or loops around the dot.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.5322,
+          "bytes": 31340,
+          "sha256": "9348436037149dd2e4021dcb4d6783d4504d59863d25db22aa3d82e572ab6eeb",
+          "rms": 0.0849,
+          "levelMatched": true,
+          "levelGainDB": 3.59
+        },
+        {
+          "src": "assets/voices/rabbit/doodle-2.mp3",
+          "text": "Notice a mark you made. You can add a color or leave it as it is.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.12,
+          "peak": 0.7254,
+          "bytes": 41708,
+          "sha256": "f633881a9f0fc1757f945a1e0ce56cb56c8c80ec1e89797d0a0224d84c2a5a39",
+          "rms": 0.0658,
+          "levelMatched": true,
+          "levelGainDB": 3.45
+        }
+      ],
+      "walk": [
+        {
+          "src": "assets/voices/rabbit/walk-0.mp3",
+          "text": "Before moving, look ahead for a clear, comfortable path.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.5733,
+          "bytes": 34604,
+          "sha256": "990d47062c7ec363978ea7aee39b87dc6f3aa90ea601332876b9d1ff37e86814",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 5.27
+        },
+        {
+          "src": "assets/voices/rabbit/walk-1.mp3",
+          "text": "At a safe spot, you could notice how one step feels beneath your shoes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.2,
+          "peak": 0.8157,
+          "bytes": 42284,
+          "sha256": "c4a5656e0715647967253b1f8e28ce5d492ad1053ee47d6823f31006fecd3465",
+          "rms": 0.0737,
+          "levelMatched": true,
+          "levelGainDB": 4.67
+        },
+        {
+          "src": "assets/voices/rabbit/walk-2.mp3",
+          "text": "If you pause, look for one color in the space around you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.6751,
+          "bytes": 33260,
+          "sha256": "4f02fee3caefb0b80aad642cecd8b7696dc1d1f54ff871e6d93cfe8575da8070",
+          "rms": 0.0837,
+          "levelMatched": true,
+          "levelGainDB": 2.93
+        }
+      ],
+      "dance": [
+        {
+          "src": "assets/voices/rabbit/dance-0.mp3",
+          "text": "If comfortable, you could sway a little or tap a hand while seated.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.7898,
+          "bytes": 40364,
+          "sha256": "68d416b9aef4a3db2abb79d68cace3b398e79f78dba14ef8e4a94352ebb5f671",
+          "rms": 0.0689,
+          "levelMatched": true,
+          "levelGainDB": 2.07
+        },
+        {
+          "src": "assets/voices/rabbit/dance-1.mp3",
+          "text": "You might choose a slow rhythm and repeat it with one small movement.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.8194,
+          "bytes": 40364,
+          "sha256": "4d42f84868116053ae185ebf27da781b778b7e7930cb894e5529a5065c350a5e",
+          "rms": 0.0844,
+          "levelMatched": true,
+          "levelGainDB": 5.1
+        },
+        {
+          "src": "assets/voices/rabbit/dance-2.mp3",
+          "text": "Notice where your feet or seat meet the surface beneath you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.81,
+          "bytes": 33260,
+          "sha256": "a4c786e66ed13e95b987799ce36d05a12e82bced210b120c149a96ac20df759a",
+          "rms": 0.0738,
+          "levelMatched": true,
+          "levelGainDB": 0.15
+        }
+      ],
+      "wonders": [
+        {
+          "src": "assets/voices/rabbit/wonders-0.mp3",
+          "text": "You could pick one nearby object and notice its outline.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.5616,
+          "bytes": 34604,
+          "sha256": "a6998850cfbcf55f59053f30ad64259dcc08f101850127cac792389906d8dc51",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 4.92
+        },
+        {
+          "src": "assets/voices/rabbit/wonders-1.mp3",
+          "text": "If you like, look for a smooth, rough, or patterned surface on it.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.4,
+          "peak": 0.7545,
+          "bytes": 35948,
+          "sha256": "3bd04d409d0fc55005f1907427a0bd4ebd9b4d025f0ce556757f8adfb8f18829",
+          "rms": 0.0702,
+          "levelMatched": true,
+          "levelGainDB": 0.31
+        },
+        {
+          "src": "assets/voices/rabbit/wonders-2.mp3",
+          "text": "Notice one color on the object and where that color changes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.32,
+          "peak": 0.8838,
+          "bytes": 35180,
+          "sha256": "6896d096a47e4049de112f5fff4fcf6d6502938355057b095d81832558585989",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 2.68
+        }
+      ],
+      "cushion": [
+        {
+          "src": "assets/voices/rabbit/cushion-0.mp3",
+          "text": "If you have a cushion nearby, you could notice its fabric against your hand.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.12,
+          "peak": 0.8331,
+          "bytes": 41708,
+          "sha256": "92782f23ec78d126bd38172d5454ca4b42b3606db14d18094aa565b7734c6e94",
+          "rms": 0.063,
+          "levelMatched": true,
+          "levelGainDB": 1.35
+        },
+        {
+          "src": "assets/voices/rabbit/cushion-1.mp3",
+          "text": "Let it rest comfortably and notice its weight, if you like.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.8242,
+          "bytes": 33260,
+          "sha256": "42df6ffcba1ab529b677918fe658bc6ca7462551671e256f12f0392471e3a684",
+          "rms": 0.0753,
+          "levelMatched": true,
+          "levelGainDB": 2.94
+        },
+        {
+          "src": "assets/voices/rabbit/cushion-2.mp3",
+          "text": "You might follow a seam or the outline of one corner with your eyes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.04,
+          "peak": 0.7372,
+          "bytes": 40940,
+          "sha256": "c8718d81b0d7f07aae614162cbf145908071b59b3c410c668938be05346fba3d",
+          "rms": 0.0852,
+          "levelMatched": true,
+          "levelGainDB": 4.39
+        }
+      ],
+      "listen": [
+        {
+          "src": "assets/voices/rabbit/listen-0.mp3",
+          "text": "You could listen for the sound nearest to you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.2,
+          "peak": 0.869,
+          "bytes": 26348,
+          "sha256": "79516993c9aa9a382929bf141499f0475e83ec8c9b40c0432ca94496350d6de4",
+          "rms": 0.0788,
+          "levelMatched": true,
+          "levelGainDB": 3.66
+        },
+        {
+          "src": "assets/voices/rabbit/listen-1.mp3",
+          "text": "If you like, notice whether a sound seems farther away.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.796,
+          "bytes": 34604,
+          "sha256": "f33cdcfd6fc9d6b7cfb4ab83c79679541fee91306f1477010c89fef5d9ac5af5",
+          "rms": 0.0812,
+          "levelMatched": true,
+          "levelGainDB": 3.68
+        },
+        {
+          "src": "assets/voices/rabbit/listen-2.mp3",
+          "text": "Listen to a pause between sounds, or the steady sound that remains.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.8,
+          "peak": 0.4938,
+          "bytes": 39020,
+          "sha256": "b58299923fb32a7aa11feacb48562b7146a7f18635315714562439451ce52559",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 7.74
+        }
+      ],
+      "photo": [
+        {
+          "src": "assets/voices/rabbit/photo-0.mp3",
+          "text": "If you choose a photo, you could notice one color in it.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.32,
+          "peak": 0.8265,
+          "bytes": 35180,
+          "sha256": "efbef27f4e8e6c85becfec4e36851409bd2cff2dd23ae5a93389ed7589e304d2",
+          "rms": 0.0775,
+          "levelMatched": true,
+          "levelGainDB": 1.8
+        },
+        {
+          "src": "assets/voices/rabbit/photo-1.mp3",
+          "text": "You might look along an edge of the photo or the shape of its frame.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.7406,
+          "bytes": 37100,
+          "sha256": "ec50c06697d2435cb9d1b806fa86b58b43555fec5955892a440189f6c79e664b",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 6.47
+        },
+        {
+          "src": "assets/voices/rabbit/photo-2.mp3",
+          "text": "If you like, find a small detail in the background. You can keep it to yourself.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.44,
+          "peak": 0.7752,
+          "bytes": 44204,
+          "sha256": "0a5c8b6fa40531450503db2590812f2a99250e04c5839ac10ec03b5ddd563e94",
+          "rms": 0.0731,
+          "levelMatched": true,
+          "levelGainDB": 2.36
+        }
+      ],
+      "read": [
+        {
+          "src": "assets/voices/rabbit/read-0.mp3",
+          "text": "You could open a page and notice where the first line begins.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.6268,
+          "bytes": 30188,
+          "sha256": "a5f916d6e6466559c692a5489964360553b65f1b93e5afe9923d0b10aa6d6451",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 5.49
+        },
+        {
+          "src": "assets/voices/rabbit/read-1.mp3",
+          "text": "If you like, choose one word and read it at your own pace.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.8353,
+          "bytes": 34604,
+          "sha256": "9f77bfb4148890685f6d9a5be602430c7169fd8ecf14d39c4ee801b41192d74a",
+          "rms": 0.0543,
+          "levelMatched": true,
+          "levelGainDB": -0.02
+        },
+        {
+          "src": "assets/voices/rabbit/read-2.mp3",
+          "text": "You might follow one line across the page, then pause wherever you want.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.52,
+          "peak": 0.7288,
+          "bytes": 44780,
+          "sha256": "9959ffea1c30e0084bf7d7772fe88174714f9bbbb4a9de81e68e6d2db128b5f0",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 3.81
+        }
+      ],
+      "fold": [
+        {
+          "src": "assets/voices/rabbit/fold-0.mp3",
+          "text": "You could place a towel on a nearby surface and notice one edge.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.685,
+          "bytes": 40364,
+          "sha256": "7b8d3b66139b3acacecf3bf5c3fa18682db0f47750f95b0eaf780082dba682ff",
+          "rms": 0.0857,
+          "levelMatched": true,
+          "levelGainDB": 3.86
+        },
+        {
+          "src": "assets/voices/rabbit/fold-1.mp3",
+          "text": "If you like, bring two corners together and see where they meet.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.7929,
+          "bytes": 37100,
+          "sha256": "a54f4f7be591a26e5d2b79837e0167625c812d043943e344d12a68e94592e79b",
+          "rms": 0.0692,
+          "levelMatched": true,
+          "levelGainDB": 1.21
+        },
+        {
+          "src": "assets/voices/rabbit/fold-2.mp3",
+          "text": "You might smooth one fold with your hand, then let the towel rest.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.36,
+          "peak": 0.7946,
+          "bytes": 43628,
+          "sha256": "dca422cca662d402a34b26c70a74f9ec2c884407350b995744b0f6be4c8d2c14",
+          "rms": 0.0803,
+          "levelMatched": true,
+          "levelGainDB": 5.08
+        }
+      ],
+      "plant": [
+        {
+          "src": "assets/voices/rabbit/plant-0.mp3",
+          "text": "You could look at the outline of one leaf.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 2.64,
+          "peak": 0.6157,
+          "bytes": 21740,
+          "sha256": "c57dbc1cdfc902a6b1686604fbd5a91e8f5aa4928f34bffc7e57c2a73c13e060",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 7.1
+        },
+        {
+          "src": "assets/voices/rabbit/plant-1.mp3",
+          "text": "If you like, notice the surface of the soil without changing it.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.8,
+          "peak": 0.8004,
+          "bytes": 39020,
+          "sha256": "41bc63c6aa8a5b93d4060d65466650d65f721f52288331c567e748b5b8729190",
+          "rms": 0.0837,
+          "levelMatched": true,
+          "levelGainDB": 1.99
+        },
+        {
+          "src": "assets/voices/rabbit/plant-2.mp3",
+          "text": "Find a color or a small detail on the pot or stem.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.6394,
+          "bytes": 30188,
+          "sha256": "c4b8f33f9dd0bbc457227397e7ccd26f6d06831246593ad6beed74106714e322",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 5.72
+        }
+      ],
+      "snack": [
+        {
+          "src": "assets/voices/rabbit/snack-0.mp3",
+          "text": "You could choose a familiar, ready-to-eat snack that suits you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.56,
+          "peak": 0.8289,
+          "bytes": 37100,
+          "sha256": "c20ef95df622036595271bd9f6072c6a39f429ebe9686acf57e002f26f3ce62c",
+          "rms": 0.0621,
+          "levelMatched": true,
+          "levelGainDB": 0.42
+        },
+        {
+          "src": "assets/voices/rabbit/snack-1.mp3",
+          "text": "If you like, place it on a plate or a clear spot nearby.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.88,
+          "peak": 0.7717,
+          "bytes": 39788,
+          "sha256": "87853969dff5ff676bdef607b25f1d74f7c7b1b6cde4a5a21ea7c474309e8f35",
+          "rms": 0.0846,
+          "levelMatched": true,
+          "levelGainDB": 4.07
+        },
+        {
+          "src": "assets/voices/rabbit/snack-2.mp3",
+          "text": "Before eating, you might notice one color or texture of the food.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.96,
+          "peak": 0.7879,
+          "bytes": 40364,
+          "sha256": "3d4ab46660374b17303a47dba595692f712647bba996b4ae9c4707f0c77b5977",
+          "rms": 0.0798,
+          "levelMatched": true,
+          "levelGainDB": 3.09
+        }
+      ],
+      "origami": [
+        {
+          "src": "assets/voices/rabbit/origami-0.mp3",
+          "text": "You could lay the paper flat and notice its corners.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.6945,
+          "bytes": 29420,
+          "sha256": "badf8af7ec11aadad2cdf4bb0a6b0362f34b6b1bc39cae8bba0805d0b0d7a59a",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 3.38
+        },
+        {
+          "src": "assets/voices/rabbit/origami-1.mp3",
+          "text": "If you like, bring one edge toward another to make a fold.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.7021,
+          "bytes": 30188,
+          "sha256": "4e675a18061790c53bbf1be0d7893c8b92539b1d3487cdb07763b0453dc939b1",
+          "rms": 0.0852,
+          "levelMatched": true,
+          "levelGainDB": 2.43
+        },
+        {
+          "src": "assets/voices/rabbit/origami-2.mp3",
+          "text": "You might press along the crease with a finger, then look at the new shape.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.36,
+          "peak": 0.7951,
+          "bytes": 43628,
+          "sha256": "e94a1781b0d68abf96934d358f43f131585cbcfc6da1225f51d13c7fc165750a",
+          "rms": 0.0763,
+          "levelMatched": true,
+          "levelGainDB": 4.11
+        }
+      ],
+      "collage": [
+        {
+          "src": "assets/voices/rabbit/collage-0.mp3",
+          "text": "You could choose one piece of paper and notice its color.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.582,
+          "bytes": 31340,
+          "sha256": "49a8d674b5ad618093a06b92d4fe5253b824d76051666d6d6f92e305f77baf51",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 4.01
+        },
+        {
+          "src": "assets/voices/rabbit/collage-1.mp3",
+          "text": "If you like, place a second piece beside it and look at the two shapes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.52,
+          "peak": 0.8011,
+          "bytes": 44780,
+          "sha256": "a903044992e34e928da983fed2fda73c450f45d304865f8ee1c3a6d7642279a0",
+          "rms": 0.0807,
+          "levelMatched": true,
+          "levelGainDB": 2.03
+        },
+        {
+          "src": "assets/voices/rabbit/collage-2.mp3",
+          "text": "You might turn a piece or move it to a different spot before deciding where it goes.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 5.2,
+          "peak": 0.7467,
+          "bytes": 42284,
+          "sha256": "73648026ee2222504877775a67efb89fbb8469100db8c45e004810e508c8b7eb",
+          "rms": 0.0624,
+          "levelMatched": true,
+          "levelGainDB": 1.52
+        }
+      ],
+      "custom": [
+        {
+          "src": "assets/voices/rabbit/custom-0.mp3",
+          "text": "I'm here with you. What's one thing you notice around you?",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.92,
+          "peak": 0.7723,
+          "bytes": 32108,
+          "sha256": "93d1784af8d0a6a4616056e70edeeaf21a4685ccc49b6370a290c6879d624358",
+          "rms": 0.0744,
+          "levelMatched": true,
+          "levelGainDB": 3.72
+        },
+        {
+          "src": "assets/voices/rabbit/custom-1.mp3",
+          "text": "We can take our time. Notice where your hands are resting.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 4.32,
+          "peak": 0.8047,
+          "bytes": 35180,
+          "sha256": "668dbb16779bf2f616f63a03b2e907788a5304326c5a5cd87420e151944be98d",
+          "rms": 0.0567,
+          "levelMatched": true,
+          "levelGainDB": -0.1
+        },
+        {
+          "src": "assets/voices/rabbit/custom-2.mp3",
+          "text": "You can pause whenever you need. I'll stay with you.",
+          "reference": "rabbit-clone-reference.wav",
+          "duration": 3.44,
+          "peak": 0.6125,
+          "bytes": 28268,
+          "sha256": "76fb0f5bd68ed369d097e3523b3955fcbff7a5f5814c903d2a4eab81e4a601ad",
+          "rms": 0.0849,
+          "levelMatched": true,
+          "levelGainDB": 3.45
+        }
+      ]
+    },
+    "tabby": {
+      "water": [
+        {
+          "src": "assets/voices/tabby/water-0.mp3",
+          "text": "If you like, notice the color of your cup before taking a sip.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.362,
+          "peak": 0.8239,
+          "bytes": 27692,
+          "sha256": "d81c7e4a2cd7554ce2cc17efc7c435a0f5235d71e268d807b8275179e8a0d757",
+          "rms": 0.0799,
+          "levelMatched": true,
+          "levelGainDB": 1.66
+        },
+        {
+          "src": "assets/voices/tabby/water-1.mp3",
+          "text": "You could feel where the cup rests against your hand.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.88,
+          "peak": 0.7917,
+          "bytes": 23660,
+          "sha256": "3ca60197aa10b578bf26e3e5620fff0f3f0793c25287a61ebdf9309938c4d05b",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 2.95
+        },
+        {
+          "src": "assets/voices/tabby/water-2.mp3",
+          "text": "When you set it down, notice the spot where the cup meets the table.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.44,
+          "peak": 0.763,
+          "bytes": 28268,
+          "sha256": "8f8d7f6a6d32c45cbfc2968921ca9772aee6e22b236cf6a729ec708c899fe89e",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 1.48
+        }
+      ],
+      "window": [
+        {
+          "src": "assets/voices/tabby/window-0.mp3",
+          "text": "If you like, look for something moving outside. You can set your phone down while you watch.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.16,
+          "peak": 0.5553,
+          "bytes": 34028,
+          "sha256": "88dfe17c4ae711ee5ffa3d4cc3107309bf5e4fda08f7b1541bc54635759719e3",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -0.02
+        },
+        {
+          "src": "assets/voices/tabby/window-1.mp3",
+          "text": "If you like, follow the outline of the window frame with your eyes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.6173,
+          "bytes": 30764,
+          "sha256": "69bc87d01cee5da1a3b71e023d86aec68f803ff3f8c954ef7680521d39a03743",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": -1.37
+        },
+        {
+          "src": "assets/voices/tabby/window-2.mp3",
+          "text": "Notice something outside that is moving, or something that is still.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.6633,
+          "bytes": 30764,
+          "sha256": "7f999a64242a8872c7fe885896f9b704c099252b7eb80dbc65dafdabd4c87ce1",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 0.9
+        }
+      ],
+      "outside": [
+        {
+          "src": "assets/voices/tabby/outside-0.mp3",
+          "text": "From a comfortable spot, you could notice the shape of one leaf or cloud.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.0,
+          "peak": 0.7957,
+          "bytes": 32684,
+          "sha256": "d24d0ba7c4165b359ade3cf3b4065865b9211999ea36bc8b1d469027e9855d22",
+          "rms": 0.0823,
+          "levelMatched": true,
+          "levelGainDB": 0.42
+        },
+        {
+          "src": "assets/voices/tabby/outside-1.mp3",
+          "text": "If you like, feel the ground beneath your shoes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.72,
+          "peak": 0.6638,
+          "bytes": 22508,
+          "sha256": "11f3d1a6db18c543c6afd0fc3e6f93ea497167d88ae021d2451a255abc5fffb4",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 1.19
+        },
+        {
+          "src": "assets/voices/tabby/outside-2.mp3",
+          "text": "Listen for a nearby sound, such as leaves moving or a passing bird.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.52,
+          "peak": 0.5354,
+          "bytes": 28844,
+          "sha256": "5d3d688aa2c6ab34230fd80bfe1b7d9240fde397169a71827ae9a47bbcf80c50",
+          "rms": 0.0857,
+          "levelMatched": true,
+          "levelGainDB": 0.79
+        }
+      ],
+      "stretch": [
+        {
+          "src": "assets/voices/tabby/stretch-0.mp3",
+          "text": "If comfortable, you could slowly roll one shoulder and let it settle.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.7435,
+          "bytes": 31340,
+          "sha256": "e0c0c64b0952fcf6aa74afe187b964e836fc683e1a1c8cc50f8839e4c7f4548e",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 3.49
+        },
+        {
+          "src": "assets/voices/tabby/stretch-1.mp3",
+          "text": "You might open your fingers, then let your hand rest again.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.72,
+          "peak": 0.6899,
+          "bytes": 22508,
+          "sha256": "6ece21c0dc318c98539a275f4b4312482381981586db0f1e7b5afa3f2426e1aa",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 2.01
+        },
+        {
+          "src": "assets/voices/tabby/stretch-2.mp3",
+          "text": "Notice where your feet are resting. You can leave them there or change position.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.0,
+          "peak": 0.6347,
+          "bytes": 32684,
+          "sha256": "60ed4a9ec06dd477fe0d2a66bfed4d6d881fbffbdd637ebb97a5c96f5cb6dd47",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 2.04
+        }
+      ],
+      "tidy": [
+        {
+          "src": "assets/voices/tabby/tidy-0.mp3",
+          "text": "You could choose one object in the small space in front of you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.96,
+          "peak": 0.6073,
+          "bytes": 24428,
+          "sha256": "d5d2c311386c1216b9d1e274353e9ed4749522b067de78ad12abe2be2b919ba5",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 0.02
+        },
+        {
+          "src": "assets/voices/tabby/tidy-1.mp3",
+          "text": "If you like, put that object in a place you can reach easily.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.7976,
+          "bytes": 29420,
+          "sha256": "43a47a7b9498252938c7dbd1ce7a23f69f086325664c55fe3ee63126849f64e3",
+          "rms": 0.0824,
+          "levelMatched": true,
+          "levelGainDB": 1.01
+        },
+        {
+          "src": "assets/voices/tabby/tidy-2.mp3",
+          "text": "Pause to look at the space around it, whether you moved anything or not.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.2,
+          "peak": 0.6187,
+          "bytes": 26348,
+          "sha256": "d487aa1d97c8d3bf2f65cbb9a1ff8fe34aa1e85731e405c9c95ebafa9c9d8269",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 0.1
+        }
+      ],
+      "doodle": [
+        {
+          "src": "assets/voices/tabby/doodle-0.mp3",
+          "text": "You could start with a dot anywhere on the page.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.88,
+          "peak": 0.6803,
+          "bytes": 23660,
+          "sha256": "286df6ab25f0543f1f161cb0ac6cf9d4ddcd5420185fe60b1a3906b5141a9ecf",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -0.67
+        },
+        {
+          "src": "assets/voices/tabby/doodle-1.mp3",
+          "text": "If you like, draw a line that bends or loops around the dot.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.362,
+          "peak": 0.7208,
+          "bytes": 27692,
+          "sha256": "421d28fff7673f1e3bac83f33e2a10dcb7f9c96f0e1be77007e7896046064f0e",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 1.11
+        },
+        {
+          "src": "assets/voices/tabby/doodle-2.mp3",
+          "text": "Notice a mark you made. You can add a color or leave it as it is.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.6613,
+          "bytes": 30188,
+          "sha256": "4e1643711cb70279b6da97abc26bc14c9a9a7e4e0488a49cfe58fb308f8017c6",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 2.03
+        }
+      ],
+      "walk": [
+        {
+          "src": "assets/voices/tabby/walk-0.mp3",
+          "text": "Before moving, look ahead for a clear, comfortable path.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.84,
+          "peak": 0.6131,
+          "bytes": 31340,
+          "sha256": "3c98ea94a64067ccfd5820bdbd4c3f83fc0ece022c409a630957048f6ad3ba76",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 0.36
+        },
+        {
+          "src": "assets/voices/tabby/walk-1.mp3",
+          "text": "At a safe spot, you could notice how one step feels beneath your shoes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.48,
+          "peak": 0.7771,
+          "bytes": 36524,
+          "sha256": "b5efea529bbe31fdd35fc6bc4dfd72b56ee96e1d1a0d228edebdca701e87be6a",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 0.8
+        },
+        {
+          "src": "assets/voices/tabby/walk-2.mp3",
+          "text": "If you pause, look for one color in the space around you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.7712,
+          "bytes": 29420,
+          "sha256": "a20a128b96321d79d37a7da739d34a0c8306c15fd115292f0ee5841158788e60",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 0.27
+        }
+      ],
+      "dance": [
+        {
+          "src": "assets/voices/tabby/dance-0.mp3",
+          "text": "If comfortable, you could sway a little or tap a hand while seated.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.562,
+          "peak": 0.67,
+          "bytes": 37292,
+          "sha256": "8525090f72de4d17bf54db9712edad983f6920874e086866ea56879013753b19",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -0.11
+        },
+        {
+          "src": "assets/voices/tabby/dance-1.mp3",
+          "text": "You might choose a slow rhythm and repeat it with one small movement.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.7735,
+          "bytes": 30764,
+          "sha256": "4ea9f62255f25092f226cdd668fe16170eb71c88413918ded5522a4e720c096b",
+          "rms": 0.0858,
+          "levelMatched": true,
+          "levelGainDB": 2.31
+        },
+        {
+          "src": "assets/voices/tabby/dance-2.mp3",
+          "text": "Notice where your feet or seat meet the surface beneath you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.6184,
+          "bytes": 29420,
+          "sha256": "8f110c0c44f4e47c2f4fa622bbf780264f072b56cb5dbc90efb1de23338c0fd9",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 3.28
+        }
+      ],
+      "wonders": [
+        {
+          "src": "assets/voices/tabby/wonders-0.mp3",
+          "text": "You could pick one nearby object and notice its outline.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.96,
+          "peak": 0.634,
+          "bytes": 24428,
+          "sha256": "d7f5d976581e0f3214377174cfe7587c423df1b12785e485bff54d0143aa39e5",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 1.71
+        },
+        {
+          "src": "assets/voices/tabby/wonders-1.mp3",
+          "text": "If you like, look for a smooth, rough, or patterned surface on it.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.7517,
+          "bytes": 33260,
+          "sha256": "95dba569ad95facf30c53b07f71d211b4abef336e920adb351b55261f55a2f5f",
+          "rms": 0.0857,
+          "levelMatched": true,
+          "levelGainDB": 1.69
+        },
+        {
+          "src": "assets/voices/tabby/wonders-2.mp3",
+          "text": "Notice one color on the object and where that color changes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.6,
+          "peak": 0.7389,
+          "bytes": 29420,
+          "sha256": "9b2d58b66fdb6831aba6035b93af5cd780093641c2ca3f228dc529bd56faa63c",
+          "rms": 0.0857,
+          "levelMatched": true,
+          "levelGainDB": 0.28
+        }
+      ],
+      "cushion": [
+        {
+          "src": "assets/voices/tabby/cushion-0.mp3",
+          "text": "If you have a cushion nearby, you could notice its fabric against your hand.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.16,
+          "peak": 0.7019,
+          "bytes": 34028,
+          "sha256": "d7ff90fed3d58e4fb41fd9d76ea044727d479de5c5b0ac0d6c501b77cb879a22",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 0.69
+        },
+        {
+          "src": "assets/voices/tabby/cushion-1.mp3",
+          "text": "Let it rest comfortably and notice its weight, if you like.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.7245,
+          "bytes": 30188,
+          "sha256": "7c01ef51de0b41cc0b611cd5d84c03c4725ef19efe9a780832e9a79bfe4699f3",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 3.77
+        },
+        {
+          "src": "assets/voices/tabby/cushion-2.mp3",
+          "text": "You might follow a seam or the outline of one corner with your eyes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.08,
+          "peak": 0.7298,
+          "bytes": 33260,
+          "sha256": "c5e4f511d78c6abfb924c742354a16bfaf59ce5f78d63fc579d79843edf45db2",
+          "rms": 0.0852,
+          "levelMatched": true,
+          "levelGainDB": 0.72
+        }
+      ],
+      "listen": [
+        {
+          "src": "assets/voices/tabby/listen-0.mp3",
+          "text": "You could listen for the sound nearest to you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.88,
+          "peak": 0.7538,
+          "bytes": 23660,
+          "sha256": "336cce6b4b1f86c5214a65306914a965952793d2b10d2b2e88485409f8605f4c",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 1.39
+        },
+        {
+          "src": "assets/voices/tabby/listen-1.mp3",
+          "text": "If you like, notice whether a sound seems farther away.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.12,
+          "peak": 0.7038,
+          "bytes": 25580,
+          "sha256": "316d0708eda8569fca41b78e5af23bb644d1d33125a6bb4bbd6b6303dac5a484",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 0.89
+        },
+        {
+          "src": "assets/voices/tabby/listen-2.mp3",
+          "text": "Listen to a pause between sounds, or the steady sound that remains.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.6547,
+          "bytes": 30764,
+          "sha256": "3b9b1dbcf6974433a885b6b98286791e8af89ca9cb5f4cb2c1d2a3e8dcc992ed",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": -0.22
+        }
+      ],
+      "photo": [
+        {
+          "src": "assets/voices/tabby/photo-0.mp3",
+          "text": "If you choose a photo, you could notice one color in it.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.12,
+          "peak": 0.708,
+          "bytes": 25580,
+          "sha256": "4cd9787b0dce3f6de9b35c685d7d7e60009fa96df23a266ea5d41ffba8f9943a",
+          "rms": 0.0858,
+          "levelMatched": true,
+          "levelGainDB": 1.79
+        },
+        {
+          "src": "assets/voices/tabby/photo-1.mp3",
+          "text": "You might look along an edge of the photo or the shape of its frame.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.92,
+          "peak": 0.8022,
+          "bytes": 32108,
+          "sha256": "a3cd360ec8fba514a77ef3c83b9036cd4f5ccbaab2fc22dc708ec511745cf1ff",
+          "rms": 0.0831,
+          "levelMatched": true,
+          "levelGainDB": 4.36
+        },
+        {
+          "src": "assets/voices/tabby/photo-2.mp3",
+          "text": "If you like, find a small detail in the background. You can keep it to yourself.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.7329,
+          "bytes": 34604,
+          "sha256": "f202fe49a25a0819280356156ac55581c1a40b72f5f6e9f3554fa370bf58ff77",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 0.67
+        }
+      ],
+      "read": [
+        {
+          "src": "assets/voices/tabby/read-0.mp3",
+          "text": "You could open a page and notice where the first line begins.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.28,
+          "peak": 0.7665,
+          "bytes": 26924,
+          "sha256": "6af600bc73519468ad38453e7b8ee7e14f7f07aea59e56ff6f04f6d9688c8c0a",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 1.16
+        },
+        {
+          "src": "assets/voices/tabby/read-1.mp3",
+          "text": "If you like, choose one word and read it at your own pace.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.44,
+          "peak": 0.7819,
+          "bytes": 28268,
+          "sha256": "711b0e0a4ca89f63edc99d11874784be4cd3149cacc3b287e158d520acd4ea77",
+          "rms": 0.0804,
+          "levelMatched": true,
+          "levelGainDB": 0.43
+        },
+        {
+          "src": "assets/voices/tabby/read-2.mp3",
+          "text": "You might follow one line across the page, then pause wherever you want.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.16,
+          "peak": 0.692,
+          "bytes": 34028,
+          "sha256": "bb156bad742b3748976fc8238791586ae35d632e98964ca570c85b432cb92db1",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 1.31
+        }
+      ],
+      "fold": [
+        {
+          "src": "assets/voices/tabby/fold-0.mp3",
+          "text": "You could place a towel on a nearby surface and notice one edge.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.52,
+          "peak": 0.6264,
+          "bytes": 28844,
+          "sha256": "53364d945647dfbab39f248ad2821ed83a31d2db7dc8c936b066f5049107746c",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": -0.41
+        },
+        {
+          "src": "assets/voices/tabby/fold-1.mp3",
+          "text": "If you like, bring two corners together and see where they meet.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.52,
+          "peak": 0.8022,
+          "bytes": 28844,
+          "sha256": "c11d9688f564a2a6d772fed1d1358972c79094246fa776d24ab076f2f2728436",
+          "rms": 0.079,
+          "levelMatched": true,
+          "levelGainDB": 2.22
+        },
+        {
+          "src": "assets/voices/tabby/fold-2.mp3",
+          "text": "You might smooth one fold with your hand, then let the towel rest.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.7506,
+          "bytes": 30764,
+          "sha256": "926850f449a2b4e6fee975abce0c7c7154b7ebdfd76d31af2d90a0b5b0cead1f",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 1.96
+        }
+      ],
+      "plant": [
+        {
+          "src": "assets/voices/tabby/plant-0.mp3",
+          "text": "You could look at the outline of one leaf.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.4,
+          "peak": 0.6453,
+          "bytes": 19820,
+          "sha256": "7171e9139fdf2b018e6f6545eb6651184047779b1e6966a60dd71c934558f39a",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -1.39
+        },
+        {
+          "src": "assets/voices/tabby/plant-1.mp3",
+          "text": "If you like, notice the surface of the soil without changing it.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.52,
+          "peak": 0.7969,
+          "bytes": 28844,
+          "sha256": "baa59ea3309188a6124e3d99aa3f8f23802d64956f6785fee108c66763c2ddf6",
+          "rms": 0.0851,
+          "levelMatched": true,
+          "levelGainDB": 0.54
+        },
+        {
+          "src": "assets/voices/tabby/plant-2.mp3",
+          "text": "Find a color or a small detail on the pot or stem.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.52,
+          "peak": 0.6169,
+          "bytes": 28844,
+          "sha256": "72bcb9c8d3852205cfbbaaeeb375d2e8bf33c8c2ad9a3e5b5140da3b426b1821",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": -0.8
+        }
+      ],
+      "snack": [
+        {
+          "src": "assets/voices/tabby/snack-0.mp3",
+          "text": "You could choose a familiar, ready-to-eat snack that suits you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.28,
+          "peak": 0.6018,
+          "bytes": 26924,
+          "sha256": "36602869cf1549f3ec5178c2102da2ec1a37aae15dcd201ea66eceb08f135d76",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 1.87
+        },
+        {
+          "src": "assets/voices/tabby/snack-1.mp3",
+          "text": "If you like, place it on a plate or a clear spot nearby.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.362,
+          "peak": 0.765,
+          "bytes": 27692,
+          "sha256": "ae461b7eca853bca77187a6548cdb34cb7c7cd0aeea83c0f1e9ced005cfd1fb3",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 2.41
+        },
+        {
+          "src": "assets/voices/tabby/snack-2.mp3",
+          "text": "Before eating, you might notice one color or texture of the food.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.92,
+          "peak": 0.7021,
+          "bytes": 32108,
+          "sha256": "8dc796438da9c263031425be6af990a37fbd9a7d5a6480f490380433b1ee6363",
+          "rms": 0.0855,
+          "levelMatched": true,
+          "levelGainDB": 1.43
+        }
+      ],
+      "origami": [
+        {
+          "src": "assets/voices/tabby/origami-0.mp3",
+          "text": "You could lay the paper flat and notice its corners.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.8,
+          "peak": 0.7493,
+          "bytes": 23084,
+          "sha256": "bfadc5fe3d3007dc0896b3e2e94d35dfc70f738e12ea8975460f728ffb58168d",
+          "rms": 0.0854,
+          "levelMatched": true,
+          "levelGainDB": 2.57
+        },
+        {
+          "src": "assets/voices/tabby/origami-1.mp3",
+          "text": "If you like, bring one edge toward another to make a fold.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.44,
+          "peak": 0.7695,
+          "bytes": 28268,
+          "sha256": "0d89d4a58eeba744a66859bbda5809b0916536723d58c54da64ee785114c19d0",
+          "rms": 0.0859,
+          "levelMatched": true,
+          "levelGainDB": 1.72
+        },
+        {
+          "src": "assets/voices/tabby/origami-2.mp3",
+          "text": "You might press along the crease with a finger, then look at the new shape.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.76,
+          "peak": 0.7931,
+          "bytes": 30764,
+          "sha256": "b866a63a476c12d5ec97fbff8bad7b3e87ecf52bd10f33f11aa53ebe4ca92dd2",
+          "rms": 0.0817,
+          "levelMatched": true,
+          "levelGainDB": 2.7
+        }
+      ],
+      "collage": [
+        {
+          "src": "assets/voices/tabby/collage-0.mp3",
+          "text": "You could choose one piece of paper and notice its color.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.72,
+          "peak": 0.6843,
+          "bytes": 22508,
+          "sha256": "c2f67f3948dfd103db3f423473f6199dd4ffd2172ce0501ca7521ec8467467d0",
+          "rms": 0.0853,
+          "levelMatched": true,
+          "levelGainDB": 2.5
+        },
+        {
+          "src": "assets/voices/tabby/collage-1.mp3",
+          "text": "If you like, place a second piece beside it and look at the two shapes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.68,
+          "peak": 0.7979,
+          "bytes": 30188,
+          "sha256": "f84fe39ef497cdd1835ed14ae32bc0a819df45019ca59839de9cfc63581cb30d",
+          "rms": 0.0838,
+          "levelMatched": true,
+          "levelGainDB": 4.93
+        },
+        {
+          "src": "assets/voices/tabby/collage-2.mp3",
+          "text": "You might turn a piece or move it to a different spot before deciding where it goes.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 4.24,
+          "peak": 0.7979,
+          "bytes": 34604,
+          "sha256": "bbb93a034e16d21bc719c481ed9f77151997b9672b1f89b0a48b9f118c1ce7b2",
+          "rms": 0.0747,
+          "levelMatched": true,
+          "levelGainDB": 0.45
+        }
+      ],
+      "custom": [
+        {
+          "src": "assets/voices/tabby/custom-0.mp3",
+          "text": "I'm here with you. What's one thing you notice around you?",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 2.88,
+          "peak": 0.749,
+          "bytes": 23660,
+          "sha256": "ece30bbb32caf0cf60fa55502292ed1c05840357d41d30c816dbce0f9d671b92",
+          "rms": 0.0824,
+          "levelMatched": true,
+          "levelGainDB": -0.08
+        },
+        {
+          "src": "assets/voices/tabby/custom-1.mp3",
+          "text": "We can take our time. Notice where your hands are resting.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.92,
+          "peak": 0.5861,
+          "bytes": 32108,
+          "sha256": "062e8e3c4c65de590e097584f1ca4972daa7c5f53e55f9e1983b22de39524531",
+          "rms": 0.0852,
+          "levelMatched": true,
+          "levelGainDB": 0.94
+        },
+        {
+          "src": "assets/voices/tabby/custom-2.mp3",
+          "text": "You can pause whenever you need. I'll stay with you.",
+          "reference": "tabby-clone-reference.wav",
+          "duration": 3.2,
+          "peak": 0.6455,
+          "bytes": 26348,
+          "sha256": "f075843c25ba0bfe67a03b76146af44507ee53bdb597e629c7cbe7a39d544dc0",
+          "rms": 0.0856,
+          "levelMatched": true,
+          "levelGainDB": 0.24
+        }
+      ]
+    }
+  },
+  "modelRevision": "1eccf1cb2519b5a4e8a95b5f0544f3303568164f",
+  "normalization": {
+    "rmsTarget": 0.09,
+    "peakCeilingBeforeEncoding": 0.84,
+    "method": "constant per-clip gain; no pitch, rate, or dynamic compression"
+  }
+}

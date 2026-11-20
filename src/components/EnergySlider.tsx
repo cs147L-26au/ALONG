@@ -1,8 +1,11 @@
-import Slider from "@react-native-community/slider";
-import { useState } from "react";
-import { Image, View } from "react-native";
-import { navigationAssets } from "../theme/assets";
-import { colors } from "../theme/theme";
+import { useEffect, useRef, useState } from "react";
+import { View, type GestureResponderEvent } from "react-native";
+import {
+  clampEnergyPosition,
+  energyPositionAt,
+  snapEnergy,
+} from "../domain/energy";
+import { EnergySliderArtwork } from "./EnergySliderArtwork";
 export type EnergySliderProps = {
   value: number;
   description: string;
@@ -14,49 +17,68 @@ export function EnergySlider({
   onChange,
 }: EnergySliderProps) {
   const [width, setWidth] = useState(0);
+  const [position, setPosition] = useState(value);
+  const dragging = useRef(false);
+  const latest = useRef(value);
+  const display = (next: number) => {
+    latest.current = next;
+    setPosition(next);
+  };
+  useEffect(() => {
+    if (!dragging.current) {
+      latest.current = value;
+      setPosition(value);
+    }
+  }, [value]);
+  const move = (event: GestureResponderEvent) => {
+    const next = energyPositionAt(event.nativeEvent.locationX, width);
+    display(next);
+    onChange(snapEnergy(next));
+  };
+  const settle = () => {
+    dragging.current = false;
+    const snapped = snapEnergy(latest.current);
+    display(snapped);
+    onChange(snapped);
+  };
   return (
     <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel="Your energy"
+      accessibilityValue={{ min: 0, max: 2, now: value, text: description }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={(event) => {
+        if (
+          event.nativeEvent.actionName !== "increment" &&
+          event.nativeEvent.actionName !== "decrement"
+        )
+          return;
+        const next = snapEnergy(
+          clampEnergyPosition(
+            value + (event.nativeEvent.actionName === "increment" ? 1 : -1),
+          ),
+        );
+        display(next);
+        onChange(next);
+      }}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={{ height: 48 }}
+      onStartShouldSetResponder={() => width > 48}
+      onMoveShouldSetResponder={() => width > 48}
+      onResponderGrant={(event) => {
+        dragging.current = true;
+        move(event);
+      }}
+      onResponderMove={move}
+      onResponderRelease={(event) => {
+        move(event);
+        settle();
+      }}
+      onResponderTerminate={settle}
+      onResponderTerminationRequest={() => false}
+      style={{ height: 48, position: "relative" }}
     >
-      <Slider
-        accessibilityLabel="Your energy"
-        accessibilityValue={{ min: 0, max: 2, now: value, text: description }}
-        tapToSeek
-        minimumValue={0}
-        maximumValue={2}
-        step={1}
-        value={value}
-        onValueChange={onChange}
-        minimumTrackTintColor="#B2BDA2"
-        maximumTrackTintColor="#B2BDA2"
-        thumbTintColor="transparent"
-        thumbSize={48}
-        style={{ width: "100%", height: 48 }}
-      />
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          left: (Math.max(0, width - 48) * value) / 2,
-          top: 0,
-          width: 48,
-          height: 48,
-          borderRadius: 24,
-          borderWidth: 1.5,
-          borderColor: "#634830",
-          backgroundColor: colors.card,
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0px 3px 0px #63483022",
-        }}
-      >
-        <Image
-          source={navigationAssets.energyPaw}
-          style={{ width: 39, height: 39, resizeMode: "contain" }}
-          accessible={false}
-        />
-      </View>
+      <EnergySliderArtwork width={width} value={position} />
     </View>
   );
 }

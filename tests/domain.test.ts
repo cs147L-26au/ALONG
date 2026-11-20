@@ -264,7 +264,9 @@ test("history keeps the latest 100 entries without losing earned or duplicate cr
   assert.equal(restored.completed.length, 100);
   assert.equal(restored.completed[0].sessionId, "101");
   assert.equal(restored.completed[99].sessionId, "2");
-  assert.equal(restored.familiarity, 505);
+  assert.equal(restored.familiarity, 5);
+  assert.equal(restored.familiarityTotal, 505);
+  assert.equal(restored.familiarityResetCount, 5);
   assert.deepEqual(recordCompletion(restored, first, 102), restored);
 });
 

@@ -164,6 +164,8 @@ export const navigationAssets = {
   stop: require("../../assets/along/17-stop-activity.png"),
   soundOn: require("../../assets/along/15-sound-on.png"),
   soundOff: require("../../assets/along/16-sound-off.png"),
+  captionsOn: require("../../assets/along/captions-on.png"),
+  captionsOff: require("../../assets/along/captions-off.png"),
   cameraOn: require("../../assets/along/18-camera-on.png"),
   cameraOff: require("../../assets/along/19-camera-off.png"),
   start: require("../../assets/along/25-start.png"),

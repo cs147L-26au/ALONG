@@ -136,7 +136,7 @@ export default function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Friends"
-                onPress={() => setPlaceholder("Friends")}
+                onPress={() => router.push("/friends")}
                 style={({ pressed }) => [
                   styles.friends,
                   width <= 350 && { paddingHorizontal: 8 },

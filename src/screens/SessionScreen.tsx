@@ -4,6 +4,7 @@ import { usePreventRemove } from "expo-router/react-navigation";
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -22,6 +23,7 @@ import {
   remaining,
   sessionSettings,
 } from "../domain/session";
+import { useCompanionVoice } from "../hooks/useCompanionVoice";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
@@ -45,7 +47,9 @@ export default function SessionScreen() {
     configureSession,
     addMinute,
     advancePrompt,
+    voiceLedger,
   } = useAlong();
+  const voice = useCompanionVoice(session, profile.companion, voiceLedger);
   const [now, setNow] = useState(Date.now());
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [settingsNotice, setSettingsNotice] = useState("");
@@ -168,20 +172,24 @@ export default function SessionScreen() {
           Math.min(500, height - insets.top - insets.bottom - 395),
         )}
         overlay={
-          settings.promptFrequency === "quiet" ? null : (
-            <SessionCaptions
-              companion={companion.name}
-              text={prompts[promptIndex]}
-              showCaptions={settings.showCaptions}
-              requestMode={settings.promptFrequency === "request"}
-              hasMore={promptIndex + 1 < prompts.length}
-              paused={!active || paused}
-              onRequest={() => advancePrompt(true)}
-            />
-          )
+          <SessionCaptions
+            companion={companion.name}
+            text={prompts[promptIndex]}
+            showCaptions={settings.showCaptions}
+            requestMode={settings.promptFrequency === "request"}
+            hasMore={promptIndex + 1 < prompts.length}
+            paused={!active || paused}
+            onRequest={() => advancePrompt(true)}
+          />
         }
       />
-      <View style={[styles.controls, paused && styles.pausedControls]}>
+      <View
+        testID="companion-voice"
+        {...(Platform.OS === "web"
+          ? { dataSet: { playbackState: voice.state } }
+          : {})}
+        style={[styles.controls, paused && styles.pausedControls]}
+      >
         {paused && (
           <Text
             accessibilityRole="text"
@@ -195,35 +203,55 @@ export default function SessionScreen() {
         <View style={styles.actions}>
           {[
             {
+              key: "pause",
               label: paused ? "Resume" : "Pause",
               image: paused ? navigationAssets.resume : navigationAssets.pause,
+              selected: undefined,
               action: paused ? resume : pause,
             },
             {
-              label: "Finish",
-              image: navigationAssets.stop,
-              action: askToFinish,
-            },
-            {
+              key: "mute",
               label: settings.muted ? "Unmute" : "Mute",
               image: settings.muted
                 ? navigationAssets.soundOff
                 : navigationAssets.soundOn,
+              selected: settings.muted,
               action: () => configureSession({ muted: !settings.muted }),
             },
-          ].map((control, index) => (
+            {
+              key: "captions",
+              label: settings.showCaptions ? "Captions On" : "Captions Off",
+              image: settings.showCaptions
+                ? navigationAssets.captionsOn
+                : navigationAssets.captionsOff,
+              selected: settings.showCaptions,
+              action: () =>
+                configureSession({ showCaptions: !settings.showCaptions }),
+            },
+            {
+              key: "finish",
+              label: "Finish",
+              image: navigationAssets.stop,
+              selected: undefined,
+              action: askToFinish,
+            },
+          ].map((control) => (
             <Pressable
-              key={index}
+              key={control.key}
               accessibilityRole="button"
               accessibilityLabel={control.label}
               accessibilityState={
-                index === 2 ? { selected: settings.muted } : undefined
+                control.selected === undefined
+                  ? undefined
+                  : { selected: control.selected }
               }
-              aria-pressed={index === 2 ? settings.muted : undefined}
+              aria-pressed={control.selected}
               onPress={control.action}
               style={({ pressed }) => [
                 styles.control,
-                index === 0 && styles.pauseControl,
+                control.key === "pause" && styles.pauseControl,
+                control.key === "captions" && styles.captionControl,
+                control.key === "finish" && styles.finishControl,
                 pressed && { opacity: 0.75 },
               ]}
             >
@@ -232,11 +260,26 @@ export default function SessionScreen() {
                 style={styles.controlImage}
                 accessible={false}
               />
-              <Text style={styles.controlLabel}>{control.label}</Text>
+              <View style={styles.controlCopy}>
+                <Text style={styles.controlLabel}>{control.label}</Text>
+              </View>
             </Pressable>
           ))}
         </View>
       </View>
+      {voice.error && (
+        <View style={{ gap: 8 }}>
+          <Text variant="small" accessibilityRole="alert">
+            {voice.error}
+          </Text>
+          <Button
+            secondary
+            label="Retry voice"
+            disabled={!active || paused || settings.muted}
+            onPress={voice.retry}
+          />
+        </View>
+      )}
       <ActivitySettings
         key={session.id}
         activity={activity}
@@ -308,13 +351,14 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: "700",
   },
-  actions: { flexDirection: "row", gap: 8, alignItems: "stretch" },
+  actions: { flexDirection: "row", gap: 5, alignItems: "stretch" },
   control: {
     flex: 1,
     minWidth: 0,
-    minHeight: 54,
+    minHeight: 78,
     gap: 2,
-    padding: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: "#A69B83",
@@ -323,7 +367,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   pauseControl: { backgroundColor: colors.sage, borderColor: "#A6B191" },
+  captionControl: { flex: 1.35 },
+  finishControl: { marginLeft: 6 },
   controlImage: { width: 25, height: 25, resizeMode: "contain" },
+  controlCopy: { minHeight: 40, alignItems: "center" },
   controlLabel: {
     fontSize: 14,
     lineHeight: 20,

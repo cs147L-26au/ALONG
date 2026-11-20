@@ -13,6 +13,9 @@ export type Profile = {
   savedIds: string[];
   completed: Completion[];
   familiarity: number;
+  familiarityTotal?: number;
+  familiarityResetCount?: number;
+  pendingCompanionNotice?: boolean;
   // Keep IDs after their entries leave visible history so replay cannot grant credit again.
   creditedSessionIds?: string[];
 };
@@ -105,9 +108,25 @@ export function parseProfile(
     (total, entry) => total + entry.reward,
     0,
   );
-  const familiarity = isNonnegativeInteger(stored.familiarity)
-    ? Math.max(stored.familiarity, historyTotal)
+  const hasReset =
+    isNonnegativeInteger(stored.familiarityResetCount) &&
+    stored.familiarityResetCount > 0;
+  const rawScore = isNonnegativeInteger(stored.familiarity)
+    ? stored.familiarity
     : historyTotal;
+  const score = hasReset ? rawScore : Math.max(rawScore, historyTotal);
+  const crossed = score >= 100;
+  const familiarity = crossed ? 0 : score;
+  const total = Math.max(
+    historyTotal,
+    isNonnegativeInteger(stored.familiarityTotal) ? stored.familiarityTotal : 0,
+    hasReset ? 0 : score,
+  );
+  const resetCount = Math.min(
+    (hasReset ? (stored.familiarityResetCount as number) : 0) +
+      (crossed ? 1 : 0),
+    Number.MAX_SAFE_INTEGER,
+  );
 
   return {
     version: 1,
@@ -115,6 +134,16 @@ export function parseProfile(
     savedIds,
     completed: completed.slice(0, historyLimit),
     familiarity,
+    ...(hasReset || crossed
+      ? {
+          familiarityTotal: total,
+          familiarityResetCount: resetCount,
+          pendingCompanionNotice:
+            crossed || stored.pendingCompanionNotice === true,
+        }
+      : isNonnegativeInteger(stored.familiarityTotal)
+        ? { familiarityTotal: total }
+        : {}),
     ...(creditedSessionIds.size > 0
       ? { creditedSessionIds: [...creditedSessionIds] }
       : {}),
@@ -150,13 +179,30 @@ export function recordCompletion(
   };
   const completed = [entry, ...profile.completed];
   const evicted = completed.slice(historyLimit);
+  const score = profile.familiarity + reward;
+  const crossed = score >= 100;
+  const total = Math.min(
+    (profile.familiarityTotal ??
+      Math.max(
+        profile.familiarity,
+        profile.completed.reduce((sum, item) => sum + item.reward, 0),
+      )) + reward,
+    Number.MAX_SAFE_INTEGER,
+  );
   return {
     ...profile,
     completed: completed.slice(0, historyLimit),
-    familiarity: Math.min(
-      profile.familiarity + reward,
-      Number.MAX_SAFE_INTEGER,
-    ),
+    familiarity: crossed ? 0 : score,
+    familiarityTotal: total,
+    ...(crossed
+      ? {
+          familiarityResetCount: Math.min(
+            (profile.familiarityResetCount ?? 0) + 1,
+            Number.MAX_SAFE_INTEGER,
+          ),
+          pendingCompanionNotice: true,
+        }
+      : {}),
     ...(evicted.length > 0
       ? {
           creditedSessionIds: [
@@ -166,4 +212,10 @@ export function recordCompletion(
         }
       : {}),
   };
+}
+
+export function acknowledgeCompanionNotice(profile: Profile): Profile {
+  return profile.pendingCompanionNotice
+    ? { ...profile, pendingCompanionNotice: false }
+    : profile;
 }

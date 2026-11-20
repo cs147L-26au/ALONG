@@ -1,3 +1,4 @@
+import { EnergyDescription } from "../components/EnergyDescription";
 import { EnergySlider } from "../components/EnergySlider";
 import { useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, View } from "react-native";
@@ -24,6 +25,9 @@ const descriptions: Record<Energy, string> = {
   medium: "Gentle movement or focus",
   high: "More active or involved",
 };
+const energyDescriptions = energies.map(
+  (level) => `${labels[level]} · ${descriptions[level]}`,
+);
 export default function DiscoverScreen() {
   const router = useRouter();
   const { profile, energy, setEnergy, suggestions, refresh, undo } = useAlong();
@@ -39,9 +43,10 @@ export default function DiscoverScreen() {
         <View style={styles.intro}>
           <View style={{ flex: 1 }}>
             <Text variant="small">Your energy</Text>
-            <Text style={styles.description}>
-              {labels[energy]} · {descriptions[energy]}
-            </Text>
+            <EnergyDescription
+              choices={energyDescriptions}
+              selected={energies.indexOf(energy)}
+            />
           </View>
           <Image
             source={companionAssets[profile.companion].energy[energy]}
@@ -134,12 +139,6 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   intro: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54 },
-  description: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: "600",
-    minHeight: 44,
-  },
   companion: { width: 48, height: 48, resizeMode: "contain" },
   labels: { flexDirection: "row", justifyContent: "space-between" },
   energyLabel: {
