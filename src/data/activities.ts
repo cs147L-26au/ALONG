@@ -21,7 +21,10 @@ export type ActivityId =
   | "collage";
 
 export type Activity = {
-  id: ActivityId;
+  id: ActivityId | `custom-${string}`;
+  custom?: boolean;
+  noTimer?: boolean;
+  createdAt?: number;
   title: string;
   seconds: number;
   energy: Energy;

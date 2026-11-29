@@ -5,7 +5,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import type { Activity } from "../data/activities";
+import type { Activity, ActivityId } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
 import { companionActivityAssets, companionAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
@@ -32,7 +32,7 @@ export function ActivityCard({
     : Math.max(60, Math.min(170, (height - 430) / 3));
   const { profile, toggleSaved } = useAlong();
   const saved = profile.savedIds.includes(activity.id);
-  const title = activity.title.replaceAll(
+  const title = activity.custom ? activity.title : activity.title.replaceAll(
     "Sleepy",
     companionAssets[profile.companion].name,
   );
@@ -41,7 +41,7 @@ export function ActivityCard({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ${activity.seconds < 60 ? `${activity.seconds} seconds` : `${activity.seconds / 60} minutes`}`}
+        accessibilityLabel={`${title}, ${activity.noTimer ? "no timer" : activity.seconds < 60 ? `${activity.seconds} seconds` : `${activity.seconds / 60} minutes`}`}
         style={({ pressed }) => [
           styles.main,
           { minHeight: rowHeight },
@@ -49,7 +49,7 @@ export function ActivityCard({
         ]}
       >
         <Image
-          source={companionActivityAssets[profile.companion][activity.id]}
+          source={activity.custom ? companionAssets[profile.companion].body : companionActivityAssets[profile.companion][activity.id as ActivityId]}
           style={[styles.art, { width: artSize, height: artSize }]}
         />
         <View style={{ flex: 1, gap: 5 }}>
@@ -59,10 +59,10 @@ export function ActivityCard({
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
             <DiscoverySymbol name="clock" size={16} />
             <Text variant="small">
-              {activity.seconds < 60
+              {activity.noTimer ? "No timer" : activity.seconds < 60
                 ? `${activity.seconds} sec`
                 : `${activity.seconds / 60} min`}
-              {mixedEnergy
+              {activity.custom ? " · Customized" : mixedEnergy
                 ? ` · ${activity.energy[0].toUpperCase()}${activity.energy.slice(1)}`
                 : ""}
             </Text>

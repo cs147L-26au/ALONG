@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import crypto from "node:crypto";
-import { companionPrompts } from "../src/data/companionPrompts.ts";
+import { companionPrompts, customPrompts } from "../src/data/companionPrompts.ts";
 const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(
   fs.readFileSync(new URL("assets/voices/manifest.json", root), "utf8"),
@@ -66,5 +66,11 @@ test("every current companion and activity has three exact matching spoken capti
       });
     }
   assert.equal(count, 162);
-  assert.equal(bundled.size, 162);
+  assert.equal(bundled.size, 171);
+  for (const companion of ["sleepy", "rabbit", "tabby"]) {
+    manifest.companions[companion].custom.forEach((clip, index) => {
+      assert.equal(clip.text, customPrompts[index]);
+      assert.ok(bundled.has(clip.src), clip.src);
+    });
+  }
 });

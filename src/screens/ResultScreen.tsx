@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Page, Text } from "../components/ui";
-import { activityById, type ActivityId } from "../data/activities";
+import { type ActivityId } from "../data/activities";
 import { rewardForSession } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
@@ -16,7 +16,7 @@ export default function ResultScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { session, profile, beginDiscovery, continueActivity } = useAlong();
+  const { session, profile, beginDiscovery, continueActivity, catalogById } = useAlong();
   const [notice, setNotice] = useState("");
   if (!session)
     return (
@@ -24,7 +24,7 @@ export default function ResultScreen() {
         <Button label="Back to home" onPress={() => router.dismissTo("/")} />
       </Page>
     );
-  const activity = activityById[session.activityId as ActivityId];
+  const activity = catalogById[session.activityId];
   const completed = session.status === "completed";
   const companion = companionAssets[profile.companion];
   const continued = (session.continuationCount ?? 0) > 0;
@@ -40,7 +40,7 @@ export default function ResultScreen() {
       contentStyle={{ gap: 14 }}
     >
       <Text variant="title" accessibilityRole="header" style={styles.title}>
-        {activity.title.replaceAll("Sleepy", companion.name)}
+        {activity.custom ? activity.title : activity.title.replaceAll("Sleepy", companion.name)}
       </Text>
       <View
         style={[
@@ -55,9 +55,9 @@ export default function ResultScreen() {
           accessibilityLabel={companion.name}
           style={styles.picture}
         />
-        {(!completed || closing[activity.id]) && (
+        {(!completed || closing[activity.id as ActivityId]) && (
           <Text variant="heading" style={styles.closing}>
-            {completed ? closing[activity.id] : "We can stop here."}
+            {completed ? closing[activity.id as ActivityId] : "We can stop here."}
           </Text>
         )}
         {completed && !continued ? (

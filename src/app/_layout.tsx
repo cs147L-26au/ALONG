@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { JournalProvider } from "../state/JournalProvider";
 import { AlongProvider } from "../state/AlongProvider";
 import { fontAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
@@ -23,6 +24,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AlongProvider>
+        <JournalProvider>
         <StatusBar style="dark" />
         <Stack
           screenOptions={{
@@ -35,11 +37,15 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="discover" />
           <Stack.Screen name="friends" />
+          <Stack.Screen name="invite" />
+          <Stack.Screen name="my-day" />
+          <Stack.Screen name="read-my-day" />
           <Stack.Screen name="companion/[id]" />
           <Stack.Screen name="activity/[id]" />
           <Stack.Screen name="session" options={{ gestureEnabled: false }} />
           <Stack.Screen name="result" options={{ gestureEnabled: false }} />
         </Stack>
+        </JournalProvider>
       </AlongProvider>
     </SafeAreaProvider>
   );

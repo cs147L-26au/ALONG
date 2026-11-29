@@ -17,7 +17,7 @@ To replace an in-app asset, keep its filename in `assets/along/` or update the c
 
 The user supplied `assets/voices/` on 2026-11-20 from the current Figma code-layer project ([ALONG, node 2256:3](https://www.figma.com/design/TMWUATmc7UnVC3Wdv5RoK1/ALONG?node-id=2256-3)). In its code editor, open Files → `assets/voices/`; root `voice-player.js` defines the original companion/activity/prompt-index lookup. `manifest.json` records text, size, SHA-256 and self-reported generation provenance. Preserve those original files and metadata when replacing or regenerating a pack.
 
-Sleepy, Rabbit and Tabby each have 19 activities with three MP3 clips, for 171 files total. All files match the manifest's sizes and hashes and decode as mono 24 kHz audio. `src/data/voiceAssets.ts` statically bundles the 162 clips for the current 18 supported activities; nine `custom-*` clips remain unused until custom activities are implemented. Every currently bundled clip matches the corresponding `src/data/companionPrompts.ts` text. `assets/voices.zip` is the user's source archive and is not referenced by the app.
+Sleepy, Rabbit and Tabby each have 19 activities with three MP3 clips, for 171 files total. All files match the manifest's sizes and hashes and decode as mono 24 kHz audio. `src/data/voiceAssets.ts` statically bundles the 162 clips for the current 18 supported activities; nine `custom-*` clips were initially unused and are now connected by 031 (see below). Every currently bundled clip matches the corresponding `src/data/companionPrompts.ts` text. `assets/voices.zip` is the user's source archive and is not referenced by the app.
 
 `useCompanionVoice` connects local Expo Audio playback to the existing session prompt sequence. Mute stops the current cue and unmuting does not replay it. Captions are independent; pausing and resuming retains the current audio position. Leaving or ending a session cleans up playback. Foregrounding requires the user to resume the activity. The provider's current-session voice ledger prevents replaying old prompts when continuing an activity.
 
@@ -28,9 +28,23 @@ Sleepy, Rabbit and Tabby each have 19 activities with three MP3 clips, for 171 f
 
 `friend-hamster.png`, `friend-squirrel.png`, `friend-snake.png`, `friend-fox.png`, `friend-piglet.png` and `friend-alpaca.png` are the original transparent 512 × 512 companion body images from the current ALONG Figma file, saved on 2026-11-20. The source component IDs on the Assets page are respectively 122:4146, 122:4150, 122:4154, 122:4158, 122:4162 and 122:4166. Piglet was saved from the running prototype when the connector's read limit was reached; the other five use its original component image downloads. No replacement illustrations were generated.
 
-`src/data/companions.ts` reuses the existing Sleepy, Rabbit and Tabby body images and adds these six images for the collection and individual detail pages. Only the three starter companions can be selected. Caption icon previews are pending user approval and have not been added to the application.
+`src/data/companions.ts` reuses the existing Sleepy, Rabbit and Tabby body images and adds these six images for the collection and individual detail pages. Only the three starter companions can be selected. Caption icons were approved and added later; see the Captions controls section below.
 
 
 ## Captions controls (020)
 
 `captions-on.png` and `captions-off.png` are the transparent imagegen previews approved by the user on 2026-11-20. The original Pause/Mute PNGs supplied the style reference. Off edits the same speech-bubble base with a red diagonal slash. Both now appear in the session controls at 25 × 25, alongside the existing Pause/Mute icons. This replaces the previous inline speech-bubble symbol without changing caption or audio behavior.
+
+
+## Invite companion (031)
+
+`assets/along/24-send.png` is the original transparent 128×128 Send invite artwork exported from the running Figma prototype on 2026-11-20. `InviteIdeaIcon.tsx` reuses the complete original tea/leaf/book SVG symbols; the web-only aria-hidden attribute is applied by the native accessible wrapper instead. The greeting portraits, Browse activities illustration, and custom companion bodies reuse existing files in `assets/along/`. All new Figma app image assets belong in `ALONG/assets/along/`, not CS147.
+
+The nine original `custom-*` voice clips are now statically bundled alongside the 162 built-in activity clips. Their three exact captions are in `customPrompts`; the manifest size/hash checks remain unchanged. New custom activities reuse these generic cues for the selected companion; no new speech is generated or recorded.
+
+
+## My Day journal (034)
+
+`assets/along/34-review.png` and `40-goodbye.png` are the original transparent 128×128 Read my day and Done for now artwork downloaded from the running ALONG Figma code-layer preview on 2026-11-20 (file TMWUATmc7UnVC3Wdv5RoK1, node 2256:3). They were saved directly in ALONG/assets/along. My Day reuses the existing 39-share-my-day, 24-send, companion bodies, and sample room photo.
+
+The four `mood-{heavy,mixed,calm,bright}.svg` files preserve the original inline 26×26 SVG shapes with the prototype’s computed CSS fill/stroke colors embedded. `MoodIcon.tsx` uses the same complete SVG definitions for native rendering. These are original prototype icons, not generated replacements. The runtime preview and original CSS were inspected; Figma MCP’s Starter quota prevented a fresh precision-layer export.

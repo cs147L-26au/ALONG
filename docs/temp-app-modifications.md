@@ -19,12 +19,12 @@
 | [009](#change-009) | 字体 fine tune 与电脑实时调试 | `unresolved` · 按用户要求暂缓 |
 | [010](#change-010) | 其他页面布局、图标与素材对齐 | `resolved` · 用户已验收 |
 | [011](#change-011) | 推荐页导航同排、标题在下 | `resolved` · 用户已验收 |
-| [012](#change-012) | Home 伙伴切换滑动动画 | `in-progress` · 已实现；017 遮挡问题待修 |
-| [013](#change-013) | Edit time 改用 bottom sheet | `unresolved` · 已记录，尚未实现 |
+| [012](#change-012) | Home 伙伴切换滑动动画 | `in-progress` · 017 遮挡已修，待 iPhone 验收 |
+| [013](#change-013) | Edit time 改用 bottom sheet | `resolved` · 用户已验收 |
 | [014](#change-014) | 伙伴语音包与真实播放 | `in-progress` · 已接入，待 iPhone 试听验收 |
 | [015](#change-015) | 四按钮控制栏，移除 Quiet／字幕 checkbox | `in-progress` · 已实现，待实机验收 |
 | [016](#change-016) | Friends、9 位伙伴详情与熟悉度；解锁暂缓 | `in-progress` · 已实现，待实机验收 |
-| [017](#change-017) | 修复伙伴滑动中的前后遮挡 | `unresolved` · 待复现与修复 |
+| [017](#change-017) | 修复伙伴滑动中的前后遮挡 | `in-progress` · 已修复并采样验证，待 iPhone 验收 |
 | [018](#change-018) | paw 前景层级与拖动同步 | `in-progress` · 已修同步拖动，待实机验收 |
 | [019](#change-019) | 统一能量描述高度，防止滑条上下跳动 | `resolved` · 用户已验收 |
 | [020](#change-020) | Captions On / Off 新图标 | `in-progress` · 已批准并接入，待实机验收 |
@@ -32,8 +32,17 @@
 | [022](#change-022) | 小幅减少完成／停止页中心留白 | `unresolved` · 已记录，未实施 |
 | [023](#change-023) | 考虑全 app 背景音乐 BGM | `unresolved` · 待讨论方案 |
 | [024](#change-024) | 按钮文案统一表达下一步动作或当前状态 | `unresolved` · 待确认 |
-| [025](#change-025) | 关闭 Library／History 的侧滑返回 | `unresolved` · 后续修复 |
+| [025](#change-025) | 关闭 Library／History 的侧滑返回 | `in-progress` · 已禁用嵌套手势，待实机验收 |
 | [026](#change-026) | 熟悉度说明采用 bullets／弹窗 | `unresolved` · 待确认 |
+| [027](#change-027) | 每次开始活动选择时滑条初始为 Low | `unresolved` · Studio 反馈，待实施 |
+| [028](#change-028) | Setup 首屏可见 How to do this activity | `resolved` · 用户已验收 |
+| [029](#change-029) | 提前离开按有效时长给部分熟悉度 | `unresolved` · 待确认计分细则 |
+| [030](#change-030) | 字幕按钮统一写 Captions | `unresolved` · 已明确文案，待实施 |
+| [031](#change-031) | Invite companion、自定义目录与系统听写 | `in-progress` · 已实现，待 iPhone 验收 |
+| [032](#change-032) | Library 编辑／删除自定义活动 | `unresolved` · 用户要求暂缓 |
+| [033](#change-033) | 时间滚轮惯性减速与选中对齐 | `in-progress` · 11/28 再修，待 iPhone 复测 |
+| [034](#change-034) | My Day 心情／日记／本地回应与 Clear 弹窗 | `in-progress` · 已实现，待 iPhone 验收 |
+| [035](#change-035) | 过去日期日记留档／LLM 回复／单条编辑删除 | `unresolved` · 仅记录，暂不实施 |
 
 创建日期 2026-11-19。
 
@@ -601,12 +610,32 @@
 ## 013 Edit time 改用 bottom sheet
 
 - 提出日期 2026-11-19。
-- 状态 `unresolved`（本次先记录）。
+- 状态 `resolved`（2026-11-20 用户确认验收通过）。
 - TA 反馈：Edit time 打开时有暗绿色半透明背景随面板一起向上移动，视觉不美观。
 - 后续尝试 React Native bottom sheet：遮罩固定覆盖屏幕，仅底部内容面板滑入；保留现有分钟/秒滚轮、No timer、校验和 Save/Cancel。
 - 优先保证 iPhone 手势、底部安全区、滚轮与面板拖动不冲突；背景点击/下滑关闭不得意外保存。不要为了替换弹层重做时间选择逻辑。
 - 实施前核对已有依赖和 Expo 兼容性，再决定使用已有 React Native 能力或适配当前项目的 bottom sheet 库；如需新增原生依赖，应明确 development build 是否需要重建。
 - 验收：遮罩不随面板移动、打开关闭顺畅、滚轮正常、无计时/边界/取消不保存、较大系统字体与小屏不遮挡。
+
+### 2026-11-20 当前实现（更新）
+
+- 本次授权实施 013；历史“仅记录／未实现”说明保留为历史。新增可复用 `src/components/BottomSheet.tsx`，DurationEditor 复用它；不新增 npm/原生依赖。
+- Modal 使用 animationType none；全屏遮罩固定在绝对定位层，仅渐变透明度。面板独立从底部滑入/滑出，关闭动画结束后卸载，不再把暗绿色背景一起滑上屏幕。
+- 遮罩点击、Cancel、右上关闭、系统返回、可访问 Escape 均取消、不保存；Save time 才提交。顶部手柄向下拖动足够距离或速度可取消，短拖动回弹；手柄不包住滚轮，避免夺取 Minutes/Seconds 滚动。
+- 复用 003 的 15 秒–60 分钟边界、分钟／秒滚轮、No timer、草稿取消/再打开恢复、当前字体及素材。面板最大高度 92%，小屏内容可滚动，底部安全区保留；支持 Reduce Motion。
+- 本轮不改 Invite 页面，也不执行 Studio 新增的 027–030。状态 in-progress，实际触摸/滚轮/下拉和 iPhone 安全区待验收。
+
+本轮验证：TypeScript 通过；Web 实际验证取消保留旧值、保存 15 秒与 60 分钟、No timer 保存与恢复、Cancel/Escape 关闭、390×844 与 320×740 布局；面板关闭动画结束后卸载。No timer 补齐 aria-checked，让浏览器读屏和原生选中状态一致。截图留在 CS 147/A8/verification-013-025（未加入 repo）。iOS/Android/Web 导出通过；未直接验证 iPhone 的面板下拉、滚轮手势和返回识别器，因此 013/025 均不标 resolved。Library/History 的显式返回入口已在 Web 验证。本轮没有新增依赖、commit 或 push。
+
+### 2026-11-20 手柄下拉反馈与修复
+
+- 用户反馈顶部手柄无法下拉取消，要求做好动画并保留上方阴影点击取消。
+- 修复手柄交互：48px 高、全宽且不被压缩的独立触摸区，从触摸开始立即捕获 responder，禁止父级/原生视图抢占；手柄视觉条 pointerEvents none，触摸层 collapsable false，PanResponder 用稳定实例保留。
+- 面板直接跟随向下的拖动位移；达到较短的距离阈值（最多 72px）或快速下甩时取消；短拖动回到顶部。关闭从当前位移继续滑出，目标使用面板实测高度，不再把整个屏幕高度作为关闭距离。保留固定遮罩与独立淡出，原 Cancel/Save/遮罩行为不变，滚轮区不接管下拉手势。
+- 浏览器实际验证：手柄拖动 156px 后面板关闭，短拖 8px 后仍展开；点击上方阴影后关闭。未保存时长，Setup 仍为 1:00。028 的首屏与长标题检查同轮完成。
+- TypeScript 与三平台导出检查通过；iPhone 真机拖动/滚轮冲突待复测，013 保持 in-progress。此次未 commit/push。
+
+2026-11-20 用户验收：013 与 028 均确认良好，标记 resolved；上方待验收说明为本次确认之前的历史。
 
 <a id="change-014"></a>
 
@@ -832,7 +861,7 @@
 ## 017 检查 Home 伙伴滑动动画中的前后遮挡顺序
 
 - 提出日期 2026-11-19。
-- 状态 `unresolved`（本次仅记录，尚未修改 app 代码）。
+- 状态 `in-progress`（2026-11-21 用户授权实施；代码与浏览器验证完成，待 iPhone 验收）。
 - 用户反馈：主页三个小动物变换位置时，动画过程中的覆盖前后顺序似乎有问题。此项是 012 的后续验收反馈，不能因为最终位置正确就视为动画全过程正确。
 
 ### 后续修改方向
@@ -847,6 +876,21 @@
 - 预计涉及 `src/components/HomeCompanion.tsx`、`src/screens/HomeScreen.tsx`。
 - 验证三个伙伴之间的所有切换方向、直接点选、Previous/Next、首尾循环、动画中再次切换，以及 Reduce Motion。
 - 浏览器和实际 iPhone 都检查移动交叉时的遮挡，必要时逐帧查看；不能只比较动画前后两张截图。
+
+### 2026-11-21 实现与验证记录
+
+- 根因：旧代码 `zIndex: selected ? 2 : 1` 在点击时立即切换层级，位置和缩放却继续做 270ms 过渡，导致刚被选中的后方伙伴提前盖住仍处于前景的伙伴；快速切换时目标状态与实际移动位置更容易错位。
+- HomeCompanion 现在用同一组 normalized seat 动画值：水平座位负责 x，前景深度同时驱动 y、scale、shadow 和 zIndex。层级随实际深度变化，而非直接根据 selected 置顶。保留原始座位坐标、图片、缩放比例、270ms 和 ease-in-out；没有隐藏伙伴、淡入淡出或新增素材。
+- zIndex 在动画图中取整，避免 Web 不接受小数层级；使用 Native Animated 已支持的 multiply/subtract/modulo/interpolation，不增加 JS 每帧 listener、React render 或定时切层。Native 继续使用 useNativeDriver。
+- AR preview／Expand scene 层级统一高于伙伴，保留原控件位置与触摸范围。伙伴依旧固定 key、box-none 外层和原有中心 hit area。
+- 动画中再次选择时停止旧动画，从当前位置继续，位置／缩放／层级一起接到最新目标；没有旧完成回调抢回层级。Reduce Motion 直接设最终座位与深度。
+- 原型核对：本轮重新打开运行 Figma 原型，核对三位原图和前后座位；已有原始 CSS 明确为 270ms ease-in-out。Figma MCP 的 design／motion／screenshot 均受 Starter 额度限制，没有声称重新取得精确图层或关键帧数据。本项按用户的 017 反馈改进移动时遮挡，不改变静态设计。
+- 验证：93 项现有测试、类型检查、iOS／Android／Web 导出及 whitespace 检查通过。没有为纯视觉属性新增镜像测试；采用实际 DOM 帧采样检查移动中的层级。
+- 在 repo 外使用当前 HomeCompanion 的副本，**只将时长从 270ms 放慢到 2700ms** 便于采样：六个方向（Rabbit→Tabby→Sleepy→Tabby→Rabbit→Sleepy→Rabbit）共 982 帧，移动中有 827 帧；逐帧比较每位伙伴的实际脚部位置与 zIndex，没有发现更靠前伙伴被更靠后伙伴盖住。连续 5 次中途改选另外采样 197 帧，其中 121 帧三位都仍在移动；层级检查无倒置，最终落到最新选择。测试副本开 Reduce Motion 后一步落位，没有持续中间层级。
+- 正常速度 app 在 390×844／320×740 验证六个方向、Previous／Next 首尾循环、直接点击三位伙伴、最终选中状态、无横向溢出、Expand 层级和无 app console warning/error。最终选择恢复 Rabbit，未修改活动／日记／熟悉度。
+- 验证材料：CS147/A8/verification-017/ 的 frames.json、normal-speed.json、home.jpg、tests.txt、export.txt。慢放页面只在 /private/tmp/along-017/verification，不进入 ALONG，不加入测试按钮或用户数据。
+- 本轮仅改 `src/components/HomeCompanion.tsx`、`src/screens/HomeScreen.tsx`、本 Markdown 和 `docs/testing.md`。保留此前所有未提交修改；无依赖／app 配置／产品素材变更，无 commit／push。
+- iPhone 原生实际遮挡、快速触摸切换和系统 Reduce Motion 仍需用户验收。Web 帧采样与 Native 导出不是实机已验收，017 保持 in-progress。
 
 <a id="change-018"></a>
 
@@ -997,11 +1041,16 @@
 ## 025 Library／History 仍可侧滑返回（018 的遗漏范围）
 
 - 提出日期 2026-11-20。
-- 状态 `unresolved`（用户允许后续修复，本轮只记录）。
+- 状态 `in-progress`（2026-11-20 已实现并完成浏览器检查，待 iPhone 实机验收）。
 - 用户实测 Library、History 似乎仍能侧滑返回，希望后续取消。
 - 代码核查：它们位于 `src/app/discover/_layout.tsx` 的独立嵌套 Stack，这里的 screenOptions 尚未设置 `gestureEnabled: false`；根 Stack 的关闭不自动覆盖该子导航器。
 - 后续在嵌套 Stack 禁用返回手势，保留显式返回／Home 按钮。作为 018 关闭侧滑的剩余验收范围记录，不能因根 Stack 已修改就宣称全 app 实机已关闭。
 - iPhone 验收 Library／History 从边缘及内容区域右滑、返回按钮，以及 Choose an activity 的 Low → Medium 连续拖动。当前不新增手势、不改变导航顺序。
+
+### 2026-11-20 当前实现（更新）
+
+- 本次用户授权直接实施；在 `src/app/discover/_layout.tsx` 的嵌套 Stack 设置 `gestureEnabled: false`，覆盖 Library、History 与推荐页的导航器默认手势。
+- 根导航已按 018 关闭；此次补齐子栈。保留按钮导航和页面转场。浏览器不能模拟 iOS 原生识别器，状态保持 in-progress，待 iPhone 分别从 Library／History 边缘右滑复测。
 
 <a id="change-026"></a>
 
@@ -1013,9 +1062,280 @@
 - 后续确认采用 bullets、popup 或两者结合，再对照原型规划样式、关闭方式、滚动与可访问焦点。
 - 保留已批准计分规则 Low +5 / Medium +8 / High +10、提前结束 0、Continue 不重复加分、达到或超过 100 提示并归零。调整说明形式不改变计分或解锁范围。
 
+<a id="change-027"></a>
+
+## 027 Studio 9：滑条初始状态 Low
+
+- 提出日期 2026-11-20，状态 `unresolved`，本轮仅记录。
+- 开始一轮 Choose an activity 时滑条从 Low 开始，不沿用上一轮停留的 Medium/High。Low 文案、paw 位置及推荐列表一起初始化。
+- 后续区分“从 Home 开始新一轮”和同一流程内从 Library/History/Setup 返回，避免返回时意外丢掉用户选择；本轮尚未修改默认逻辑。
+
+<a id="change-028"></a>
+
+## 028 Studio 9：Setup 首屏能看到活动说明入口
+
+- 提出日期 2026-11-20，状态 `resolved`（用户确认验收通过）。
+- 将 How to do this activity 入口放入首屏可视区域，用户无需先向下滚动才能发现。不是要求所有展开步骤都在首屏放下。
+- `Page` 提供可视滚动区域 onLayout；Setup 实测标题、时间行、Start together、说明入口的高度，扣除间距/边框/上下 padding，将剩余高度分给场景图。保留原字号、素材、控件顺序及按钮尺寸，不通过隐藏入口或截断长标题解决。
+- 场景图高度为 160–500px，短屏时伙伴图按比例缩小以完整放入场景；长标题换行会重新计算可用高度。说明展开后允许正常滚动，其完整内容不影响首屏预算；极端小屏/极大字体下仍允许内容滚动以避免截断。
+- 实测 390×844：说明入口 top 763 / bottom 823；320×740：top 659 / bottom 719，均首屏完整可见。320px 下另测 photo、read、collage 的长标题/专用内容，入口 bottom 都为 719；展开步骤正常显示。
+- 涉及 `src/screens/SetupScreen.tsx`、`src/components/ui.tsx`、`src/components/ActivityScene.tsx`；验证材料在 CS 147/A8/verification-013-028。iPhone 安全区和系统大字体仍需实机确认，不标 resolved。
+
+2026-11-20 用户验收：013 与 028 均确认良好，标记 resolved；上方待验收说明为本次确认之前的历史。
+
+<a id="change-029"></a>
+
+## 029 Studio 9：Leaving Early 的部分熟悉度
+
+- 提出日期 2026-11-20，状态 `unresolved`；方向已记录，计算细节待确认，本轮不改代码。
+- 用户要求提前离开按已进行时长给予部分熟悉度；未来将覆盖 008/016/015 中“提前离开固定 0 分”的旧规则。当前运行代码仍为 0 分。
+- 待确认建议：计时活动用有效活动时长 / 目标时长 × Low 5 / Medium 8 / High 10，暂停/后台时间不计入；取整方式、极短时长最低分、No timer 的分母、加时后的目标、Continue 已领奖后退出均需明确。
+- 同步修改离开确认文案、stopped 结果、历史记录和 Profile 解析（目前只接受 5/8/10 奖励）、熟悉度说明与 100 分阈值。保存最终结算/去重凭据，即便部分奖励为 0 也不能重复领奖或通过多次退出叠加奖励。
+- 增加计时边界、暂停、加时、无计时、重复退出、重启、Continue 以及累计满 100 的有意义测试，方案确定后再实施。
+
+<a id="change-030"></a>
+
+## 030 Studio 9：字幕按钮只写 Captions
+
+- 提出日期 2026-11-20，状态 `unresolved`（需求明确，待实施）。
+- 按钮可见文案统一为 Captions，不写 On / Off，也不人为换成两行；用已批准 On/Off 图标区分状态，保持白色底色。
+- 保留可访问的开启状态及清楚的读屏标签，不因缩短可见文案丢失状态；不改变字幕/声音逻辑，不自动实施 021。
+- 这是 024 的最新文案决定，覆盖其此前待定的文字方案；024 保留历史追溯，本轮尚未改产品代码。
+
+<a id="change-031"></a>
+
+## 031 Invite Sleepy / companion 任务流
+
+- 提出日期 2026-11-20，状态 `in-progress`。用户已批准本节最新范围并授权实施；前面的计划与待批准标记保留为历史。
+- 视觉与交互以当前运行 Figma prototype 为准，用户的键盘听写及统一 duration bottom sheet 偏好优先。保留字号、颜色、图标、插画、文案和原流程，不擅自设计聊天 AI、服务器或上传录音。
+- 参考 Figma `TMWUATmc7UnVC3Wdv5RoK1` / code node `2256:3`，及之前已读取的原型 app.js 中 invite → acceptInvite → customTask → setup/running 流程。本次重新请求 Figma context 时遇到 Starter MCP 额度限制；以下是基于已取得源码的实施方案，不宣称本次已重新试玩全部 Invite 画面。正式实现前重新核对运行原型的 Invite UI、conversation.js、原图与实际尺寸，尤其输入页/接受反馈/保存选项/返回行为；未取得的设计细节不靠猜测补齐。
+
+### 计划 A：页面与导航
+
+1. Home 的 Invite {当前伙伴} 从占位弹窗改为真实入口；页面伙伴名字/原始插画随 Sleepy、Rabbit、Tabby 选择变化，不为锁定伙伴开放入口。
+2. 新增 InviteScreen 与 route，按原型提供邀请活动文字输入、duration、原型的保存/发送入口和接受反馈；不把 Invite 改造成自由聊天。保留 Back/Home，未发送草稿的返回行为按原型核对。
+3. 文本 trim、空内容与原型长度限制/验证一致（已读 app.js 的持久化上限为 240 字符，完整验证仍需读取 conversation 模块）；给出清楚错误提示，不创建空活动或重复发送。
+4. 发出邀请后创建稳定 custom ID，将用户活动带入现有 Activity setup → Start together → Session → Result，复用计时、设置、声音/字幕、退出确认和熟悉度去重，不另建一套计时器。
+5. 原型有 Edit activity 与 save config。先核对保存 checkbox/收藏位置及接受反馈真实行为，再按原型实现；编辑已保存活动的未保存变体应创建新定义，不偷偷覆盖原保存版本。
+
+### 计划 B：语音输入使用系统键盘听写
+
+- 不显示单独 Voice input / Record 按钮，也不显示录音页、波形或额外 Send recording。
+- 使用正常多行 React Native TextInput（标准文本键盘、非密码）；系统键盘的听写输入通过 onChangeText 进入同一个 draft，用户能修改、追加、删除，确认后才发送，不自动提交。
+- iOS 原生键盘支持键盘麦克风听写，不需要 app 自建语音转文字服务；Apple 官方说明支持在可输入文字处听写：[Dictate text on iPhone](https://support.apple.com/en-kw/guide/iphone/iph2c0651d2/ios)。需用户启用 Settings → General → Keyboard → Enable Dictation。
+- 麦克风是否出现、具体位置、语言、网络与可用性由系统/用户键盘设置管理，app 不能强制把它放到右下角或远程启用。系统听写不可用时仍可打字，不新增假的麦克风控件。
+- 推断的实现方式：正常 native TextInput 接受系统听写的输入即可；此交互必须在实际 iPhone + Expo Go / development build 验证，浏览器不能证明原生键盘听写可用。
+- 本阶段不安装 speech-recognition 库、不请求 app 录音权限、不把 audio 送至第三方、不改现有 expo-audio 的仅播放配置。若以后要求 app 自己控制转写，再独立评估权限/依赖与需求。
+
+### 计划 C：Duration in minutes 复用 013
+
+- 用可点击的当前时间摘要替代数字 text input；点开同一个 DurationEditor / BottomSheet，复用 Minutes/Seconds wheels、验证、Save/Cancel 和 No timer（是否显示以 Invite 原型支持范围为准）。
+- UI 可以显示分钟摘要，但领域数据统一存整数秒或 null，不再用浮点分钟字符串做时长源。保留秒选项的一致性；15 秒–60 分钟边界继续复用现有规则，原型默认时长在正式读取时核对（app.js fallback 120 秒）。
+- 只在 Save 时提交草稿；取消/下拉/点遮罩保留原时长。关闭键盘后打开面板，避免键盘与面板叠加遮住内容；发送时使用已保存时长，不读取未提交草稿。
+
+### 计划 D：活动模型、历史与资源
+
+- 当前 ActivityId、activityById、Provider start、SessionScreen、Setup、History、收藏、parseProfile 与语音映射偏向 18 个静态活动，需统一解析 bundled + custom catalog，不能只把 custom ID 塞入路由。
+- 增加本地 custom 定义与稳定 ID（title、seconds/noTimer、必要的原型元数据），从原型得知 custom 默认 low/window；实施前核对，避免自行推断奖励强度。
+- 先恢复自定义定义，再解析引用它的收藏/历史；即使活动未收藏，也保留足够定义/快照供 Recently done 重启后显示，避免 parseProfile 以 unknown ID 丢掉记录。更新自定义活动保留所选伙伴、熟悉度和旧去重凭据。
+- 原型支持已保存定义与临时变体，落实删除/编辑/收藏语义后再扩展 Profile，并做兼容迁移；不清空用户资料、不引入 Supabase。
+- 复用当前伙伴原图及原型 custom composition；不把某个默认活动的专用姿势冒充自定义活动。声音优先核对已提供的 9 段 custom-* MP3（3 伙伴 × 3）；逐句与原型 custom captions 校对后静态映射，不能用 18 活动的其他语音代替。
+- 与 029 部分奖励尚未确定的规则分开：Invite 实施时复用届时已批准的统一结算机制，不另设奖励规则。
+
+### 计划 E：顺序与验收
+
+1. 重新读取/试玩当前 Figma Invite flow 并建立逐屏对照，确认所有原图及文案。
+2. 先做纯数据 custom catalog、验证、持久化与迁移；为引用/重复发送/重启去重写测试。
+3. 实现 Invite 文字输入、接受反馈、共享 duration sheet 与系统键盘输入；接通已有 Setup 和 Session。
+4. 接入收藏、编辑、History、原始 custom captions / voices，再验证返回路径与状态保存。
+5. iPhone 实测系统听写、中英文文本修正、长文与空文、KeyboardAvoidingView/安全区、时长取消保存、3 位伙伴和计时/无计时；验证 pause/resume/mute/captions/early exit/Continue、重启后历史可用。
+6. 浏览器验证布局与数据流程，iOS/Android/Web 导出；不把 Web 输入测试当成完成原生听写验收。完成后由用户验收，不在本轮提前标为 resolved。
+
+### 2026-11-20 新讨论：自定义活动的归属与保存语义（建议，待批准）
+
+**历史讨论：本段是批准前的建议快照；当前范围以本节末尾“用户确认与实际实现”为准。All activities 分组建议未被采纳，Edit/Delete 移至032。**
+
+#### 已核对的原型机制与问题来源
+
+- 依据此前取得的原型 app.js（acceptInvite、customTask、pool、renderActivityLibrary、toggleFavorite）：Send invite 即创建 `custom-UUID`，把 title、seconds/noTimer 等活动定义写入运行内存 TASKS，不需要先 Start/完成。
+- customTask 固定 energy low；Library 的 Low filter 使用整个 TASKS 按 energy 筛选，所以新定义自然混入 Low。All activities 使用所有 TASKS keys；这与“是否做过”无关，也不是模型生成了完整新内容。
+- `config.save` 为 true 才把定义加入 prefs.custom 并添加 favorites；启动时从 prefs.custom 恢复到 TASKS。未勾选时也进入当次运行的 TASKS，因此“出现于 Library”和“跨重启保存”并非同一条件；不能一概声称所有未勾选活动都永久保存。
+- checkbox 的界面文案 Save to Activity history 混淆了创建、持久化、收藏、实际完成历史四个不同概念。底层 config.save 实际保存自定义定义并收藏，不等于记录一次完成。
+- 当前 native app 尚无自定义活动实现：Library 是18项静态目录，Saved 来自 savedIds，Recently done 来自 completed。以下是拟定的新规则，不是当前已有行为。
+
+#### 建议的产品规则
+
+1. **支持重复使用自定义活动**，避免同一活动每次都重打。Send invite 成功后自动将定义持久化到 Library → Customized activities；不要求先开始/完成，也不混入系统 Low/Medium/High。
+2. Invite 输入但尚未发送的文字只是 draft，不加入 Library、Saved 或 Recently done。发送失败也不创建半条活动。
+3. **接受用户提出的下拉选项方案**：在原有 Activity library 的同一个下拉菜单新增 Customized activities，而非再叠加第二个筛选控件。Low/Medium/High 只筛系统预设活动；系统随机推荐继续仅使用原有目录。
+4. All activities 如果保留“所有活动”的字义，应展示系统 + 自定义，但分成清楚的两组，不混排；Customized activities 显示自己创建的活动，建议新建在前，并带简短的自定义来源标识。空状态提示可从 Invite companion 创建。
+5. **Bookmark → Saved 保留**，且沿用系统活动同一收藏图标。自定义定义自动入库不自动 bookmark；取消收藏只移出 Saved，不删除自定义定义或旧历史。
+6. **删除 Invite 的 Save to Activity history checkbox**：自动保存定义后不再需要“要不要保存”的选项。用一句轻量说明替代，例如 `Find this activity later in Library → Customized activities.`；Setup/卡片现有 bookmark 是唯一 Saved 入口。该建议不增加新的强制弹窗或第二个开关。
+7. Recently done 只在真正完成后出现，不因 Send 或 Start 自动新增。提前结束部分奖励归 029 另行确认；如未来要保留停止记录，需有独立 stopped 状态与清楚标签，不能把 stopped 混称 completed。当前方案先不因提前离开加入 Recently done。
+8. 未开始或提前退出后，活动仍在 Customized activities，因为它是可重复使用的定义；但 Saved 和 Recently done 不会自动出现。这种差别通过明确的目录与状态解释，而非根据完成结果删除活动。
+
+| 用户操作 | Customized activities | Saved | Recently done |
+| --- | --- | --- | --- |
+| 输入草稿未发送 | 不加入 | 不加入 | 不加入 |
+| 成功 Send invite，尚未 Start | 加入定义 | 不自动加入 | 不加入 |
+| Start 后提前结束 | 保留定义 | 保持用户选择 | 暂不加入；停止记录另议 |
+| 正常完成 | 保留定义 | 不自动加入 | 加入完成记录 |
+| 点击 bookmark | 保留定义 | 加入 | 不凭空新增完成 |
+| 取消 bookmark | 保留定义 | 移除 | 保留真实历史 |
+| 再次开始同一活动 | 复用原定义 | 保持选择 | 完成后生成新的 session 记录 |
+
+#### 技术实现建议与边界
+
+- 分开保存 ActivityDefinition（稳定 activity ID、source=built-in/custom、title、duration、createdAt）和 ActivitySession（独立 session ID、开始/结束、状态、有效时长、reward）。重复使用产生新 session，不重复创建相同定义；防止连续点 Send 重复写入。
+- Saved 是 activity ID 的集合，history 是 session 记录集合，两者引用同一个定义。保留完成时的标题/时长快照，未来编辑活动不会改变旧历史；删除定义也不能让旧历史变成无效路由。
+- 定义来源 custom 与 energy 是两个维度，Customized 不是“第四种能量”。不使用 energy low 来决定自定义来源归属。原型 low 的奖励元数据只是当前参考，正式 custom 强度/奖励方案仍需确认；不擅自增加新的能量选择 UI，也不在目录卡片冒充系统 Low 活动。
+- 本地可用自定义定义 + savedIds + session history 的原子更新方案，先恢复 custom catalog 再解析引用 ID，避免 parseProfile 过滤丢失。继续 AsyncStorage，Supabase 暂缓。
+- 建议后续支持明确的 Edit / Delete 管理；是否纳入031第一版待用户批准。删除用确认提示、取消收藏独立于删除、历史保留快照；未批准前不自行增加大量管理控件。
+- 相同文字不应强制全局去重：用户可能有不同持续时间或意图；优先防重复提交及从已有卡片复用。显式再次创建的不同活动允许各自 ID。
+- 待批准后将本节规则融入031整体计划，覆盖此前模糊的 save config 语义，再实现 catalog、路由、保存与历史迁移、筛选/来源分组和测试。
+
+### 2026-11-20 用户确认与实际实现（当前范围）
+
+- 用户已授权开始031：All activities 直接混合系统与自定义活动，不分组、不增加两排/分区；新增原下拉菜单里的 Customized activities 选项。Library Edit/Delete 暂缓，单独记为032。
+- 删除 Save to Activity history checkbox，以轻量说明 `Find this activity later in Library → Customized activities.` 代替。不新增 Voice input 按钮；输入框使用正常系统文本键盘，听写由 iOS 键盘负责。
+- Home Invite 现打开 `/invite`，按运行原型保留 What shall we do together、三条建议短语、Your activity、200字上限、Send invite、Browse activities。默认2分钟；duration摘要点开013同一个时间面板，使用分钟/秒滚轮与No timer，15秒–60分钟。
+- 成功 Send 自动保存活动定义并打开带 Invitation accepted 的 Setup；此时不加 Saved、不加完成历史、不加分。空白/超长输入不创建活动；发送用同步锁防重复提交，同一草稿回退重发复用原ID，修改文字/时长后成为新的邀请定义。
+- Profile 同一JSON中新增可选 customActivities 字段，与 savedIds/history 同步存储；读取时先解析/校验定义，再恢复引用，老资料继续兼容。Low/Medium/High 与随机推荐仅系统18项；All activities混排；Customized仅自定义、创建新项在前。
+- 每次复用生成新session，同一次Continue仍去重。自定义沿用原型 Low 的默认结算元数据（正常完成+5），目录显示 Customized、不冒充系统Low；029部分奖励尚未实施，提前离开仍0分且不加入Recently done。
+- 收藏只更新savedIds，取消收藏不删定义/历史。自定义完成记录保存标题和当次duration快照；032未来编辑/删除时可保留旧完成内容。当前没有编辑/删除定义入口。
+- Setup、Session、ActivitySettings、Result、Saved、Recently done 使用统一的系统+自定义 catalog 解析；保留用户原始标题，不把用户输入的 Sleepy 字样自动换成其他伙伴。场景与卡片复用实际所选伙伴的原始body图，不用其他默认活动的姿势替代。
+- custom captions复用原型3条原文，新增9段已存在的custom MP3静态引用（3伙伴×3），全部171段现在可打包；无录音或转写服务，也没有新增依赖/权限。
+- Figma MCP本次额度受限，已通过运行原型直接核对Invite、三个建议、发送接受与custom Setup。原始完整SVG建议图标复用，适配RN SVG解析时将web aria-hidden移到外层可访问隐藏。24-send.png从原型资源导出后放在 `assets/along/24-send.png`；所有供app使用的Figma图片必须放在ALONG/assets/along，不放CS147。其余使用该目录已有的原图。素材来源见docs/assets.md。
+- 本轮浏览器验证390/320布局、空文错误、建议填充、中文输入、shared duration、未开始时自动入库且不收藏/不加历史、bookmark/取消、刷新恢复、All混排、三档仍各6项、正常完成+5、Continue不重领奖，以及15秒计时提前离开0分。Sleepy/Rabbit/Tabby的custom音频均到达实际playing状态。
+- 实际测试在浏览器新增了 Make a cup of tea（No timer）和整理书桌（15秒）两条本地定义；只完成茶活动一次。浏览器熟悉度21→26，原历史保留。没有给iPhone数据注入样例或清空存储；选择已恢复Rabbit。
+- 自动化测试新增7项，含定义验证/坏数据、发送去重、筛选与推荐隔离、Saved独立、提前退出/完成/Continue、重启恢复及custom captions；语音完整性测试扩展至171段引用及9条custom文本。共82项通过，TypeScript和iOS/Android/Web导出通过。
+- 状态保持in-progress：iPhone键盘听写、键盘避让、真实触摸、安全区及声音/中断需实机验收；浏览器不能证明系统听写已通过。验收截图/日志仅为本地测试材料，不是Figma资产。
+
+### 2026-11-20 Invite 精简（用户授权）
+
+- 删除 Invite 页 Browse activities 按钮及其跳转入口；Send invite 为唯一主操作。Back/Home 和三条建议短语保留。
+- 仅缩小 What shall we do together：常规屏幕19→17px，350px及以下14.5px，原25px行高保留。此标题允许native自动缩放以保持一行；不改其他文字字号、表单间距、卡片padding或输入框尺寸。
+- 用户未授权全页字体/间距fine tune，009继续暂缓。
+
+<a id="change-032"></a>
+
+## 032 Library 编辑／删除自定义活动（暂缓）
+
+- 提出日期2026-11-20，状态 `unresolved`。用户表示未来可能需要，本次031先不实施。
+- 未来讨论Library中Edit/Delete入口、修改标题/默认时长及删除确认；只能操作custom定义，不能编辑系统活动。
+- Bookmark取消只影响Saved，不能当作Delete。真正删除需明确是否同时取消收藏；历史保存完成快照，不能丢掉实际完成、熟悉度或去重凭据。
+- 编辑默认定义只影响后续使用，不追溯修改旧session快照；活动进行中编辑/删除的策略需另确认。032获准后再做UI与迁移测试，不提前添加管理按钮。
+
+<a id="change-033"></a>
+
+## 033 Edit time 滚轮惯性减速与自然吸附
+
+- 提出日期2026-11-20，状态 `in-progress`，用户授权直接修改。适用于Setup和Invite共用DurationEditor，不重新打开已验收013的遮罩/面板设计。
+- 用户希望类似苹果Timers：快速拨动滚过更多数字，松手后继续滑动、缓缓减速，最后停在一个数字；这里依靠手指释放速度和原生滚动惯性，而非读取触摸压力。
+- Native DurationWheel 使用 decelerationRate normal，允许跨多行惯性（disableIntervalMomentum false），保持44px间隔吸附。参考[官方ScrollView说明](https://reactnative.dev/docs/scrollview)。没有新增原生依赖或改变允许时长。
+- onScrollEndDrag只更新当前数字，不立即结束跟踪；惯性期间继续更新，onMomentumScrollEnd才完成。仅数字变化时通知父级；滚动期间onLayout不主动scrollTo，避免布局回调打断滚动。No timer禁用、外部时长同步和可访问增减保持。
+- Web仍使用现有select作为等价输入，浏览器不能验证iOS惯性手感。需在实际iPhone检查慢拖、快速上/下拨、松手减速、再触碰打断、0分钟/60分钟边界、Save/Cancel和No timer；未验收前不标resolved。
+
+本轮验证：类型检查及iOS/Android/Web导出通过。浏览器390/320宽度下标题均一行（25px高）；320px标题文字184px、可用188px，没有省略号。Browse按钮不存在，390×844下Send按钮完整可见。按用户要求其余字号/间距保持，小屏高度不足时仍保留滚动，不裁剪表单。共享时间输入保存15秒正常；Web select不模拟Native惯性，033的快速拨动/缓停/触摸打断仍待iPhone手感验收。未commit/push。
+
+### 2026-11-28 用户反馈与再次修改
+
+- 用户原始反馈：时间滚轮仍不够丝滑；有时松手后继续滚动，有时会僵硬急停；加深的选中数字有时与中间绿色选择框不对齐。用户授权再次检查／修改并 commit，本项继续 `in-progress`，不因代码已改而自动标 resolved。
+- 检查发现与反馈一致的代码风险：旧实现滚动中逐行通知父级并改变选中文字样式；较晚执行的受控 value 同步可能把 scrollTo 回写到仍在惯性的轮子上。旧容器高度 220px 包含 2px 边框，实际可滚动视口只有 218px，导致末端 offset 与 44px 行间距不完全一致。这是代码路径分析，没有声称已在用户 iPhone 复现。
+- 修正：滚动期间保留原生 normal deceleration 和 snapToInterval=44，不逐行回写时长、不根据每次滚动重画选中行；父级时长只在停稳后更新，自身提交的 value 只作为确认，不再触发 scrollTo。保留允许跨多行的惯性，并禁用 snap 场景的 JS pan responder，避免多余响应器参与。
+- 高亮改成绿色框内裁剪的一份加深数字条，直接由同一 native-driven scroll offset 平移；框外仍是原字体／字号／灰色数字。绿色框的边线单独覆盖，不挤占内容坐标，避免深色数字跟随 JS 更新延迟。外边框之外保留完整 220px 视口，总高为 222px，确保第一行和最后一行同样精确居中。
+- 新增 WheelScrollController：处理拖动、原生惯性、再次触摸打断、无 momentum 回调的轻拖、边界和销毁。松手后等待原生滚动结束；对缺少结束回调的情况，仅对未进入原生惯性的拖动，在连续 160ms 没有新滚动事件后检查停稳；一旦收到 momentum begin 就取消这个计时，始终等待 native momentum end，避免 JS 暂时无事件时打断真实惯性。停在半行时做一次动画吸附；极少数缺少吸附事件的路径也有最终对齐和清理，不让 Save 永久锁住。
+- Save time 在任一轮仍移动时禁用，并有同步 ref 防止保存旧时长；停稳自动恢复。滚轮触摸／减速期间暂停外层表单 ScrollView，防止它抢走同方向手势；手柄与遮罩取消仍沿用 013。无录音／原生新依赖，没有改时间范围。
+- 新增 8 项回归测试，覆盖连续惯性无中途提交、轻拖缺少 momentum、半行吸附、再次触摸打断、外部重置／卸载清理、丢失吸附事件、边框之外的精确视口及首尾几何、0 分钟受限秒数。全套 **101 tests** 通过；类型与 whitespace 检查、三平台导出结果见本轮验证材料。
+- 浏览器用 repo 外的实际 Native DurationWheel／DurationEditor 副本核对几何，不当作 iOS 惯性测试：加深数字与绿色框中心均为 y=468，偏差 0px，框高 44px、外容器 222px。实际 app Web 的 15秒／60分钟（秒数只能00）、No timer 和 Cancel 保留原值通过。测试页面不进入 app，不改真实用户记录。
+- 当前没有运行中的 iOS 模拟器，尚未完成 iPhone 真机的慢拖／快速拨动／松手减速／反向打断／两列交替／0与60边界／重新打开／Save等手感验收。请用户复测，若仍有急停需记录发生在哪一列与边界。Web select 和导出不代表 iOS 手感已验证。
+- 本轮新增 `src/domain/durationWheel.ts`、`tests/duration-wheel.test.ts`；修改 `DurationWheel.tsx`、`DurationEditor.tsx` 和本记录／测试文档。参考 [React Native ScrollView 官方说明](https://reactnative.dev/docs/scrollview) 的 snap、惯性与响应器约定，以及本地 SDK 的 ScrollView 实现。
+- 验证材料：CS147/A8/verification-033-followup。原始 `assets/voices.zip` 继续保持 untracked，不随本次功能提交加入仓库。
+
+<a id="change-034"></a>
+
+## 034 My Day：心情、文字分享、伙伴回应与日记回顾
+
+- 提出／批准日期 2026-11-20，状态 `in-progress`。用户已批准实施完整方案，并确认以下 Clear 按钮、独立简单存储及 035 的范围。功能代码、测试和三平台导出已完成；iPhone 听写、键盘与读屏验收未完成，因此不提前标 resolved。
+- 设计基准：[ALONG 运行原型](https://www.figma.com/proto/TMWUATmc7UnVC3Wdv5RoK1/ALONG?node-id=2256-3)。实际试玩 My day → Share → Read my day → Back to conversation、四种心情、三个例子及清空确认。Figma MCP 存在 Starter 读取额度限制，未声称获得新的精确图层导出；使用运行原型、原始 CSS 和原始图片／SVG 核对。
+- 用户默认授权下载所需 Figma 文件和素材；所有用于 app 的新产品图片必须放在 **ALONG/assets/along/**，不能放入 CS147。验证截图属于测试材料。
+
+### 1. 已确认与实现范围
+
+1. Home 的 **My day** 接通 `/my-day`；**Read my day** 接通 `/read-my-day`。沿用 Back/Home，两个顶层路由继承 `gestureEnabled: false`，不引入侧滑返回。
+2. My day 复原当前日期、With {companion}、阅读按钮、伙伴场景、Heavy／Mixed／Calm／Bright 四种心情、Your moment 多行输入、Share 和 Try an example。使用已有房间样例图及原始伙伴素材，明确显示 Sample room，004 的真实 AR 仍暂缓。
+3. 心情可选、文字可选，但至少一项有效才允许 Share；空白文字不算有效，上限 2,000 字符。仅心情可分享，文字保留原段落。选中的心情可再次点击取消。
+4. 删除独立 Voice input 按钮，使用正常 iPhone 系统键盘听写进入同一个输入框；未增加录音页、转写服务或 app 麦克风权限。iOS 键盘／语言／设置控制听写可用性，Web 无法代验。
+5. Share 成功后追加一条用户记录和一条确定的伙伴回应，清空本次文字与心情，输入标题变为 Add to your day。同步锁避免双击；稳定 submission ID 防重试重复；写入失败保留草稿，只有保存成功才显示已分享。
+6. Try an example 默认折叠；三项只填草稿，不自动设心情、不自动分享／保存、不加分。Share 后折叠。保留 `Companion replies are prewritten.`。
+7. Share 后 Conversation history 显示当天 You／伙伴对话。切换伙伴只影响当前 With 与后续分享，旧记录保持当时的 companionId、实际回应、replyId，不改名或重新生成回复。
+8. Read my day 是阅读回顾，不是语音朗读。只展示**当前本地日期**的 Mood check-ins 和 In your words，按时间排序；仅心情条目显示 Mood check-in，空态 A fresh page。Back to conversation 返回对话，Done for now 返回 Home。
+9. 未分享草稿仅存在内存中；进入回顾页、返回 Home 再进入不会丢失，完整重启后不保留。未新增草稿自动保存或离开确认。
+
+### 2. 用户指定的 Clear 控件与确认
+
+- 用 **Clear journal entries** 替换原型的下划线 Delete journal entries；浅红色、全宽，与 **Done for now** 同尺寸（正常字号下都为 58px 高；390px 视口下宽 350px）。
+- 点击后打开 modal，而非立即清空；原文严格使用：
+
+  **Clear all journal entries?**
+
+  This removes every journal entry and mood check-in saved in this page.
+
+  **[Keep entries]**　**[Clear entries]**
+
+- Keep entries 取消，不更改记录。Clear entries 成功后清空这一本本地日记的全部已存日期、心情、文字及对应伙伴回应，同时清理日记内存／草稿；不会删除活动、自定义定义、Saved、伙伴选择或熟悉度。清空失败保留原记录并显示错误，可重试。
+- 有记录时对话／回顾页显示 Clear。加载错误时也提供明确恢复与清空入口，不静默把坏数据覆盖为空。
+- 串行存储队列保证之前的 Share 写完后再 Clear，防止慢的旧写把已清空内容恢复。
+
+### 3. 本地固定回应
+
+- 不接 LLM 或云端聊天接口，不新增 key 配置；原型文案已逐项核对。四种心情对应：
+  - Heavy: `Today feels heavy. I can sit with you for a while.`
+  - Mixed: `A day can hold more than one feeling. There’s room for both here.`
+  - Calm: `It’s good to have a calm moment together.`
+  - Bright: `I’m glad there was a bright spot in your day.`
+- 三个例子分别对应已核对的专用固定回应：`I got outside today.`、`I miss someone today.`、`Something good happened.`；当前规则对去掉首尾空白后的完整例句忽略大小写匹配，优先使用例句回应，其次心情回应，再用通用回应。没有声称读取到原型不可获得的源码匹配算法，也没有编造新的自由对话能力。
+- 其他无心情文字使用：`I’m glad you shared that part of your day with me. We can stay with it for a moment.`
+- 回应和用户条目一起保存，重开页面／重启不重复生成。日记无活动或熟悉度奖励。
+
+### 4. 简单独立存储，方便后续迁移
+
+- 一个独立 AsyncStorage key：`along-native-journal-v1`，数据版本 1。所有伙伴共用一本日记，不并入活动 Profile 或 SessionSettings。
+- 每条包含 id、createdAt、dayKey、timezone、companionId、可选 mood、text、实际 reply 和 replyId。
+- `journal.ts` 负责纯数据校验／日期／规则；`journalRepository.ts` 负责 load／append／clear 和串行写；`JournalProvider.tsx` 连接 UI、草稿、加载／失败／防重。存储接口独立，后续可替换为 Supabase；目前没有接入云端或创建数据库／认证配置。
+- dayKey 固定为分享时设备的本地自然日，保存分享时区；返回前台／跨午夜刷新当前日。旧记录不因时区变化重新归档，不在当天无记录时把过去数据删掉。
+- 035 之前没有过去日期入口，但旧日记录继续保存在这一本日记中，为后续留档功能保留数据。Clear 的范围仍是全部 journal entries。
+- 启动解析校验字段、去重 ID，保留有效记录；整个版本／根格式不可读时显示错误并阻止静默覆盖。没有复杂同步、AI 摘要、统计或活动耦合。
+
+### 5. 素材与实际文件
+
+- 新增原图：`assets/along/34-review.png`、`40-goodbye.png`；四个原始心情图标 `mood-heavy.svg`、`mood-mixed.svg`、`mood-calm.svg`、`mood-bright.svg`。SVG 保留原始形状和 CSS 配色，Native MoodIcon 使用相同完整定义；不是重新生成素材。
+- 复用已有 `39-share-my-day.png`、`24-send.png`、房间照片与三位伙伴原图。
+- 新增：`src/app/my-day.tsx`、`src/app/read-my-day.tsx`、`src/screens/MyDayScreen.tsx`、`src/screens/ReadMyDayScreen.tsx`、`src/components/MoodIcon.tsx`、`src/components/JournalActions.tsx`、`src/domain/journal.ts`、`src/services/journalRepository.ts`、`src/state/JournalProvider.tsx`、`tests/journal.test.ts`。
+- 修改：HomeScreen、根 _layout、共享 Page（可选的顶部日期行区域）、assets 映射、README 和素材／测试文档。没有新 npm／原生依赖或 build 配置变更，不 commit／push。
+
+### 6. 验证与待验收
+
+- **93 项测试通过**（原 82 + 日记 11），类型检查通过，iOS／Android／Web 导出通过。
+- 新测试覆盖输入边界／仅心情／中文段落、原始固定回应、日期／午夜／夏令时、当前日过滤但保留旧日、坏记录／重复 ID、实际回复保留、重启还原、重复提交、写失败重试、Share 与 Clear 竞态、Clear 全日期及保护其他存储、清空失败恢复、加载坏数据后重试。
+- 浏览器 390×844／320×740：空态、仅心情分享、示例仅填草稿、实际保存及回应、回顾页、草稿往返保留但重载清空、已分享记录重载保留、三个伙伴场景及旧作者不改名、全量确认文案／Keep entries、按钮同宽同高和浅红色、窄屏无横向溢出。熟悉度仍为原有 26。
+- 浏览器仅用合成的 Heavy 和 `I got outside today.` 两条测试记录；没有改 iPhone 数据。实际清空及异常／竞态由内存存储测试验证；UI 验证确认弹窗后点 Keep entries，没有清空用户日记。
+- iPhone 待验收：系统听写、键盘避让、safe area、小屏滚动、VoiceOver／模态焦点、真实 AsyncStorage 重启恢复。Web 与 Native 编译不等于这些已完成。
+- 本轮验证文件在 CS147/A8/verification-034；只是检查材料。034 保持 `in-progress`，待用户验收。
+
+<a id="change-035"></a>
+
+## 035 My Day 后续：过去日期留档、LLM 回应、单条编辑／删除
+
+- 提出日期 2026-11-20，状态 `unresolved`，**仅记录，目前不实施**；这是用户在批准 034 时明确划出的下一阶段。
+1. **Read my day 的过去日期留档**：应能查看每一天的 conversation history，只要用户未清空／删除。034 先保存全部日期数据，但只提供当天 UI；035 再审核日期选择／分组和历史用户消息＋伙伴回应的阅读布局。
+2. **接入 LLM API**：按用户内容定制伙伴回应。后续确认服务商、成本／等待／失败行为及密钥安全，再规划与 Supabase 的连接；034 继续明确使用本地固定回应。
+3. **单条 entry 编辑／删除**：与 Clear 全量操作区分；需确认一条记录关联心情和伙伴回应的修改／移除规则，以及历史原文、重新生成回复和确认 UI。当前不增加操作入口。
+- Supabase 整体迁移仍为后续项目；日记保持与活动／熟悉度独立，不提前引入复杂 schema 或云端同步。
+
 ## 建议实施顺序与共同验收要求
 
-- 当前 008、010、011、019 已由用户确认 resolved；016 Friends 本阶段与 018 跟手修正已实现，待实机验收。017 动画遮挡、013 bottom sheet、004 场景交互暂未修改；014 已接入音频待试听；009 字体 fine tune 继续暂缓。
+- 当前 008、010、011、019 已由用户确认 resolved；016 Friends 本阶段与 018 跟手修正已实现，待实机验收。013 bottom sheet、028 Setup 首屏已由用户验收；017 动画遮挡已修并采样验证、待 iPhone 验收；004 场景交互暂未修改；014 已接入音频待试听；009 字体 fine tune 继续暂缓。
 - 只有实际开始实施的项目才标记 in-progress，完成对应验证后才标记 resolved；不能因写入本文件而视为已实现。
 - 实际开始实现某项后更新状态；验收完成后记录日期、具体检查、结果和剩余限制，再标记 resolved。
 - 在匹配视口的浏览器和实际 iPhone Expo Go 上核对；主要截图对照尺寸为 390×844，同时覆盖实际设备可用区域。

@@ -1,3 +1,4 @@
+import { parseCustomActivities, type CustomActivity } from "./customActivities.ts";
 import { rewardForSession, type Session } from "./session.ts";
 
 type Completion = {
@@ -5,6 +6,7 @@ type Completion = {
   activityId: string;
   completedAt: number;
   reward: number;
+  activitySnapshot?: { title: string; seconds: number | null };
 };
 
 export type Profile = {
@@ -13,6 +15,7 @@ export type Profile = {
   savedIds: string[];
   completed: Completion[];
   familiarity: number;
+  customActivities?: CustomActivity[];
   familiarityTotal?: number;
   familiarityResetCount?: number;
   pendingCompanionNotice?: boolean;
@@ -56,7 +59,8 @@ export function parseProfile(
   }
   if (!isRecord(stored) || stored.version !== 1) return initialProfile;
 
-  const validIdSet = new Set(validIds);
+  const customActivities = parseCustomActivities(stored.customActivities);
+  const validIdSet = new Set([...validIds, ...customActivities.map(item => item.id)]);
   const savedIds = Array.isArray(stored.savedIds)
     ? [
         ...new Set(
@@ -90,7 +94,12 @@ export function parseProfile(
       }
 
       seen.add(sessionId);
-      completed.push({ sessionId, activityId, completedAt, reward });
+      const snapshot = entry.activitySnapshot;
+      const activitySnapshot = activityId.startsWith("custom-") && isRecord(snapshot) &&
+        typeof snapshot.title === "string" && snapshot.title.trim().length > 0 && snapshot.title.length <= 200 &&
+        (snapshot.seconds === null || (isNonnegativeInteger(snapshot.seconds) && snapshot.seconds >= 15 && snapshot.seconds <= 3600))
+          ? { title: snapshot.title, seconds: snapshot.seconds as number | null } : undefined;
+      completed.push({ sessionId, activityId, completedAt, reward, ...(activitySnapshot ? { activitySnapshot } : {}) });
     }
   }
 
@@ -130,6 +139,7 @@ export function parseProfile(
 
   return {
     version: 1,
+    ...(customActivities.length ? { customActivities } : {}),
     companion,
     savedIds,
     completed: completed.slice(0, historyLimit),
@@ -171,11 +181,13 @@ export function recordCompletion(
     return profile;
   }
 
+  const customActivity = profile.customActivities?.find(item => item.id === session.activityId);
   const entry = {
     sessionId: session.id,
     activityId: session.activityId,
     completedAt: now,
     reward,
+    ...(customActivity ? { activitySnapshot: { title: customActivity.title, seconds: session.durationSeconds } } : {}),
   };
   const completed = [entry, ...profile.completed];
   const evicted = completed.slice(historyLimit);

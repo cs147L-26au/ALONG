@@ -1,8 +1,16 @@
 # ALONG
 
-ALONG pairs short everyday activities with a companion. This Expo SDK 58 app implements the Simple task in React Native for iOS and Android. From Home, choose Sleepy, Rabbit, or Tabby, then tap **Choose activities** to get three suggestions for your energy level or browse all 18 illustrated activities. Library and History also lead to activity setup. From setup, you can save the activity, read its instructions, change the duration, and start a session.
+ALONG pairs short everyday activities with a companion. This Expo SDK 58 app implements companion activities and custom invitations in React Native for iOS and Android. From Home, choose Sleepy, Rabbit, or Tabby, then tap **Activities** to get three suggestions for your energy level or browse all 18 illustrated activities. Library and History also lead to activity setup. From setup, you can save the activity, read its instructions, change the duration, and start a session.
 
 The loop ends with a result and a history entry for completed activities. Completed low-, medium-, and high-energy activities add 5, 8, and 10 familiarity points. Finishing a timed session early or leaving an active session adds zero. Use **Finish** to complete an untimed activity. The app pauses an unfinished session when it goes into the background. The companion, saved activities, familiarity, and completion history use on-device storage. An in-progress session clears when the app process closes.
+
+From **Invite Sleepy / Rabbit / Tabby**, type an activity (up to 200 characters), choose a duration with the shared time sheet, and tap **Send invite**. The definition is saved locally in **Library → Customized activities** immediately; it does not count as a completion or automatically enter **Saved**. Bookmark to add it to Saved. **All activities** mixes built-in and custom entries; the three energy filters and random suggestions use only the 18 built-in activities. Reusing an activity creates a new session, while Continue never grants a second reward for the same session. Custom editing/deletion is deferred to change 032.
+
+On iPhone, text input can use the system keyboard’s Dictation when enabled; there is no separate recording button or app transcription service. Local voices include all three companions’ original custom prompts. Existing development clients need a rebuild for `expo-audio`. Friends shows all nine companions, but only the three starters are selectable; reaching 100 familiarity shows a construction notice and resets the current score without deleting history.
+
+From **My day**, share a feeling, a few words, or both. Each saved moment includes a fixed, prewritten companion reply. **Read my day** shows today’s mood check-ins and words; older dates remain stored for a later archive UI. **Clear journal entries** asks for confirmation before clearing the entire local journal, including prior days. Journal data uses a separate storage key and does not earn familiarity or activity history. System keyboard Dictation works through the normal text input when enabled. LLM replies and individual entry editing/deletion are deferred to change 035.
+
+Current changes and remaining device checks are tracked in [the modification log](docs/temp-app-modifications.md). The [Supabase proposal](docs/supabase-setup-plan.md) remains unimplemented.
 
 ## Run locally
 
@@ -86,6 +94,6 @@ See [Testing the Simple task](docs/testing.md) for checks, a device walkthrough,
 
 ## Final project scope
 
-The room and garden scenes use labeled sample photos. AR, audio, invitations, My Day, and companion unlocks are outside this slice. A local Android release APK has been built, installed, and launched on an emulator. The shared course EAS previews, Supabase accounts and synchronized data, and other team flows are pending. See the [CS 147L final project requirements](https://docs.google.com/document/d/1JYTKLeSa6cYHQ8Osds0tUg7I2VA52CppNQjR1blsymc/edit?tab=t.0#heading=h.at6o2fr2z837) and [Backend next steps](docs/backend-next-steps.md).
+The room and garden scenes use labeled sample photos. AR, new-companion unlocks, custom activity editing/deletion, and My Day’s past-date archive / LLM / per-entry management remain deferred. My Day’s current-day journal is implemented locally, with iPhone acceptance checks pending. Local companion audio and invitations are implemented, with iPhone acceptance checks still pending. A local Android release APK has been built, installed, and launched on an emulator. The shared course EAS previews, Supabase accounts and synchronized data, and other team flows are pending. See the [CS 147L final project requirements](https://docs.google.com/document/d/1JYTKLeSa6cYHQ8Osds0tUg7I2VA52CppNQjR1blsymc/edit?tab=t.0#heading=h.at6o2fr2z837) and [Backend next steps](docs/backend-next-steps.md).
 
 Codex helped implement the Simple task from the user-approved prototype and artwork, including the React Native screens, application logic, and tests.

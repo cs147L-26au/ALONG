@@ -9,8 +9,8 @@ import React, {
   type ReactNode,
 } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
-import { activities, type ActivityId, type Energy } from "../data/activities";
-import { companionPrompts } from "../data/companionPrompts";
+import { activities, type Activity, type Energy } from "../data/activities";
+import { promptsForActivity } from "../data/companionPrompts";
 import {
   createSuggestions,
   refreshSuggestions,
@@ -46,6 +46,8 @@ import { CompanionNotice } from "../components/CompanionNotice";
 import { colors } from "../theme/theme";
 import type { CompanionId } from "../theme/assets";
 
+import { addCustomActivity, customActivityDefinition, type CustomActivity } from "../domain/customActivities";
+
 const STORAGE_KEY = "along-native-profile-v1";
 const SETTINGS_KEY = "along-native-session-settings-v1";
 function useAlongState() {
@@ -60,6 +62,10 @@ function useAlongState() {
   const [preferences, setPreferences] = useState<SessionSettings>({
     ...DEFAULT_SESSION_SETTINGS,
   });
+  const catalog: Activity[] = [...activities, ...(profile.customActivities ?? []).map(customActivityDefinition)];
+  const catalogById = Object.fromEntries(catalog.map(item => [item.id, item]));
+  const catalogRef = useRef(catalogById);
+  catalogRef.current = catalogById;
   const writeQueue = useRef(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
   const voiceLedger = useRef(new VoiceLedger()).current;
@@ -191,7 +197,7 @@ function useAlongState() {
       transitionSession((current, now) =>
         advanceSessionPrompt(
           current,
-          companionPrompts[current.activityId as ActivityId]?.length ?? 0,
+          promptsForActivity(current.activityId).length,
           now,
           requested,
         ),
@@ -208,8 +214,9 @@ function useAlongState() {
   }, [pause]);
 
   const start = useCallback(
-    (activityId: ActivityId, seconds: number | null) => {
-      const activity = activities.find((a) => a.id === activityId)!;
+    (activityId: string, seconds: number | null) => {
+      const activity = catalogRef.current[activityId];
+      if (!activity) return;
       const next = createSession(
         `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         activityId,
@@ -226,6 +233,9 @@ function useAlongState() {
 
   return {
     profile,
+    catalog,
+    catalogById,
+    createInvitation: (activity: CustomActivity) => setProfile(previous => addCustomActivity(previous, activity)),
     dismissCompanionNotice: () => setProfile(acknowledgeCompanionNotice),
     ready,
     storageError,

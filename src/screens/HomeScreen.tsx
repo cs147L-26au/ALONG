@@ -14,7 +14,11 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { HomeCompanion, useReducedMotion } from "../components/HomeCompanion";
+import {
+  HomeCompanion,
+  HOME_SCENE_OVERLAY_Z,
+  useReducedMotion,
+} from "../components/HomeCompanion";
 import { Button, Text } from "../components/ui";
 import { useAlong } from "../state/AlongProvider";
 import {
@@ -95,13 +99,13 @@ export default function HomeScreen() {
       label: `Invite ${companion.name}`,
       image: companion.invite,
       style: styles.invite,
-      onPress: () => setPlaceholder(`Invite ${companion.name}`),
+      onPress: () => router.push("/invite"),
     },
     {
       label: "My day",
       image: companion.chat,
       style: styles.myDay,
-      onPress: () => setPlaceholder("My day"),
+      onPress: () => router.push("/my-day"),
     },
   ];
 
@@ -355,7 +359,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     left: 8,
-    zIndex: 3,
+    zIndex: HOME_SCENE_OVERLAY_Z,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 9,
@@ -385,7 +389,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 9,
     bottom: 9,
-    zIndex: 3,
+    zIndex: HOME_SCENE_OVERLAY_Z,
     width: 46,
     height: 46,
     borderRadius: 14,

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { validateDuration } from "../domain/session";
 import { colors, shared } from "../theme/theme";
 import { Button, Icon, Text } from "./ui";
 import { DurationWheel } from "./DurationWheel";
+import { BottomSheet } from "./BottomSheet";
 
 const minuteValues = Array.from({ length: 61 }, (_, index) => index);
 const allSeconds = Array.from({ length: 60 }, (_, index) => index);
@@ -22,10 +22,13 @@ export function DurationEditor({
   onClose: () => void;
   onSave: (seconds: number | null) => void;
 }) {
-  const insets = useSafeAreaInsets();
   const lastTimed = useRef(value ?? 120);
   const [draft, setDraft] = useState(value ?? 120);
   const [untimed, setUntimed] = useState(value === null);
+  const [moving, setMoving] = useState({ minutes: false, seconds: false });
+  const movingRef = useRef({ minutes: false, seconds: false });
+  const movingMinutes = (busy: boolean) => { movingRef.current.minutes = busy; setMoving(current => current.minutes === busy ? current : { ...current, minutes: busy }); };
+  const movingSeconds = (busy: boolean) => { movingRef.current.seconds = busy; setMoving(current => current.seconds === busy ? current : { ...current, seconds: busy }); };
 
   useEffect(() => {
     if (visible) {
@@ -58,24 +61,14 @@ export function DurationEditor({
     });
   };
   const save = () => {
+    if (movingRef.current.minutes || movingRef.current.seconds) return;
     lastTimed.current = validateDuration(draft);
     onSave(untimed ? null : draft);
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={styles.overlay}>
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 24) }]}
-          accessibilityViewIsModal
-          onAccessibilityEscape={onClose}
-        >
-          <ScrollView contentContainerStyle={styles.content} bounces={false}>
+    <BottomSheet visible={visible} onClose={onClose}>
+          <ScrollView scrollEnabled={!moving.minutes && !moving.seconds} style={{ flexShrink: 1 }} contentContainerStyle={styles.content} bounces={false}>
             <View style={[shared.row, { justifyContent: "space-between" }]}>
               <Text variant="heading" accessibilityRole="header">
                 Edit time
@@ -95,6 +88,7 @@ export function DurationEditor({
                 values={minuteValues}
                 value={minutes}
                 disabled={untimed}
+                onInteractionChange={movingMinutes}
                 onChange={changeMinutes}
               />
               <Text style={styles.separator}>:</Text>
@@ -109,6 +103,7 @@ export function DurationEditor({
                 label="Seconds"
                 values={secondValues}
                 value={seconds}
+                onInteractionChange={movingSeconds}
                 disabled={untimed}
                 onChange={(next) =>
                   setDraft((current) => {
@@ -130,6 +125,7 @@ export function DurationEditor({
               accessibilityRole="checkbox"
               accessibilityLabel="No timer"
               accessibilityState={{ checked: untimed }}
+              aria-checked={untimed}
               onPress={() => setUntimed((current) => !current)}
               style={styles.untimed}
             >
@@ -138,33 +134,15 @@ export function DurationEditor({
               </View>
               <Text>No timer</Text>
             </Pressable>
-            <Button label="Save time" onPress={save} />
+            <Button label="Save time" disabled={moving.minutes || moving.seconds} onPress={save} />
             <Button label="Cancel" secondary onPress={onClose} />
           </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "#18211470",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    width: "100%",
-    maxWidth: 600,
-    maxHeight: "92%",
-    alignSelf: "center",
-  },
-  content: { gap: 16 },
+  content: { gap: 16, paddingHorizontal: 24 },
   close: {
     width: 48,
     height: 48,

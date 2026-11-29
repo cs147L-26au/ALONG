@@ -6,6 +6,7 @@ export default function DiscoveryLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
+        gestureEnabled: false,
         contentStyle: { backgroundColor: colors.paper },
       }}
     />

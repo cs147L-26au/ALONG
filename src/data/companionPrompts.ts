@@ -93,3 +93,12 @@ export const companionPrompts: Record<ActivityId, readonly string[]> = {
     "You might turn a piece or move it to a different spot before deciding where it goes.",
   ],
 };
+
+export const customPrompts: readonly string[] = [
+  "I'm here with you. What's one thing you notice around you?",
+  "We can take our time. Notice where your hands are resting.",
+  "You can pause whenever you need. I'll stay with you.",
+];
+export function promptsForActivity(id: string): readonly string[] {
+  return id.startsWith("custom-") ? customPrompts : companionPrompts[id as ActivityId] ?? [];
+}

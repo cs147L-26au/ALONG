@@ -5,23 +5,23 @@ import { ActivityCard } from "../components/ActivityCard";
 import { DiscoveryNavigation } from "../components/DiscoveryNavigation";
 import { DiscoverySymbol } from "../components/DiscoverySymbol";
 import { Page, Text } from "../components/ui";
-import { activities, type Energy } from "../data/activities";
-import { filterActivities } from "../domain/discovery";
+import { filterCatalog, type ActivityFilter } from "../domain/customActivities";
 import { useAlong } from "../state/AlongProvider";
 import { colors } from "../theme/theme";
-type Filter = Energy | "all";
+type Filter = ActivityFilter;
 const filters = [
   { key: "low", label: "Low energy" },
   { key: "medium", label: "Medium energy" },
   { key: "high", label: "High energy" },
   { key: "all", label: "All activities" },
+  { key: "custom", label: "Customized activities" },
 ] as const;
 export default function LibraryScreen() {
   const router = useRouter();
-  const { energy } = useAlong();
+  const { energy, catalog } = useAlong();
   const [filter, setFilter] = useState<Filter>(energy);
   const [open, setOpen] = useState(false);
-  const visible = filterActivities(activities, filter);
+  const visible = filterCatalog(catalog, filter);
   return (
     <Page
       header={<DiscoveryNavigation />}
@@ -56,7 +56,7 @@ export default function LibraryScreen() {
           {open && (
             <View
               accessibilityRole="radiogroup"
-              accessibilityLabel="Activity energy filter"
+              accessibilityLabel="Activity filter"
               style={styles.options}
               onAccessibilityEscape={() => setOpen(false)}
             >
@@ -87,13 +87,14 @@ export default function LibraryScreen() {
           accessibilityLiveRegion="polite"
           aria-live="polite"
         >
-          {visible.length} activities
+          {visible.length} {visible.length === 1 ? "activity" : "activities"}
         </Text>
       </View>
       <Text variant="small">
-        Pick from any level that feels manageable today.
+        {filter === "custom" ? "Activities you’ve invited your companion to do." : "Pick from any level that feels manageable today."}
       </Text>
       <View style={{ gap: 8 }}>
+        {visible.length === 0 && <Text variant="small">No customized activities yet. Invite your companion to create one.</Text>}
         {visible.map((activity) => (
           <ActivityCard
             compact

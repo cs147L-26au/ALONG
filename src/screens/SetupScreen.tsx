@@ -13,27 +13,35 @@ import { ActivityScene } from "../components/ActivityScene";
 import { DurationEditor } from "../components/DurationEditor";
 import { ReadingCard } from "../components/ReadingCard";
 import { Button, Icon, Page, Text } from "../components/ui";
-import { activityById, type ActivityId } from "../data/activities";
 import { formatTime } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
 
 export default function SetupScreen() {
-  const { id: routeId } = useLocalSearchParams<{ id: string | string[] }>();
+  const { id: routeId, invited } = useLocalSearchParams<{ id: string | string[]; invited?: string }>();
+  const { profile, toggleSaved, start, catalogById } = useAlong();
   const activity =
-    typeof routeId === "string" && Object.hasOwn(activityById, routeId)
-      ? activityById[routeId as ActivityId]
+    typeof routeId === "string" && Object.hasOwn(catalogById, routeId)
+      ? catalogById[routeId]
       : undefined;
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { profile, toggleSaved, start } = useAlong();
   const [duration, setDuration] = useState<number | null>(
-    activity?.seconds ?? 120,
+    activity?.noTimer ? null : activity?.seconds ?? 120,
   );
   const [editing, setEditing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState(height - insets.top - insets.bottom - 64);
+  const [sections, setSections] = useState({ title: 52, duration: 64, start: 58, guide: 60 });
+  const measure = (key: keyof typeof sections, next: number) =>
+    setSections(previous => previous[key] === next ? previous : { ...previous, [key]: next });
+  // Keep the collapsed guide entry on the first screen; expanded instructions may scroll.
+  // 12px top + four 12px gaps + 20px bottom + 2px guide-card border.
+  const sceneHeight = Math.max(160, Math.min(500,
+    viewportHeight - sections.title - sections.duration - sections.start - sections.guide - (invited === "1" ? 115 : 82),
+  ));
   if (!activity)
     return (
       <Page title="Activity" home={() => router.dismissTo("/")}>
@@ -46,7 +54,7 @@ export default function SetupScreen() {
     );
   const { id } = activity;
   const saved = profile.savedIds.includes(id);
-  const title = activity.title.replaceAll(
+  const title = activity.custom ? activity.title : activity.title.replaceAll(
     "Sleepy",
     companionAssets[profile.companion].name,
   );
@@ -56,8 +64,10 @@ export default function SetupScreen() {
       back={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))}
       home={() => router.dismissTo("/")}
       contentStyle={{ gap: 12 }}
+      onViewportLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
     >
-      <View style={shared.row}>
+      {activity.custom && invited === "1" && <Text variant="small" accessibilityRole="status">Invitation accepted</Text>}
+      <View style={shared.row} onLayout={event => measure("title", event.nativeEvent.layout.height)}>
         <Text
           variant="title"
           accessibilityRole="header"
@@ -83,6 +93,7 @@ export default function SetupScreen() {
       </View>
       <Pressable
         accessibilityRole="button"
+        onLayout={event => measure("duration", event.nativeEvent.layout.height)}
         accessibilityLabel={`Duration ${duration === null ? "no timer" : formatTime(duration)}. Edit time`}
         onPress={() => setEditing(true)}
         style={[
@@ -112,11 +123,9 @@ export default function SetupScreen() {
       </Pressable>
       <ActivityScene
         activity={activity}
-        height={Math.max(
-          250,
-          Math.min(500, height - insets.top - insets.bottom - 345),
-        )}
+        height={sceneHeight}
       />
+      <View onLayout={event => measure("start", event.nativeEvent.layout.height)}>
       <Button
         label="Start together"
         icon={
@@ -131,11 +140,13 @@ export default function SetupScreen() {
           router.push("/session");
         }}
       />
+      </View>
       <View style={[shared.card, { padding: 0, overflow: "hidden" }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: guideOpen }}
           accessibilityLabel="How to do this activity"
+          onLayout={event => measure("guide", event.nativeEvent.layout.height)}
           onPress={() => setGuideOpen((v) => !v)}
           style={[shared.row, { minHeight: 60, padding: 16 }]}
         >

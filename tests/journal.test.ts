@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createJournalEntry, parseJournal, localDayKey, entriesForDay, momentError, moodReplies, replyForMoment, dayExamples, defaultReply } from '../src/domain/journal.ts';
+import { JournalRepository, JOURNAL_KEY, type JournalStorage } from '../src/services/journalRepository.ts';
+const now = Date.parse('2026-11-20T20:00:00Z');
+const entry = (id = 'journal-one') => createJournalEntry(id, 'A quiet afternoon.\nA cup of tea.', 'calm', 'rabbit', now, 'America/Los_Angeles');
+function memory(initial: Record<string,string> = {}) {
+  const values = new Map(Object.entries(initial));
+  const writes: string[] = [];
+  const storage: JournalStorage = { async getItem(key) { return values.get(key) ?? null; }, async setItem(key, value) { values.set(key, value); writes.push(key); } };
+  return { values, writes, storage };
+}
+test('sharing requires a mood or nonblank text and enforces the text limit', () => {
+  assert.ok(momentError(' \n ', null));
+  assert.equal(momentError('', 'heavy'), null);
+  assert.equal(momentError('今天很好', null), null);
+  assert.equal(momentError('a'.repeat(2000), null), null);
+  assert.ok(momentError('a'.repeat(2001), 'calm'));
+  assert.throws(() => createJournalEntry('journal-x', '', null, 'sleepy', now));
+  assert.throws(() => createJournalEntry('journal-x', 'hi', 'unknown' as never, 'sleepy', now));
+  assert.throws(() => createJournalEntry('journal-x', 'hi', null, 'fox' as never, now));
+});
+test('journal preserves paragraphs, the original companion and exactly one saved fixed reply', () => {
+  const record = entry();
+  assert.equal(record.text, 'A quiet afternoon.\nA cup of tea.');
+  assert.equal(record.companionId, 'rabbit');
+  assert.equal(record.reply, moodReplies.calm);
+  for (const [mood, reply] of Object.entries(moodReplies)) assert.equal(replyForMoment('', mood as never).reply, reply);
+  for (const example of dayExamples) assert.equal(replyForMoment(` ${example.text.toUpperCase()} `, null).reply, example.reply);
+  assert.equal(replyForMoment('Some other words', null).reply, defaultReply);
+  assert.equal(createJournalEntry('journal-mood', '  ', 'heavy', 'sleepy', now).text, '');
+});
+test('day keys use the share timezone, including midnight and daylight saving boundaries', () => {
+  assert.equal(localDayKey(Date.parse('2026-11-21T07:59:59Z'), 'America/Los_Angeles'), '2026-11-20');
+  assert.equal(localDayKey(Date.parse('2026-11-21T08:00:00Z'), 'America/Los_Angeles'), '2026-11-21');
+  assert.equal(localDayKey(Date.parse('2026-11-01T08:30:00Z'), 'America/Los_Angeles'), '2026-11-01');
+  assert.equal(localDayKey(Date.parse('2026-11-01T09:30:00Z'), 'America/Los_Angeles'), '2026-11-01');
+  assert.equal(localDayKey(now, 'Asia/Shanghai'), '2026-11-21');
+});
+test('today filtering keeps older days in storage and preserves chronological order', () => {
+  const first = entry('journal-first');
+  const later = createJournalEntry('journal-later', 'Later', null, 'tabby', now + 1000, first.timezone);
+  const old = createJournalEntry('journal-old', 'Yesterday', null, 'sleepy', now - 86400000, first.timezone);
+  const journal = { version: 1 as const, entries: [later, old, first] };
+  assert.deepEqual(entriesForDay(journal, first.dayKey).map(item => item.id), [first.id, later.id]);
+  assert.equal(journal.entries.length, 3);
+  assert.equal(journal.entries[0].id, later.id);
+});
+test('parsing deduplicates and rejects malformed records while retaining saved replies', () => {
+  const saved = { ...entry(), reply: 'A previously saved response.', replyId: 'old-rule-v0' };
+  const raw = JSON.stringify({ version: 1, entries: [null, {...saved, id: 'journal-bad', dayKey:'2026-01-01'}, saved, saved, {...saved,id:'journal-bad2',timezone:'bad/zone'}, {...saved,id:'journal-bad3',text:'a'.repeat(2001)}] });
+  assert.deepEqual(parseJournal(raw).entries, [saved]);
+  assert.deepEqual(parseJournal(null).entries, []);
+  assert.throws(() => parseJournal('{broken'));
+  assert.throws(() => parseJournal('{"version":2,"entries":[]}'));
+});
+test('duplicate submissions and a fresh repository do not duplicate records or regenerate replies', async () => {
+  const store = memory(); const repository = new JournalRepository(store.storage); const record = entry();
+  await Promise.all([repository.append(record), repository.append(record)]);
+  assert.equal(store.writes.length, 1);
+  assert.deepEqual((await new JournalRepository(store.storage).load()).entries, [record]);
+});
+test('write failure retains prior entries and retry is possible with the same ID', async () => {
+  const store = memory(); const repository = new JournalRepository(store.storage);
+  await repository.append(entry());
+  let fail = true; const original = store.storage.setItem;
+  store.storage.setItem = async (key, value) => { if (fail) throw new Error('disk full'); await original(key,value); };
+  const next = entry('journal-next');
+  await assert.rejects(repository.append(next));
+  assert.deepEqual((await repository.load()).entries.map(item => item.id), ['journal-one']);
+  fail = false; await repository.append(next); await repository.append(next);
+  assert.equal((await repository.load()).entries.length, 2);
+});
+test('a pending share completes before clear and cannot resurrect cleared entries', async () => {
+  let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+  const store = memory(); const original = store.storage.setItem; let first = true;
+  store.storage.setItem = async (key,value) => { if(first) { first=false; await held; } await original(key,value); };
+  const repository = new JournalRepository(store.storage);
+  const pending = repository.append(entry()); const clearing = repository.clear();
+  release(); await pending; await clearing;
+  assert.equal((await repository.load()).entries.length, 0);
+  assert.equal((await new JournalRepository(store.storage).load()).entries.length, 0);
+});
+test('clear removes all journal days and replies, leaving activity, familiarity and settings keys untouched', async () => {
+  const store = memory({ profile: '{"familiarity":26,"history":["walk"]}', settings:'{"mute":true}', custom:'["read"]' });
+  const repository = new JournalRepository(store.storage);
+  await repository.append(entry());
+  await repository.append(createJournalEntry('journal-past', '', 'bright', 'tabby', now - 86400000, 'America/Los_Angeles'));
+  await repository.clear();
+  assert.equal(store.values.get('profile'), '{"familiarity":26,"history":["walk"]}');
+  assert.equal(store.values.get('settings'), '{"mute":true}');
+  assert.equal(store.values.get('custom'), '["read"]');
+  assert.ok(store.writes.every(key => key === JOURNAL_KEY));
+  assert.equal(JSON.parse(store.values.get(JOURNAL_KEY)!).entries.length, 0);
+});
+test('failed clear keeps the journal and does not block the next clear', async () => {
+  const store=memory(); const repository=new JournalRepository(store.storage); await repository.append(entry());
+  const original=store.storage.setItem; store.storage.setItem=async()=>{throw new Error('disk full');};
+  await assert.rejects(repository.clear()); assert.equal((await repository.load()).entries.length,1);
+  store.storage.setItem=original; await repository.clear(); assert.equal((await repository.load()).entries.length,0);
+});
+test('unreadable storage is not silently overwritten by share, and load can retry', async () => {
+  const store=memory({[JOURNAL_KEY]:'broken'}); const repository=new JournalRepository(store.storage);
+  await assert.rejects(repository.load()); await assert.rejects(repository.append(entry()));
+  assert.equal(store.writes.length,0);
+  store.values.set(JOURNAL_KEY,JSON.stringify({version:1,entries:[entry()]}));
+  assert.equal((await repository.load()).entries.length,1);
+});

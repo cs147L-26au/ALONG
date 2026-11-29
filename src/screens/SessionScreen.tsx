@@ -15,8 +15,7 @@ import { ActivityScene } from "../components/ActivityScene";
 import { ActivitySettings } from "../components/ActivitySettings";
 import { SessionCaptions } from "../components/SessionCaptions";
 import { Button, Page, Text } from "../components/ui";
-import { activityById, type ActivityId } from "../data/activities";
-import { companionPrompts } from "../data/companionPrompts";
+import { promptsForActivity } from "../data/companionPrompts";
 import {
   elapsed,
   formatTime,
@@ -39,6 +38,7 @@ export default function SessionScreen() {
   const {
     session,
     profile,
+    catalogById,
     finish,
     stop,
     pause,
@@ -100,12 +100,12 @@ export default function SessionScreen() {
         />
       </Page>
     );
-  const activity = activityById[session.activityId as ActivityId];
+  const activity = catalogById[session.activityId];
   const left = remaining(session, now);
   const settings = sessionSettings(session);
   const paused = session.status === "paused";
   const companion = companionAssets[profile.companion];
-  const prompts = companionPrompts[activity.id];
+  const prompts = promptsForActivity(activity.id);
   const promptIndex = session.promptIndex ?? -1;
   const showTimer = left !== null && settings.timerDisplay !== "hidden";
   const timerValue =
@@ -120,7 +120,7 @@ export default function SessionScreen() {
   };
   return (
     <Page
-      title={activity.title.replaceAll(
+      title={activity.custom ? activity.title : activity.title.replaceAll(
         "Sleepy",
         companionAssets[profile.companion].name,
       )}

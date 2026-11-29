@@ -9,6 +9,7 @@ import {
   type TextProps,
   type StyleProp,
   type ViewStyle,
+  type LayoutChangeEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Ellipse, Path } from "react-native-svg";
@@ -200,6 +201,8 @@ export function Page({
   scroll = true,
   header,
   contentStyle,
+  onViewportLayout,
+  top,
 }: {
   children: ReactNode;
   title?: string;
@@ -209,6 +212,8 @@ export function Page({
   scroll?: boolean;
   header?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
+  top?: ReactNode;
+  onViewportLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const content = (
     <View style={[styles.content, contentStyle]}>{children}</View>
@@ -255,8 +260,10 @@ export function Page({
               ))}
           </View>
         ))}
+      {top}
       {scroll ? (
         <ScrollView
+          onLayout={onViewportLayout}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
         >

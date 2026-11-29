@@ -1,8 +1,8 @@
 import { Image, ImageBackground, StyleSheet, View } from "react-native";
 import type { ReactNode } from "react";
-import type { Activity } from "../data/activities";
+import type { Activity, ActivityId } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
-import { companionSceneActivityAssets, sceneAssets } from "../theme/assets";
+import { companionSceneActivityAssets, companionAssets, sceneAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
 import { Text } from "./ui";
 
@@ -28,8 +28,8 @@ export function ActivityScene({
         </Text>
       </View>
       <Image
-        source={companionSceneActivityAssets[profile.companion][activity.id]}
-        style={styles.companion}
+        source={activity.custom ? companionAssets[profile.companion].body : companionSceneActivityAssets[profile.companion][activity.id as ActivityId]}
+        style={[styles.companion, height === undefined ? undefined : { width: Math.min(230, height - 24), height: Math.min(230, height - 24) }]}
       />
       {overlay}
     </ImageBackground>

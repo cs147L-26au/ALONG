@@ -5,7 +5,6 @@ import { ActivityCard } from "../components/ActivityCard";
 import { DiscoveryNavigation } from "../components/DiscoveryNavigation";
 import { DiscoverySymbol } from "../components/DiscoverySymbol";
 import { Page, Text } from "../components/ui";
-import { activityById, type ActivityId } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
 import { colors } from "../theme/theme";
 function Collection({
@@ -20,8 +19,9 @@ function Collection({
   symbol: "paw-bookmark" | "puppy-clock";
 }) {
   const router = useRouter();
+  const { catalogById } = useAlong();
   const [expanded, setExpanded] = useState(false);
-  const valid = ids.filter((id) => Object.hasOwn(activityById, id));
+  const valid = ids.filter((id) => Object.hasOwn(catalogById, id));
   return (
     <View style={{ gap: 8 }} accessibilityLabel={label}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
@@ -43,7 +43,7 @@ function Collection({
               compact
               mixedEnergy
               key={id}
-              activity={activityById[id as ActivityId]}
+              activity={catalogById[id]}
               onPress={() =>
                 router.push({ pathname: "/activity/[id]", params: { id } })
               }

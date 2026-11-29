@@ -4,7 +4,7 @@ Run these commands from the repository root with Node.js 22.23.3 after `npm ci`.
 
 | Command                    | Current result                                                                                                                                                                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`                 | 26 passing tests. Coverage includes energy groups, Refresh and Undo, filters, duration limits, pause/resume, familiarity, stored profile parsing, and mocked PoetryDB responses and failure cases. |
+| `npm test`                 | 101 passing tests (2026-11-28), including 8 wheel lifecycle/geometry tests, 11 independent journal tests and custom definition validation, filtering, persistence, bookmarks, completion deduplication, voice assets and playback. Existing coverage includes energy groups, Refresh and Undo, filters, duration limits, pause/resume, familiarity, stored profile parsing, and mocked PoetryDB responses and failure cases. |
 | `npm run typecheck`        | Passed.                                                                                                                                                                                            |
 | `npx expo install --check` | Passed.                                                                                                                                                                                            |
 | `npx expo-doctor@latest`   | 20 of 20 checks passed.                                                                                                                                                                            |
@@ -36,3 +36,41 @@ A browser preview at 390 × 844 showed all three companion choices on Home. With
 - **Android emulator (CS147L_Android).** The native development build compiled successfully and installed.
 - **Android standalone release.** The 45 MB local APK for arm64-v8a compiled successfully. Android's `apksigner` verified the signature, and the APK installed on the CS147L_Android emulator (API 36). Using its bundled code without a Metro connection, the APK launched to Home and displayed all three companions and a familiarity total of 0. No React Native or Android runtime errors appeared during launch. The full Android interaction walkthrough is pending.
 - **Pending.** Standalone install and launch without Metro on iOS, plus VoiceOver and TalkBack walkthroughs.
+
+
+## Invite companion (031), 2026-11-20
+
+TypeScript, 82 tests, and iOS/Android/Web exports pass. No additional doctor or dependency audit was run for 031; the doctor/install-check rows above are earlier verification results.
+
+Browser checks at 390×844 and 320×740 covered empty input, original idea chips, Chinese text, shared duration sheet (15 seconds and No timer), accepted setup, custom-only versus mixed All lists, isolation from the six-per-energy built-in lists, bookmark/unbookmark, reload restoration, generic custom captions, pause/resume, completion and Continue deduplication. Each of Sleepy/Rabbit/Tabby’s custom audio reached the real `playing` state. A timed early exit added 0 points and no Recently done entry; its definition remained reusable.
+
+The browser verification created two local definitions, Make a cup of tea and 整理书桌, and completed only the tea activity once (+5). Existing history was preserved; no phone profile was seeded or cleared. Tests did not add a production demo or editing/deletion controls.
+
+Physical iPhone checks remain: system keyboard Dictation (including settings/language availability), keyboard avoidance, native duration wheels/sheet gestures, safe areas, and audio interruptions. Browser playback and native compilation do not establish these device results. Existing development clients require a rebuild for the previously added expo-audio dependency.
+
+
+## My Day journal (034), 2026-11-20
+
+93 tests, TypeScript, and iOS/Android/Web exports pass. The 11 new tests exercise journal validation, fixed replies, share-time dates and DST, retaining older days while displaying today, corrupt data and duplicate IDs, saved reply restoration, failed writes and retry, serialized share/clear races, clearing all journal days without touching activity/familiarity/settings keys, and failed-clear recovery.
+
+Browser checks at 390×844 and 320×740 covered the empty journal, mood-only Share, example-to-draft without auto-sharing, text-only Share and exact saved reply, today’s reading view, draft retention during navigation but not reload, shared-entry persistence after reload, current Sleepy/Rabbit/Tabby scenes with original Rabbit authors retained, Clear confirmation text, Keep entries cancellation, equal 58px Done/Clear buttons and the light red color, and no horizontal overflow. Existing familiarity remained 26. Two synthetic records were saved in the browser only; no phone journal was seeded. Actual Clear and failure/race behavior were tested through mock storage; the browser popup was cancelled with Keep entries.
+
+On iPhone, verify Dictation through the system keyboard, keyboard avoidance, safe areas and scrolling, actual AsyncStorage persistence across a full relaunch, and VoiceOver modal focus. These native checks remain pending; browser checks and exports do not establish them. There is no past-date archive UI, LLM call, or individual edit/delete control yet (035). Test evidence is stored outside the repo in CS147/A8/verification-034.
+
+
+## Home companion depth (017), 2026-11-21
+
+93 existing tests, TypeScript, and iOS/Android/Web exports pass. The depth fix uses one native-driven normalized seat for position, scale, shadow, and integer stacking; the original 270ms easing, artwork, coordinates, and transparent hit regions remain. AR preview and Expand remain above all companion depths. No native dependency or configuration changes were made.
+
+An isolated copy of the actual component changed only duration to 2700ms for slow-motion verification. Six directional transitions produced 982 sampled frames (827 while moving), with no depth-order inversions when comparing each pet’s foot position and zIndex. Five interrupted selections produced another 197 frames (121 with all three still moving), also without inversions, and settled to the latest target. The fixture’s Reduce Motion prop snapped directly to the correct final seat. It lives outside the repo and uses no real profile storage.
+
+The normal 270ms app was checked at 390×844 and 320×740: six directions, Previous/Next wrap, direct selection of all three companions, correct final pressed state and front layer, no horizontal overflow, and no app console warnings/errors. Original Rabbit selection was restored. Evidence is in CS147/A8/verification-017. Actual iPhone compositing, touch interruptions and the system Reduce Motion setting remain pending; browser sampling and native export do not establish those results.
+
+
+## Duration wheel follow-up (033), 2026-11-28
+
+The user reported intermittent abrupt stops and bold numbers outside the green selection band. The native wheel now commits only after settling, acknowledges its own value without feeding it back into scrollTo, and renders the bold numeric strip through a clipped overlay driven by the same native scroll offset. A full 220px viewport sits inside the 2px border, so both endpoint rows align to the center. Save waits until both wheels stop, and the outer form does not compete for the wheel gesture. Native inertia remains enabled; a no-event fallback handles releases without momentum callbacks. Once native momentum begins, no quiet timer can end it—even if JS receives no events for a while.
+
+101 tests pass, including eight new controller/geometry regressions for native event sequencing, no intermediate commits during inertia, quiet releases, fractional snaps, interrupted scrolling, external reset/disposal, missing snap events, border-independent centering, and restricted ranges. TypeScript and whitespace checks pass; final iOS/Android/Web export results are in the verification logs.
+
+A separate web rendering of the actual native component measured 0px between the bold number and selection-band centers (both y=468; band 44px; bordered wheel 222px). This checks geometry only. Actual app Web checks passed for 15 seconds, 60 minutes with 00 seconds, No timer, and Cancel keeping the prior value. Evidence is in CS147/A8/verification-033-followup. No simulator was running; actual iPhone velocity, deceleration, direction changes and gesture handoff remain pending.

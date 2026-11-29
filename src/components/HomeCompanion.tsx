@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  View,
 } from "react-native";
 import { companionAssets, type CompanionId } from "../theme/assets";
 
@@ -36,6 +35,9 @@ export function useReducedMotion() {
   return reduced;
 }
 
+// Keep room controls above every animated companion depth.
+export const HOME_SCENE_OVERLAY_Z = 1002;
+
 export function HomeCompanion({
   id,
   selected,
@@ -53,34 +55,52 @@ export function HomeCompanion({
   reducedMotion: boolean;
   onSelect: () => void;
 }) {
-  // Fixed artwork bounds let native transforms animate position, size and hit target together.
+  // A normalized seat keeps movement, size, shadow and stacking on the same
+  // native-driven depth value, including when a selection interrupts a transition.
   const base = Math.min(sceneWidth * 0.64, sceneHeight * 1.44 * 0.64);
-  const size = selected ? base : (base * 0.38) / 0.64;
-  const x = sceneWidth * (selected ? 0.5 : next ? 0.79 : 0.21) - base / 2;
-  const y = sceneHeight * (selected ? 0.93 : 0.68) - base / 2 - size * 0.42;
-  const scale = size / base;
-  const position = useRef(new Animated.ValueXY({ x, y })).current;
-  const zoom = useRef(new Animated.Value(scale)).current;
+  const rearScale = 0.38 / 0.64;
+  const targetX = selected ? 0.5 : next ? 0.79 : 0.21;
+  const targetDepth = selected ? 1 : 0;
+  const seat = useRef(new Animated.ValueXY({ x: targetX, y: targetDepth })).current;
+  const motion = useMemo(() => {
+    const layer = seat.y.interpolate({ inputRange: [0, 1], outputRange: [1, 1001] });
+    return {
+      x: Animated.subtract(Animated.multiply(seat.x, sceneWidth), base / 2),
+      y: seat.y.interpolate({
+        inputRange: [0, 1],
+        outputRange: [
+          sceneHeight * 0.68 - base / 2 - base * rearScale * 0.42,
+          sceneHeight * 0.93 - base / 2 - base * 0.42,
+        ],
+      }),
+      scale: seat.y.interpolate({
+        inputRange: [0, 1],
+        outputRange: [rearScale, 1],
+      }),
+      // zIndex must be an integer on web. Floor the animated value within the
+      // animation graph; no JS listeners, delayed callbacks or per-frame renders.
+      layer: Animated.subtract(layer, Animated.modulo(layer, 1)),
+      shadow: seat.y.interpolate({
+        inputRange: [0, 1],
+        outputRange: ["#37291750", "#37291769"],
+      }),
+    };
+  }, [seat, sceneWidth, sceneHeight, base]);
   useEffect(() => {
-    position.stopAnimation();
-    zoom.stopAnimation();
+    seat.stopAnimation();
     if (reducedMotion) {
-      position.setValue({ x, y });
-      zoom.setValue(scale);
+      seat.setValue({ x: targetX, y: targetDepth });
       return;
     }
-    const config = {
+    const animation = Animated.timing(seat, {
+      toValue: { x: targetX, y: targetDepth },
       duration: 270,
       easing: Easing.bezier(0.42, 0, 0.58, 1),
       useNativeDriver: Platform.OS !== "web",
-    };
-    const animation = Animated.parallel([
-      Animated.timing(position, { ...config, toValue: { x, y } }),
-      Animated.timing(zoom, { ...config, toValue: scale }),
-    ]);
+    });
     animation.start();
     return () => animation.stop();
-  }, [x, y, scale, position, zoom, reducedMotion]);
+  }, [targetX, targetDepth, seat, reducedMotion]);
   return (
     <Animated.View
       pointerEvents="box-none"
@@ -91,16 +111,17 @@ export function HomeCompanion({
         top: 0,
         width: base,
         height: base,
-        zIndex: selected ? 2 : 1,
-        transform: [...position.getTranslateTransform(), { scale: zoom }],
+        zIndex: motion.layer,
+        transform: [
+          { translateX: motion.x },
+          { translateY: motion.y },
+          { scale: motion.scale },
+        ],
       }}
     >
-      <View
+      <Animated.View
         pointerEvents="none"
-        style={[
-          styles.shadow,
-          { backgroundColor: selected ? "#37291769" : "#37291750" },
-        ]}
+        style={[styles.shadow, { backgroundColor: motion.shadow }]}
       />
       <Image
         source={companionAssets[id].body}

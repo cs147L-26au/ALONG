@@ -283,10 +283,30 @@ export const voiceAssets: Partial<
   },
 };
 
+export const customVoiceAssets: Record<CompanionId, readonly number[]> = {
+  sleepy: [
+    require("../../assets/voices/sleepy/custom-0.mp3"),
+    require("../../assets/voices/sleepy/custom-1.mp3"),
+    require("../../assets/voices/sleepy/custom-2.mp3"),
+  ],
+  rabbit: [
+    require("../../assets/voices/rabbit/custom-0.mp3"),
+    require("../../assets/voices/rabbit/custom-1.mp3"),
+    require("../../assets/voices/rabbit/custom-2.mp3"),
+  ],
+  tabby: [
+    require("../../assets/voices/tabby/custom-0.mp3"),
+    require("../../assets/voices/tabby/custom-1.mp3"),
+    require("../../assets/voices/tabby/custom-2.mp3"),
+  ],
+};
+
 export function voiceSource(
   companion: CompanionId,
   activity: string,
   index: number,
 ): number | undefined {
-  return voiceAssets[companion]?.[activity as ActivityId]?.[index];
+  return activity.startsWith("custom-")
+    ? customVoiceAssets[companion]?.[index]
+    : voiceAssets[companion]?.[activity as ActivityId]?.[index];
 }
