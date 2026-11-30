@@ -57,7 +57,7 @@ export default function MyDayScreen() {
           {examplesOpen && <View style={{ gap: 6 }}>{dayExamples.map(example => <Button key={example.text} secondary label={example.text} disabled={busy || !ready} style={{ minHeight: 44, borderRadius: 12, paddingVertical: 8 }} onPress={() => changeDraft(example.text)} />)}<Text variant="small">Companion replies are prewritten.</Text></View>}
         </View>
       </View>
-      {(journal.entries.length > 0 || (!ready && !busy)) && <JournalActions />}
+      {journal.entries.length > 0 && <JournalActions dayKey={today} />}
     </Page>
   </KeyboardAvoidingView>;
 }

@@ -1,43 +1,144 @@
-import { Image, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Button, Page, Text } from "../components/ui";
+import { Button, Icon, Page, Text } from "../components/ui";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
 import { MoodIcon } from "../components/MoodIcon";
-import { entriesForDay } from "../domain/journal";
+import { archiveDays, entriesForDay, formatArchiveDay, JOURNAL_TEXT_LIMIT, MOODS, momentError, type JournalEntry, type Mood } from "../domain/journal";
 import { useJournal } from "../state/JournalProvider";
-import { navigationAssets } from "../theme/assets";
-import { colors } from "../theme/theme";
+import { companionAssets, navigationAssets } from "../theme/assets";
+import { colors, shared } from "../theme/theme";
+
+const moodLabel = (mood: Mood) => mood[0].toUpperCase() + mood.slice(1);
+const timeShared = (entry: JournalEntry) => new Intl.DateTimeFormat("en-US", {
+  timeZone: entry.timezone, hour: "numeric", minute: "2-digit",
+}).format(entry.createdAt);
+
+function EntryEditor({ entry, close }: { entry: JournalEntry; close: () => void }) {
+  const { busy, edit } = useJournal();
+  const [text, setText] = useState(entry.text);
+  const [mood, setMood] = useState(entry.mood);
+  return <View style={styles.editor}>
+    <Text style={styles.label}>Edit your moment</Text>
+    <TextInput multiline accessibilityLabel="Edit your words" value={text} onChangeText={setText}
+      editable={!busy} maxLength={JOURNAL_TEXT_LIMIT} placeholder="Write a few words…" placeholderTextColor={colors.muted}
+      textAlignVertical="top" style={styles.input} />
+    <View style={styles.row}>
+      {MOODS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={moodLabel(value)}
+        accessibilityState={{ selected: mood === value, disabled: busy }} disabled={busy}
+        onPress={() => setMood(mood === value ? null : value)} style={[styles.moodButton, mood === value && styles.selected]}>
+        <MoodIcon mood={value} size={19} /><Text variant="small">{moodLabel(value)}</Text>
+      </Pressable>)}
+    </View>
+    <View style={styles.row}>
+      <Button label="Save changes" disabled={busy || !!momentError(text, mood)} onPress={async () => {
+        if (await edit(entry.id, text, mood)) close();
+      }} style={styles.action} />
+      <Button secondary label="Cancel" disabled={busy} onPress={close} style={styles.action} />
+    </View>
+  </View>;
+}
+
 export default function ReadMyDayScreen() {
   const router = useRouter();
-  const { journal, today, ready } = useJournal();
-  const entries = entriesForDay(journal, today);
+  const { journal, today, ready, busy, error, remove } = useJournal();
+  const days = archiveDays(journal, today);
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<JournalEntry | null>(null);
+  const selected = chosenDay && days.includes(chosenDay) ? chosenDay : today;
+  const entries = entriesForDay(journal, selected);
   const moods = entries.filter(entry => entry.mood);
-  const date = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(new Date(`${today}T12:00:00`));
+  const hasActiveEditor = entries.some(entry => entry.id === editing);
   const back = () => router.canGoBack() ? router.back() : router.replace("/my-day");
-  return <Page title="Read my day" back={back} home={() => router.dismissTo("/")} contentStyle={{ gap: 16 }}>
-    <JournalStatus />
-    <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-      <Image source={navigationAssets.review} accessible={false} style={{ width: 56, height: 56, resizeMode: "contain" }} />
-      <View style={{ flex: 1 }}><Text variant="small">My journal</Text><Text variant="heading" style={{ fontSize: 24, lineHeight: 30 }}>{date}</Text></View>
-    </View>
-    {ready && <View style={styles.paper}>
-      {entries.length === 0 ? <><Text variant="heading" style={styles.heading}>A fresh page</Text><Text>Share a feeling or a few words to start today’s entry.</Text></> : <>
-        {moods.length > 0 && <><Text variant="heading" style={styles.heading}>Mood check-ins</Text><View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>{moods.map(entry => <View key={entry.id} style={styles.tag}><MoodIcon mood={entry.mood!} size={19} /><Text style={{ fontSize: 14 }}>{entry.mood![0].toUpperCase()+entry.mood!.slice(1)}</Text></View>)}</View></>}
-        <Text variant="heading" style={styles.heading}>In your words</Text>
-        <View style={{ gap: 16, borderLeftWidth: 1, borderColor: colors.border, paddingLeft: 15 }}>
-          {entries.map(entry => <View key={entry.id} style={{ gap: 4 }}>
-            <View style={[styles.tag, { flexWrap: "wrap" }]}><Text style={{ fontSize: 14, lineHeight: 20, fontWeight: "600" }}>{new Intl.DateTimeFormat("en-US", { timeZone: entry.timezone, hour: "numeric", minute: "2-digit" }).format(entry.createdAt)}</Text>{entry.mood && <View style={styles.tag}><MoodIcon mood={entry.mood} size={19} /><Text style={{ fontSize: 14 }}>{entry.mood[0].toUpperCase()+entry.mood.slice(1)}</Text></View>}</View>
-            <Text>{entry.text || "Mood check-in"}</Text>
-          </View>)}
+  const closeDelete = () => { if (!busy) setDeleting(null); };
+  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <Page title="Read my day" back={back} home={() => router.dismissTo("/")} contentStyle={{ gap: 16 }}>
+      <JournalStatus />
+      <View style={styles.dateHeader}>
+        <Image source={navigationAssets.review} accessible={false} style={styles.reviewIcon} />
+        <View style={{ flex: 1 }}>
+          <Text variant="small">My journal</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Choose date, ${formatArchiveDay(selected)}`}
+            accessibilityState={{ expanded: open, disabled: !ready || busy }} disabled={!ready || busy}
+            onPress={() => setOpen(!open)} style={styles.dateToggle}>
+            <Text variant="heading" style={styles.dateLabel}>{formatArchiveDay(selected)}</Text>
+            <View style={{ transform: [{ rotate: open ? "-90deg" : "90deg" }] }}><Icon name="chevron" size={18} /></View>
+          </Pressable>
         </View>
-      </>}
-    </View>}
-    <Button secondary label="Back to conversation" onPress={back} />
-    <JournalActions />
-  </Page>;
+      </View>
+      {open && <View style={styles.dateList}>
+        {days.map(day => <Pressable key={day} accessibilityRole="button" accessibilityState={{ selected: selected === day }}
+          style={[styles.dateOption, selected === day && styles.selected]} onPress={() => {
+            setChosenDay(day === today ? null : day); setEditing(null); setOpen(false);
+          }}>
+          <Text>{formatArchiveDay(day)}{day === today ? " · Today" : ""}</Text>
+          {selected === day && <Icon name="check" size={18} />}
+        </Pressable>)}
+      </View>}
+      {ready && <View style={styles.paper}>
+        {!entries.length ? <>
+          <Text variant="heading" style={styles.heading}>A fresh page</Text>
+          <Text>Share a feeling or a few words to start today’s entry.</Text>
+        </> : <>
+          {moods.length > 0 && <>
+            <Text variant="heading" style={styles.heading}>Mood check-ins</Text>
+            <View style={styles.row}>{moods.map(entry => <View key={entry.id} style={styles.tag}>
+              <MoodIcon mood={entry.mood!} size={19} /><Text variant="small">{moodLabel(entry.mood!)}</Text>
+            </View>)}</View>
+          </>}
+          <Text variant="heading" style={styles.heading}>In your words</Text>
+          {entries.map(entry => <View key={entry.id} style={styles.entry}>
+            <View style={styles.row}>
+              <Text style={styles.label}>You · {timeShared(entry)}</Text>
+              {entry.mood && <View style={styles.tag}><MoodIcon mood={entry.mood} size={19} /><Text variant="small">{moodLabel(entry.mood)}</Text></View>}
+            </View>
+            {!!entry.text && <Text>{entry.text}</Text>}
+            <Text style={styles.label}>{companionAssets[entry.companionId].name}</Text>
+            <Text>{entry.reply}</Text>
+            {editing === entry.id ? <EntryEditor entry={entry} close={() => setEditing(null)} /> :
+              <View style={styles.row}>
+                <Button secondary label="Edit moment" disabled={busy || hasActiveEditor} onPress={() => setEditing(entry.id)} style={styles.action} />
+                <Button secondary label="Delete moment" disabled={busy || hasActiveEditor} onPress={() => setDeleting(entry)} style={styles.action} />
+              </View>}
+          </View>)}
+        </>}
+      </View>}
+      <Button secondary label="Back to conversation" onPress={back} />
+      <JournalActions dayKey={selected} />
+      <Modal visible={deleting !== null} transparent animationType="fade" onRequestClose={closeDelete}>
+        <View style={styles.overlay}><View accessibilityViewIsModal onAccessibilityEscape={closeDelete} style={[shared.card, styles.dialog]}>
+          <Text variant="heading" accessibilityRole="header">Delete this moment?</Text>
+          {deleting && <Text>This removes your moment from {formatArchiveDay(deleting.dayKey)} at {timeShared(deleting)} and its companion reply.</Text>}
+          {error && <Text accessibilityRole="alert">{error}</Text>}
+          <Button secondary label="Keep moment" disabled={busy} onPress={closeDelete} />
+          <Button secondary label="Delete moment" disabled={busy} style={{ backgroundColor: "#F6DEDB" }} onPress={async () => {
+            if (deleting && await remove(deleting.id)) setDeleting(null);
+          }} />
+        </View></View>
+      </Modal>
+    </Page>
+  </KeyboardAvoidingView>;
 }
 const styles = StyleSheet.create({
+  dateHeader: { flexDirection: "row", gap: 10, alignItems: "center" },
+  reviewIcon: { width: 56, height: 56, resizeMode: "contain" },
+  dateToggle: { minHeight: 44, flexDirection: "row", gap: 6, alignItems: "center" },
+  dateLabel: { flexShrink: 1, fontSize: 24, lineHeight: 30 },
+  dateList: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 5 },
+  dateOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, borderRadius: 10, paddingHorizontal: 12 },
   paper: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 18, gap: 14 },
   heading: { fontSize: 19, lineHeight: 25 },
+  row: { flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" },
   tag: { flexDirection: "row", alignItems: "center", gap: 5 },
+  entry: { borderLeftWidth: 1, borderColor: colors.border, paddingLeft: 12, gap: 6 },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.muted },
+  action: { minHeight: 44, paddingVertical: 6, paddingHorizontal: 12 },
+  editor: { gap: 10 },
+  input: { padding: 10, minHeight: 72, color: colors.text, fontFamily: "Inter", fontSize: 16, borderColor: colors.border, borderWidth: 1, borderRadius: 12 },
+  moodButton: { alignItems: "center", flexDirection: "row", gap: 4, minHeight: 44, paddingHorizontal: 7, borderRadius: 10, borderColor: colors.border, borderWidth: 1 },
+  selected: { backgroundColor: colors.sage },
+  overlay: { flex: 1, padding: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#18211470" },
+  dialog: { maxWidth: 380, width: "100%", gap: 18 },
 });

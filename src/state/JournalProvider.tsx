@@ -16,21 +16,26 @@ function useJournalState() {
   const locked = useRef(false);
   const submission = useRef<ReturnType<typeof createJournalEntry> | null>(null);
   const mounted = useRef(true);
-  const load = useCallback(async (fresh = false) => {
+  const load = useCallback(async () => {
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
     setError(null);
-    try { const data = await (fresh ? repository.reload() : repository.load()); if (mounted.current) { setJournal(data); setReady(true); } }
+    try { const data = await repository.load(); if (mounted.current) { setJournal(data); setReady(true); } }
     catch { if (mounted.current) setError("Your journal could not be loaded. Try again before sharing."); }
     finally { locked.current = false; if (mounted.current) setBusy(false); }
   }, [repository]);
   useEffect(() => {
     mounted.current = true;
     void load();
-    const unsubscribe = userStorage.subscribeDocument("journal", () => { void load(true); });
+    const unsubscribe = userStorage.subscribeDocument("journal", () => {
+      // Queue after any mutation already underway, including initial hydration.
+      void repository.reload().then(data => {
+        if (mounted.current) { setJournal(data); setReady(true); }
+      }).catch(() => { if (mounted.current) setError("Your journal could not be refreshed."); });
+    });
     return () => { mounted.current = false; unsubscribe(); };
-  }, [load]);
+  }, [load, repository]);
   useEffect(() => {
     const refresh = () => setToday(localDayKey(Date.now()));
     const timer = setInterval(refresh, 30000);
@@ -56,20 +61,32 @@ function useJournalState() {
     } catch { if (mounted.current) setError("Your moment could not be saved. Your words are still here; please try Share again."); return false; }
     finally { locked.current = false; if (mounted.current) setBusy(false); }
   };
-  const clear = async () => {
-    if (locked.current) return false;
+  const update = async (operation: () => Promise<Journal>, failure: string) => {
+    if (locked.current || !ready) return false;
     locked.current = true;
     setBusy(true);
     setError(null);
     try {
-      const data = await repository.clear();
-      if (mounted.current) { setJournal(data); setDraft(""); setMood(null); setReady(true); }
-      submission.current = null;
+      const data = await operation();
+      if (mounted.current) setJournal(data);
       return true;
-    } catch { if (mounted.current) setError("Your entries could not be cleared. Please try again."); return false; }
+    } catch { if (mounted.current) setError(failure); return false; }
     finally { locked.current = false; if (mounted.current) setBusy(false); }
   };
-  return { journal, ready, busy, error, draft, mood, today, changeDraft, changeMood, share, clear, retry: load };
+  const edit = (id: string, text: string, feeling: Mood | null) =>
+    update(() => repository.edit(id, text, feeling), "Your changes could not be saved. Please try again.");
+  const remove = (id: string) =>
+    update(() => repository.remove(id), "This moment could not be deleted. Please try again.");
+  const clearDay = async (dayKey: string) => {
+    const saved = await update(() => repository.clearDay(dayKey), "Your entries could not be cleared. Please try again.");
+    if (saved && mounted.current && dayKey === localDayKey(Date.now())) {
+      submission.current = null;
+      setDraft("");
+      setMood(null);
+    }
+    return saved;
+  };
+  return { journal, ready, busy, error, draft, mood, today, changeDraft, changeMood, share, clearDay, edit, remove, retry: load };
 }
 const Context = createContext<ReturnType<typeof useJournalState> | null>(null);
 export function JournalProvider({ children }: { children: ReactNode }) {
