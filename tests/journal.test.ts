@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJournalEntry, parseJournal, localDayKey, entriesForDay, momentError, moodReplies, replyForMoment, dayExamples, defaultReply } from '../src/domain/journal.ts';
-import { JournalRepository, JOURNAL_KEY, type JournalStorage } from '../src/services/journalRepository.ts';
+import { JournalRepository, JOURNAL_KEY } from '../src/services/journalRepository.ts';
+import { CloudStorage, type LocalStorage } from '../src/storage/CloudStorage.ts';
 const now = Date.parse('2026-11-20T20:00:00Z');
 const entry = (id = 'journal-one') => createJournalEntry(id, 'A quiet afternoon.\nA cup of tea.', 'calm', 'rabbit', now, 'America/Los_Angeles');
 function memory(initial: Record<string,string> = {}) {
   const values = new Map(Object.entries(initial));
   const writes: string[] = [];
-  const storage: JournalStorage = { async getItem(key) { return values.get(key) ?? null; }, async setItem(key, value) { values.set(key, value); writes.push(key); } };
-  return { values, writes, storage };
+  const local: LocalStorage = { async getItem(key) { return values.get(key) ?? null; }, async setItem(key, value) { values.set(key, value); writes.push(key); } };
+  return { values, writes, local, storage: new CloudStorage(local, null) };
 }
 test('sharing requires a mood or nonblank text and enforces the text limit', () => {
   assert.ok(momentError(' \n ', null));
@@ -63,8 +64,8 @@ test('duplicate submissions and a fresh repository do not duplicate records or r
 test('write failure retains prior entries and retry is possible with the same ID', async () => {
   const store = memory(); const repository = new JournalRepository(store.storage);
   await repository.append(entry());
-  let fail = true; const original = store.storage.setItem;
-  store.storage.setItem = async (key, value) => { if (fail) throw new Error('disk full'); await original(key,value); };
+  let fail = true; const original = store.local.setItem;
+  store.local.setItem = async (key, value) => { if (fail) throw new Error('disk full'); await original(key,value); };
   const next = entry('journal-next');
   await assert.rejects(repository.append(next));
   assert.deepEqual((await repository.load()).entries.map(item => item.id), ['journal-one']);
@@ -73,8 +74,8 @@ test('write failure retains prior entries and retry is possible with the same ID
 });
 test('a pending share completes before clear and cannot resurrect cleared entries', async () => {
   let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
-  const store = memory(); const original = store.storage.setItem; let first = true;
-  store.storage.setItem = async (key,value) => { if(first) { first=false; await held; } await original(key,value); };
+  const store = memory(); const original = store.local.setItem; let first = true;
+  store.local.setItem = async (key,value) => { if(first) { first=false; await held; } await original(key,value); };
   const repository = new JournalRepository(store.storage);
   const pending = repository.append(entry()); const clearing = repository.clearDay(entry().dayKey);
   release(); await pending; await clearing;
@@ -95,9 +96,9 @@ test('clear removes only the captured day, leaving prior days and unrelated keys
 });
 test('failed clear keeps the journal and does not block the next clear', async () => {
   const store=memory(); const repository=new JournalRepository(store.storage); await repository.append(entry());
-  const original=store.storage.setItem; store.storage.setItem=async()=>{throw new Error('disk full');};
+  const original=store.local.setItem; store.local.setItem=async()=>{throw new Error('disk full');};
   await assert.rejects(repository.clearDay(entry().dayKey)); assert.equal((await repository.load()).entries.length,1);
-  store.storage.setItem=original; await repository.clearDay(entry().dayKey); assert.equal((await repository.load()).entries.length,0);
+  store.local.setItem=original; await repository.clearDay(entry().dayKey); assert.equal((await repository.load()).entries.length,0);
 });
 test('unreadable storage is not silently overwritten by share, and load can retry', async () => {
   const store=memory({[JOURNAL_KEY]:'broken'}); const repository=new JournalRepository(store.storage);

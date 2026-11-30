@@ -136,3 +136,63 @@ test('remote restoration notifies document readers while unrelated scopes stay u
   let changes=0;const off=store.subscribeDocument('journal',()=>{changes++;});c.rows.set('journal',{scope:'journal',value:JSON.parse(journal),revision:1,last_operation_id:'server'});c.setOffline(false);await store.sync();off();
   assert.equal(changes,1);assert.equal(await store.getItem(documentKeys.journal),journal);assert.equal(await store.getItem(documentKeys.profile),null);
 });
+
+test('reconnect restoration between journal read and clear retains the server’s other dates', async () => {
+  const record = (id: string, days: number) => createJournalEntry(
+    'journal-' + id, id, 'calm', 'rabbit', 1795200000000 + days * 86400000, 'UTC'
+  );
+  const target = record('target', 0), deleted = record('deleted', 1), added = record('added', 2);
+  const initial = {version: 1, entries: [target, deleted]};
+  const updated = {version: 1, entries: [target, added]};
+  const m = memory({[documentKeys.journal]: JSON.stringify(initial), [documentKeys.profile]: profile(),
+    [documentKeys.settings]: JSON.stringify(DEFAULT_SESSION_SETTINGS)});
+  const remote = cloud();
+  const first = new CloudStorage(m.local, remote.backend, ids());
+  await first.getItem(documentKeys.journal);
+  const original = remote.rows.get('journal')!;
+  const profileBefore = structuredClone(remote.rows.get('profile'));
+  const settingsBefore = structuredClone(remote.rows.get('settings'));
+  remote.rows.set('journal', {scope: 'journal', value: updated, revision: original.revision + 1, last_operation_id: 'remote-edit'});
+  remote.setOffline(true);
+  const store = new CloudStorage(m.local, remote.backend, () => 'clear-old-day');
+  const repo = new JournalRepository(store);
+  assert.deepEqual(await repo.load(), initial);
+
+  const readingServer = deferred(), releaseServer = deferred();
+  const readServer = remote.backend.read;
+  remote.backend.read = async () => {
+    readingServer.resolve();
+    await releaseServer.promise;
+    return readServer();
+  };
+  remote.setOffline(false);
+  const sync = store.sync();
+  await readingServer.promise;
+
+  const readingCache = deferred(), releaseCache = deferred();
+  const readCache = m.local.getItem;
+  let held = false;
+  m.local.getItem = async key => {
+    const raw = await readCache(key);
+    if (key === documentKeys.journal && !held) {
+      held = true;
+      readingCache.resolve();
+      await releaseCache.promise;
+    }
+    return raw;
+  };
+  const clearing = repo.clearDay(target.dayKey);
+  await readingCache.promise;
+  releaseServer.resolve();
+  await new Promise<void>(resolve => setImmediate(resolve)); // Queue the restore behind the local read.
+  releaseCache.resolve();
+  const expected = {version: 1, entries: [added]};
+  assert.deepEqual(await clearing, expected);
+  await sync;
+  await store.sync();
+  assert.equal(store.getStatus().state, 'synced');
+  assert.deepEqual(remote.rows.get('journal')?.value, expected);
+  assert.deepEqual(await repo.reload(), expected);
+  assert.deepEqual(remote.rows.get('profile'), profileBefore);
+  assert.deepEqual(remote.rows.get('settings'), settingsBefore);
+});

@@ -2,7 +2,7 @@ import { isMood, momentError, parseJournal, replyForMoment, type Mood, type Jour
 export const JOURNAL_KEY = "along-native-journal-v1";
 export interface JournalStorage {
   getItem(key: string): Promise<string | null>;
-  setItem(key: string, value: string): Promise<unknown>;
+  compareAndSetItem(key: string, expected: string | null, value: string): Promise<boolean>;
 }
 /** One journal document, one serialized write queue. Storage can be replaced later. */
 export class JournalRepository {
@@ -23,13 +23,18 @@ export class JournalRepository {
   reload(): Promise<Journal> { return this.serialize(() => { this.journal = null; return this.read(); }); }
   private mutate(update: (entries: JournalEntry[]) => JournalEntry[]): Promise<Journal> {
     return this.serialize(async () => {
-      // A sync restore may have updated storage since the archive was opened.
-      const current = parseJournal(await this.storage.getItem(JOURNAL_KEY));
-      const entries = update(current.entries);
-      const next: Journal = { version: 1, entries };
-      if (entries !== current.entries) await this.storage.setItem(JOURNAL_KEY, JSON.stringify(next));
-      this.journal = next;
-      return next;
+      for (;;) {
+        const raw = await this.storage.getItem(JOURNAL_KEY);
+        const current = parseJournal(raw);
+        const entries = update(current.entries);
+        const next: Journal = { version: 1, entries };
+        if (entries !== current.entries) {
+          const saved = await this.storage.compareAndSetItem(JOURNAL_KEY, raw, JSON.stringify(next));
+          if (!saved) continue; // Reapply only this mutation to the just-restored snapshot.
+        }
+        this.journal = next;
+        return next;
+      }
     });
   }
   append(entry: JournalEntry): Promise<Journal> {
