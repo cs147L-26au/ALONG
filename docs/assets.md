@@ -48,3 +48,12 @@ The nine original `custom-*` voice clips are now statically bundled alongside th
 `assets/along/34-review.png` and `40-goodbye.png` are the original transparent 128×128 Read my day and Done for now artwork downloaded from the running ALONG Figma code-layer preview on 2026-11-20 (file TMWUATmc7UnVC3Wdv5RoK1, node 2256:3). They were saved directly in ALONG/assets/along. My Day reuses the existing 39-share-my-day, 24-send, companion bodies, and sample room photo.
 
 The four `mood-{heavy,mixed,calm,bright}.svg` files preserve the original inline 26×26 SVG shapes with the prototype’s computed CSS fill/stroke colors embedded. `MoodIcon.tsx` uses the same complete SVG definitions for native rendering. These are original prototype icons, not generated replacements. The runtime preview and original CSS were inspected; Figma MCP’s Starter quota prevented a fresh precision-layer export.
+
+
+## Completion chime (036), approved 2026-11-30
+
+`assets/sounds/completion-chime.wav` is the user's approved audition candidate, copied unchanged into the app. It is an original nonverbal C5/G5 two-note bell synthesized for ALONG from sine partials; no third-party samples, recordings or music are used. The user listened and explicitly approved this candidate on 2026-11-30.
+
+The file is 0.85 seconds, mono 44,100 Hz 16-bit PCM WAV (37,485 frames), with a sample peak approximately −15 dBFS and no clipping; its first and last samples are zero. SHA-256: `2a7666d8efed085c2c423d886a83c31b634e9a7ac90f8bb740cb4c05b0a0e171`. Its rounded 18 ms attacks, exponential decay and 80 ms tail fades keep the cue brief and gentle. The two notes start at 20 ms and 145 ms.
+
+Existing `expo-audio` plays the file only for a natural timed completion, after companion speech stops. Mute consumes the event without playing it; a later unmute does not replay it. Each continuation's next expiry can sound once while rewards and history remain session-idempotent. No new audio policy, dependency or native capability is introduced. Physical-device volume, speech handoff, interruptions and headphones still need acceptance with a compatible rebuilt client.

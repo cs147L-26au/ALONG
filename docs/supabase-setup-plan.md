@@ -1,6 +1,6 @@
 # ALONG Supabase setup：仅迁移当前已实现的数据
 
-更新日期：2026-11-29（America/Los_Angeles）。本方案替代 11/19 的旧提案，按当前代码和用户最新确认执行。状态：云端配置与接入验证完成，待新版 iPhone 开发包实机验收；实际结果见文末执行记录。
+更新日期：2026-11-30；P0 基线记录为 2026-11-29（America/Los_Angeles）。本方案替代 11/19 的旧提案，按当前代码和用户最新确认执行。状态：云端配置与接入验证完成，待新版 iPhone 开发包实机验收；实际结果见文末执行记录。
 
 ## 已确认范围
 
@@ -8,7 +8,7 @@
 - 用户要求只覆盖当前代码已有内容。Markdown 中 unresolved、暂缓或尚未实现的功能不预建数据结构／接口。
 - 完成计时活动或主动 Finish 无计时活动，按 Low +5、Medium +8、High +10；提前离开仍为 0。Continue 同一 session 不重复计分／记录历史。029 暂缓，不实现部分熟悉度。
 - 满／超过 100 时，本轮 familiarity 归零、保留累计总分／重置次数／历史，显示 `New companion under construction. Come back later!`。不新增解锁机制或已拥有伙伴表；仅三位 starter 可选。
-- My Day 继续本地确定性 pre-written responses，保存实际 reply／replyId。035 的 LLM 方案已取消；过去日期入口和单条编辑／删除继续暂缓。
+- My Day 继续本地确定性 pre-written responses，保存实际 reply／replyId。035 的 LLM 方案已取消；日期归档、单条编辑／删除及按日 Clear 沿用现有 journal document。
 - 不上传相机帧、音频录音、AR 跟踪或逐秒 timer。产品插画／字体／原语音仍在 ALONG/assets，静态目录和原始 ID 不改。
 
 ## 当前代码的数据清单
@@ -25,7 +25,7 @@
 | 当前正在进行的 Session、草稿、推荐／Undo、滑条位置 | 当前内存临时数据 | 不新增重启恢复或云端存档 |
 | PoetryDB 当前请求／诗歌、场景照片、图片／MP3／字体 | 临时请求或 app 资源 | 保持现有行为，不改成远程必需资源 |
 
-日记所有已保存日期均保留，因为当前代码已保留这些数据；Read my day 仍只展示当天。P0 当前代码的 Clear journal entries 仍清空全部日期和对应回应；**2026-11-30 用户已将目标改为仅清空选定日期，待 035 实现**，其他日期必须保留，profile／settings 不变。没有为 035 提前建设日期浏览或单条管理。
+日记所有已保存日期均保留，Read my day 按已存 dayKey 浏览，今天即使无记录也可选择。035 的 Clear 只移除当前查看日期，编辑只替换该 entry 并在保存时重算其固定回复；其他日期、原 ID／分享时间／时区／伙伴与 profile／settings 不变。不增加 scope／表／认证能力。
 
 ## 保持简单的云端模型
 
@@ -39,7 +39,7 @@
 - 受控的 compare-and-set RPC 保证版本不符时不静默覆盖新数据，同一 operation 重试不重复写。当前单设备匿名范围不建设跨账号合并或多设备冲突 UI。
 - 现行计分／去重继续由现有领域逻辑计算，云端保存最终状态，不把每次同步当作新的奖励事件。当前并未建设竞赛型服务器防作弊或新奖励机制。
 
-一个 scope 的新快照只修改自己的一行。P0 旧全量 Clear 提交空 journal；035 的新每日 Clear 必须提交筛除所选 dayKey 后、仍保留其他日期的 journal document（仅当没有任何剩余记录时才为空），不删除 profile／settings。单条编辑／删除也走相同队列，避免重试或拉取复活旧内容。
+一个 scope 的新快照只修改自己的一行。035 每日 Clear 提交筛除所选 dayKey 后、仍保留其他日期的 journal document（仅当没有任何剩余记录时才为空），不删除 profile／settings。单条编辑／删除也走相同队列，避免重试或拉取复活旧内容。
 
 ## 迁移、离线和重试
 
@@ -70,7 +70,7 @@
 
 ## 明确不包含
 
-029 部分熟悉度、真实新伙伴解锁、032 自定义活动编辑／删除、035 过去日期 UI／单条管理、LLM、036 提示音、037 onboarding、BGM，以及真实 AR 状态持久化，均不在此次 schema／API 中预留专门功能。后续获准实现时再修改 Supabase。
+029 部分熟悉度、真实新伙伴解锁、032 自定义活动编辑／删除、LLM、037 onboarding、BGM 及真实 AR 状态持久化仍不实现。035 日期归档／单条管理沿用现有 JSON，036 提示音是本地瞬时事件；两者都不需要新的 schema／API。
 
 ## 验收
 
@@ -93,4 +93,4 @@
 
 ## 2026-11-30 后续任务边界更新
 
-用户已确认 035 的日期下拉、单条编辑／删除及每日 Clear 语义：编辑只在保存时重算目标条目的固定回复，保留原 ID／分享日期／时间／伙伴。LLM 仍取消。上述内容可沿用已有 journal JSON document，当前尚未改 app 代码，不要求增加 scope／表／原生依赖；具体实施与队友实时进度以 temp-app-modifications.md 的最新 035 为准。
+用户已确认 035 的日期下拉、单条编辑／删除及每日 Clear 语义：编辑只在保存时重算目标条目的固定回复，保留原 ID／分享日期／时间／伙伴。LLM 仍取消。上述内容可沿用已有 journal JSON document，本轮通过既有 JournalRepository／JournalProvider 和 userStorage 实现，不增加 scope／表／原生依赖；具体测试与剩余设备检查见 testing.md 和 temp-app-modifications.md 最新 035。

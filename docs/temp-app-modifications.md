@@ -28,22 +28,22 @@
 | [018](#change-018) | paw 前景层级与拖动同步 | `in-progress` · 已修同步拖动，待实机验收 |
 | [019](#change-019) | 统一能量描述高度，防止滑条上下跳动 | `resolved` · 用户已验收 |
 | [020](#change-020) | Captions On / Off 新图标 | `in-progress` · 已批准并接入，待实机验收 |
-| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `unresolved` · 11/30 已授权队友推进 |
-| [022](#change-022) | 小幅减少完成／停止页中心留白 | `unresolved` · 已记录，未实施 |
+| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
+| [022](#change-022) | 小幅减少完成／停止页中心留白 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
 | [023](#change-023) | 考虑全 app 背景音乐 BGM | `unresolved` · 待讨论方案 |
 | [024](#change-024) | 按钮文案整体动作／状态统一方案 | `resolved` · 11/30 用户决定不改，已关闭 |
 | [025](#change-025) | 关闭 Library／History 的侧滑返回 | `in-progress` · 已禁用嵌套手势，待实机验收 |
-| [026](#change-026) | 熟悉度说明改 bullets，保留现有展开／收起 | `unresolved` · 11/30 方案已确认，不做弹窗 |
-| [027](#change-027) | 每次开始活动选择时滑条初始为 Low | `unresolved` · Studio 反馈，待实施 |
+| [026](#change-026) | 熟悉度说明改 bullets，保留现有展开／收起 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
+| [027](#change-027) | 每次开始活动选择时滑条初始为 Low | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
 | [028](#change-028) | Setup 首屏可见 How to do this activity | `resolved` · 用户已验收 |
 | [029](#change-029) | 提前离开按有效时长给部分熟悉度 | `unresolved` · 11/29 用户要求暂放，保留现行 5／8／10 |
-| [030](#change-030) | 字幕按钮统一写 Captions | `unresolved` · 已明确文案，待实施 |
+| [030](#change-030) | 字幕按钮统一写 Captions | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
 | [031](#change-031) | Invite companion、自定义目录与系统听写 | `in-progress` · 已实现，待 iPhone 验收 |
 | [032](#change-032) | Library 编辑／删除自定义活动 | `unresolved` · 用户要求暂缓 |
 | [033](#change-033) | 时间滚轮惯性减速与选中对齐 | `resolved` · 2026-11-28 用户确认良好 |
 | [034](#change-034) | My Day 心情／日记／本地回应与 Clear 弹窗 | `in-progress` · 已实现，待 iPhone 验收 |
-| [035](#change-035) | 日期日记、单条编辑删除、仅清空选中日期 | `unresolved` · 11/30 细则已确认；LLM 已取消 |
-| [036](#change-036) | 自然到时提示音，遵守 Mute 与加时事件去重 | `unresolved` · 11/30 规则已确认，音色待试听 |
+| [035](#change-035) | 日期日记、单条编辑删除、仅清空选中日期 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
+| [036](#change-036) | 自然到时提示音，遵守 Mute 与加时事件去重 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
 | [037](#change-037) | 设计帮助新用户理解 App 的 onboarding flow | `unresolved` · Sprint 1 反馈，待设计审核 |
 | [038](#change-038) | 当前数据的匿名 Supabase 同步与迁移 | `in-progress` · 云端与接入已准备，待实机验收 |
 | [039](#change-039) | 双平台 2D AR 原生依赖与权限（P0） | `in-progress` · 原生准备与 Android 编译通过，AR 交互属 P1 |
@@ -978,24 +978,21 @@
 
 <a id="change-021"></a>
 
-## 021 Captions Off 时同时隐藏按需提示按钮（待确认）
+## 021 Captions Off 时同时隐藏按需提示按钮
 
-- 提出日期 2026-11-20。
-- 状态 `unresolved`（用户明确标注待确认，本次不实施）。
-- 提议：Captions Off 且模式为 On request 时，Ask for a prompt / All prompts shared 按钮也一起隐藏，不继续出现。
-- 用户理由：看不到字幕时再主动 ask 很反直觉，即便未静音时仍可能听到新的 prompt。
-- 本项若后续获准，将覆盖 015 中“字幕关闭仍保留按需按钮”的旧规则；确认前保留当前行为，不偷偷改变 On request 或声音调度。
-- 实施前确认：仅隐藏按钮是否足够，以及重新开启字幕后的当前提示/耗尽状态应如何保持。
+- 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
+- 涉及文件：`src/components/SessionCaptions.tsx`。
+- 字幕关闭直接隐藏 caption overlay，Ask for a prompt 和 All prompts shared 均不显示；重新打开仍使用原 promptIndex，不重置音频、暂停或提示序列。320px 浏览器验证两种状态均隐藏，重新打开保留第三条及耗尽状态。
+- 共同测试与原生限制见 [testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30)。本次不标为 resolved。
 
 <a id="change-022"></a>
 
 ## 022 小幅收紧 Activity complete / stopped 的中心内容留白
 
-- 提出日期 2026-11-20。
-- 状态 `unresolved`（本次仅记录，尚未实施）。
-- 用户反馈：中心 image、结束文案与上方标题、下方按钮之间的间距略多，希望稍微减少。
-- 后续只小幅调整结果页的 outcome 区域高度/上下留白，保留图片、文案、按钮顺序及原字体，不缩小全部页面。
-- 同时核对完成、提前停止、带 read/collage 专用结束文案及小屏布局；保留 008 已验收的 Continue、计分及导航行为。
+- 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
+- 涉及文件：`src/screens/ResultScreen.tsx`。
+- 外层与 outcome 间距从 14 收到 12，中心自适应区域缩短 24；保留 220px 原图、字体、按钮与结束文案。停止页的小屏排版已检查；完成页及带专用结束文案的检查见 testing.md。
+- 共同测试与原生限制见 [testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30)。本次不标为 resolved。
 
 <a id="change-023"></a>
 
@@ -1043,19 +1040,19 @@
 
 ## 026 How familiarity works：bullets，保留现有展开／收起
 
-- 首次提出日期 2026-11-20；2026-11-30 用户确认。状态 `unresolved`，已授权队友实施，尚未开始。
-- 每条 tip 改为 bullet point，方便阅读；**保留现有原位下拉展开／收起（accordion）和入口，不改为 pop-up，也不新增日期式 select 菜单。** 较早的弹窗建议已明确不采纳。
-- 保持原有字体、颜色、图标、展开状态及可访问 expanded 信息；仅调整内容为易读的条目，不重做 Friends 页。
-- 计分仍为完成 Low +5／Medium +8／High +10、提前退出 0；Continue 不重复加分，达到或超过 100 提示并归零。说明排版不得改计分／解锁逻辑。
-- 验收：展开后 tips 逐条易读，收起／重开正常，小屏可阅读，没有新弹窗；表格和本节状态按实际实施／验收更新。
+- 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
+- 涉及文件：`src/screens/FriendsScreen.tsx`。
+- 原位 accordion 内改为五条 bullets，保留 expanded 状态与原计分／重置／construction 说明，不添加弹窗或新解锁。320px 页面已检查展开、收起、重开和可读性。
+- 共同测试与原生限制见 [testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30)。本次不标为 resolved。
 
 <a id="change-027"></a>
 
-## 027 Studio 9：滑条初始状态 Low
+## 027 每次新活动选择从 Low 开始
 
-- 提出日期 2026-11-20，状态 `unresolved`，本轮仅记录。
-- 开始一轮 Choose an activity 时滑条从 Low 开始，不沿用上一轮停留的 Medium/High。Low 文案、paw 位置及推荐列表一起初始化。
-- 后续区分“从 Home 开始新一轮”和同一流程内从 Library/History/Setup 返回，避免返回时意外丢掉用户选择；本轮尚未修改默认逻辑。
+- 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
+- 涉及文件：`src/domain/discovery.ts`、`src/state/AlongProvider.tsx`、`tests/domain.test.ts`。
+- 新的 discovery 初始化同步返回 Low 和 fresh suggestions。Home Activities 与完成页 Choose another activity 是新流程；Library／History／Setup 返回不调用重置。浏览器已检查从 High＋Refresh 逐一返回后三张建议和 Undo 不变，再从 Home 开始时 Low／paw／文案／推荐同步回到初始状态。
+- 共同测试与原生限制见 [testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30)。本次不标为 resolved。
 
 <a id="change-028"></a>
 
@@ -1087,12 +1084,12 @@
 
 <a id="change-030"></a>
 
-## 030 Studio 9：字幕按钮只写 Captions
+## 030 字幕按钮统一为单行 Captions
 
-- 提出日期 2026-11-20，状态 `unresolved`（需求明确，待实施）。
-- 按钮可见文案统一为 Captions，不写 On / Off，也不人为换成两行；用已批准 On/Off 图标区分状态，保持白色底色。
-- 保留可访问的开启状态及清楚的读屏标签，不因缩短可见文案丢失状态；不改变字幕/声音逻辑，不自动实施 021。
-- 这是 024 的最新文案决定，覆盖其此前待定的文字方案；024 保留历史追溯，本轮尚未改产品代码。
+- 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
+- 涉及文件：`src/screens/SessionScreen.tsx`。
+- 可见文案始终 Captions，限制单行；读屏标签保留 Captions On／Off，selected／aria-pressed 与批准的状态图标不变。320px 检查标签未换行，只有 Pause／Resume 为绿色，其他三个按钮白色。SessionScreen 修改局限于此，不触碰用户负责的 001。
+- 共同测试与原生限制见 [testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30)。本次不标为 resolved。
 
 <a id="change-031"></a>
 
@@ -1272,7 +1269,7 @@
 
 ### 2. 用户指定的 Clear 控件与确认（旧实现记录）
 
-**2026-11-30 范围已更新：035 将把 Clear 改为仅清空当前查看的日期，其他日期保留；当前代码尚未改。下列全量清除文案与行为仅记录此前实现，不得作为新任务要求。新确认弹窗必须体现所选日期，不再声称清空整个历史。**
+**2026-11-30 范围已更新：035 已把 Clear 改为仅清空当前查看的日期，其他日期保留。下列全量清除文案与行为仅记录此前实现，不得作为新任务要求。新确认弹窗必须体现所选日期，不再声称清空整个历史。**
 
 - 用 **Clear journal entries** 替换原型的下划线 Delete journal entries；浅红色、全宽，与 **Done for now** 同尺寸（正常字号下都为 58px 高；390px 视口下宽 350px）。
 - 点击后打开 modal，而非立即清空；原文严格使用：
@@ -1304,7 +1301,7 @@
 - 每条包含 id、createdAt、dayKey、timezone、companionId、可选 mood、text、实际 reply 和 replyId。
 - `journal.ts` 负责纯数据校验／日期／规则；`journalRepository.ts` 负责 load／append／clear 和串行写；`JournalProvider.tsx` 连接 UI、草稿、加载／失败／防重。存储接口独立，后续可替换为 Supabase；目前没有接入云端或创建数据库／认证配置。
 - dayKey 固定为分享时设备的本地自然日，保存分享时区；返回前台／跨午夜刷新当前日。旧记录不因时区变化重新归档，不在当天无记录时把过去数据删掉。
-- 035 之前没有过去日期入口，但旧日记录继续保存在这一本日记中，为后续留档功能保留数据。Clear 的范围仍是全部 journal entries。
+- 035 之前没有过去日期入口，但旧日记录继续保存在这一本日记中，为后续留档功能保留数据。此处全量 Clear 是 034 的历史实现；当前范围按 035，仅清所选 dayKey。
 - 启动解析校验字段、去重 ID，保留有效记录；整个版本／根格式不可读时显示错误并阻止静默覆盖。没有复杂同步、AI 摘要、统计或活动耦合。
 
 ### 5. 素材与实际文件
@@ -1327,7 +1324,7 @@
 
 ## 035 日记日期留档、单条编辑／删除及仅清空所选日期
 
-- 首次提出日期 2026-11-20；最新确认 2026-11-30。状态 `unresolved`，已授权队友实施；本次只有需求文档变更。
+- 首次提出日期 2026-11-20；最新确认 2026-11-30。状态 `in-progress`，本次已实施；验证与限制见本节末尾。
 - **LLM／API 个性化回应已取消**；继续使用现有本地 pre-written responses，不加 key、服务、模型或 AI 数据库字段。
 
 ### 已确认：日期浏览
@@ -1350,7 +1347,7 @@
 - 保留浅红色 Clear 按钮与 Done for now 同尺寸的设计；确认弹窗明确展示目标日期，例如标题 `Clear journal entries for {date}?`，说明仅此日记录会被移除、其他日期保留；Keep entries／Clear entries 的取消与确认语义保持。原全历史文案需随实现替换。
 - 确认弹窗打开时固定目标 dayKey，不能在确认期间因日期变化清掉另一日。该日期没有记录时，不因其他日期有记录而显示误导性的可清空状态。
 - 清空过去日期不应清掉今天未分享的草稿／心情；活动资料、设置、收藏、伙伴选择与熟悉度不受影响。
-- **当前代码仍是旧的全量 clear**，不是本次文档更新后就已有每日清空。实施时需要按日的 repository/provider mutation；不能继续调用旧空文档 clear 然后把 UI 文案写成“仅此日”。
+- **本轮已替换旧全量 clear**：所有相关 UI 调用按日 repository/provider mutation，提交保留其他日期的 document；没有仅改文案却继续清空整个历史。
 
 ### 沿用现有云同步与验收
 
@@ -1359,11 +1356,19 @@
 - 验收至少覆盖：多个历史日切换；只编辑目标 entry 且只更新其固定回复；单条删除取消／确认；Clear A 后 B/C 完整保留；清空无记录日期；取消不改变任何数据；重启／离线重试一致；profile／settings 不变及没有熟悉度奖励。
 - 检查当前旧全量 Clear 的测试并按新要求更新对应验收，不把旧测试通过当作每日 Clear 已实现。本项需要实现与验证后再更新状态。
 
+### 2026-11-30 本次实现与验证
+
+状态 `in-progress`，未提前标 resolved。
+
+- 涉及文件：`src/domain/journal.ts`、`src/services/journalRepository.ts`、`src/state/JournalProvider.tsx`、`src/screens/MyDayScreen.tsx`、`src/screens/ReadMyDayScreen.tsx`、`src/components/JournalActions.tsx`、`src/storage/CloudStorage.ts`、`tests/journal.test.ts`、`tests/cloud-storage.test.ts`。
+- 日期下拉包含今天与已存日期；保留原 dayKey／作者／分享时间／已存回复。编辑保存才重算目标回复，单条删除和按日 Clear 分开确认，清空旧日保留今天草稿。所有写入仍使用原 journal 文档与 durable outbox。独立复核发现 reconnect restore 与按日修改的竞态，已追加针对现有 CloudStorage 的原子写入保护及复现测试；修复后 126 项测试、类型与差异检查通过，独立复核的 Clear／delete／edit 三个重连及重启场景均通过；详见 testing.md。浏览器检查编辑、空值校验、两类确认与取消、重开保持；真实手机与云端安装身份不受测试影响。
+- 代码／浏览器通过不等于 native acceptance；仍待兼容 ExpoAudio 的重建客户端验证真实播放、系统中断、键盘、读屏及持久化。
+
 <a id="change-036"></a>
 
 ## 036 活动自然到时提示音：Mute、加时与事件去重
 
-- 提出日期 2026-11-29；2026-11-30 用户确认以下建议。状态 `unresolved`，已授权队友实施；本次不改声音代码。
+- 提出日期 2026-11-29；2026-11-30 用户确认以下建议。状态 `in-progress`，候选已获试听批准并接入；验证与限制见本节末尾。
 - 提示音采用**轻柔、无人声、约一秒以内的短铃**；先提供具体候选供试听确认，再纳入正式 assets 并记录来源。复用已有 expo-audio，不加播放库或新原生依赖。
 - 仅在**计时活动自然到时**并出现完成页时播放。提前退出／stopped、手动提前 Finish、No timer 活动完成均暂不播放。
 - 这里的 **Continue 明确指完成页的 `Continue a little longer`**。用户问到的正是这一入口：点击后再次自然到时可以再响一次，但同一 session 不重复领取熟悉度奖励或新增完成历史。
@@ -1372,6 +1377,14 @@
 - 完成时先停止／清理伙伴语音，再播放短提示，避免叠音；声音加载／播放失败不能阻止完成页、历史或奖励结算。
 - 无新后台通知、录音、麦克风权限、震动或 haptics 依赖；它不是 023 的全局 BGM。当前原生配置继续冻结。
 - 验收：自然到时恰好一次；返回／重渲染不补响；Mute 生效；Continue a little longer 再到时可再响但不重领奖；提前／无计时不响；语音不重叠、离开清理正常。旧开发包若缺 ExpoAudio，应记录实机验证受阻，不能为测试删除音频模块或宣称已经通过。
+
+### 2026-11-30 本次实现与验证
+
+状态 `in-progress`，未提前标 resolved。
+
+- 涉及文件：`assets/sounds/completion-chime.wav`、`src/services/completionSound.ts`、`src/hooks/useCompanionVoice.ts`、`src/state/AlongProvider.tsx`、`src/screens/ResultScreen.tsx`、`tests/completion-sound.test.ts`。
+- 用户在 2026-11-30 试听后明确批准 0.85 秒原创 C5/G5 合成短铃；来源及 SHA-256 见 assets.md。自然计时完成按 session＋continuation 消费一次事件，静音／非前台时不补播；先清理语音，再使用已有 ExpoAudio 播放，失败不影响奖励或历史。Continue 下一次到时可再响且不重复计分。独立复核追加离开 Result 时立即取消和失焦清理，防止待加载铃声在下一页响起；25 项音频／会话专项检查和全套 126 项测试通过，独立复核通过；详见 testing.md。
+- 代码／浏览器通过不等于 native acceptance；仍待兼容 ExpoAudio 的重建客户端验证真实播放、系统中断、键盘、读屏及持久化。
 
 <a id="change-037"></a>
 
@@ -1394,7 +1407,7 @@
 - 提出／批准日期 2026-11-29，状态 in-progress；用户确认本轮仅推进 P0，P1 待其审核。
 - 持久匿名身份，同设备保留凭据后可恢复；不增加邮箱登录、profile page 或账号绑定。清除 app 数据／卸载／退出身份后不承诺找回。
 - Supabase 只覆盖代码中已存在且已持久化的数据：完整 Profile（伙伴、有序 Saved、自定义定义、完成历史／快照、当前／累计熟悉度、归零／待提示状态及奖励去重 ID）、四项 SessionSettings、独立 Journal（所有已存日期、原文、心情、实际 pre-written reply／replyId）。
-- 云端 `along_documents` 按 owner＋scope 存三个独立 document；不重写现有领域结构／计时逻辑。保留原缓存 key、一次原始快照、稳定操作 ID、持久化 pending／in-flight 队列、版本冲突检测和失败重试。P0 当前旧 Clear 提交空 journal；035 最新已确认改为只移除选定日并提交保留其他日期的 journal，尚未实现。两种操作均不清 profile／settings。
+- 云端 `along_documents` 按 owner＋scope 存三个独立 document；不重写现有领域结构／计时逻辑。保留原缓存 key、一次原始快照、稳定操作 ID、持久化 pending／in-flight 队列、版本冲突检测和失败重试。P0 旧 Clear 提交空 journal；035 本轮已改为只移除选定日并提交保留其他日期的 journal。两种操作均不清 profile／settings。
 - 029 暂缓，完成 Low／Medium／High 为 5／8／10，提前离开 0；Continue 不重复奖励。当前满 100 提示并归零，不上线新伙伴解锁。035 LLM 已取消，保持现有固定回应。
 - 所有 unresolved 功能不提前建表／接口，包括 AR 状态、部分奖励、自定义编辑删除、历史日记 UI、单条日记管理、提示音和 onboarding。
 - 已建立 ALONG Free organization（munsuloycxwxsnzzxhsk）与 along 项目（ihktebzdidjjywpvsxzd，us-west-1，工具报价 $0/月），部署 migration／RLS／compare-and-set RPC，并开启用户批准的匿名登录。

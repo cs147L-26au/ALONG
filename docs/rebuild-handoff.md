@@ -31,3 +31,12 @@ Start Metro with `npm run start:dev` (or `npm run start:dev:tunnel`). Use the AL
 - This reviewed P0 baseline keeps ViroReact **3.2.2** and the existing Expo/RN versions; it does not silently upgrade packages. JS/UI peer work must not alter package.json, lockfile, app.json, eas.json, plugins, permissions, native projects, or signing/app identity.
 - [ViroReact 3.2.3](https://viro-community.readme.io/changelog/viroreact-323-web-closes-most-remaining-gaps-and-a-fix-for-android-minified-release-builds) includes an Android R8/minified-release WorkManager startup fix. The existing Android verification is a debug build, so it does not establish that 3.2.2 is ready for the final minified Android release. The native owner should evaluate the patch or verify the release configuration separately before shipping Android; the teammate must not upgrade it as part of UI changes.
 - The iOS development build remains a request for native integration testing, not a claim that iOS signing/install or AR tracking has passed. The final standalone app and real-device acceptance still need their own checks.
+
+
+## Peer-feedback branch, 2026-11-30
+
+Changes 021, 022, 026, 027, 030, 035 and 036 are implemented on the separate `codex/peer-feedback-021-036` branch based on `e5a9044`. This is not the final combined main commit to send the teacher. Change 001 remains with its owner; SessionScreen changes here are confined to caption labeling and accessible state.
+
+The date archive and edit/delete/selected-day Clear keep the existing journal JSON, anonymous identity and cloud outbox. The user approved the 0.85-second chime, which reuses ExpoAudio; it does not require another native dependency. The peer branch keeps the frozen dependency, lockfile, app/build configuration, plugin and native baseline intact. Do not run prebuild or upgrade packages to test these JS changes.
+
+See [current test evidence and pending checks](testing.md#peer-feedback-021022026027030035036-2026-11-30). Device inventory during this work found no booted iOS simulator and no connected Android device. Native sound, speech/chime handoff, interruptions, keyboard, VoiceOver/TalkBack and real device journal persistence/retry remain pending. Pulling this branch into a client missing ExpoAudio cannot establish those results. No teacher message or EAS build was sent or started for this work.
