@@ -4,7 +4,9 @@ const { withInfoPlist, withAndroidManifest } = require('@expo/config-plugins');
 // access the photo library, or require AR support for its ordinary activities.
 module.exports = function withAlongArPermissions(config) {
   config = withInfoPlist(config, result => {
-    for (const key of ['NSMicrophoneUsageDescription', 'NSPhotoLibraryUsageDescription', 'NSPhotoLibraryAddUsageDescription']) delete result.modResults[key];
+    // Keep the microphone and photo-library descriptions configured by the
+    // bundled SDKs: Apple requires them even when ALONG does not call those APIs.
+    delete result.modResults.NSPhotoLibraryAddUsageDescription;
     const required = result.modResults.UIRequiredDeviceCapabilities;
     if (Array.isArray(required)) result.modResults.UIRequiredDeviceCapabilities = required.filter(value => value !== 'arkit');
     else if (required && typeof required === 'object') delete required.arkit;

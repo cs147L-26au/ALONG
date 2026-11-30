@@ -49,7 +49,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
+          "microphonePermission": "ALONG includes an AR library with audio capture support. This version does not record audio or request microphone access.",
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
@@ -63,6 +63,7 @@
           "telemetry": false,
           "ios": {
             "cameraUsagePermission": "Allow ALONG to use your camera to place your companion in your space.",
+            "photosPermission": "ALONG includes an AR library with photo capture and saving support. This version does not access your photo library.",
             "includeARCore": false
           },
           "android": {
