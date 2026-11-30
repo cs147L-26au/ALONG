@@ -65,14 +65,28 @@ export function parseJournal(raw: string | null): Journal {
   for (const entry of value.entries) {
     if (!entry || typeof entry.text !== "string" || typeof entry.timezone !== "string" || typeof entry.reply !== "string" || !entry.reply.trim() || entry.reply.length > 4000 || typeof entry.replyId !== "string" || !entry.replyId || entry.replyId.length > 100 || seen.has(entry.id)) continue;
     try {
-      const clean = createJournalEntry(entry.id, entry.text, entry.mood, entry.companionId, entry.createdAt, entry.timezone);
-      if (clean.dayKey !== entry.dayKey) continue;
-      entries.push({ ...clean, reply: entry.reply, replyId: entry.replyId });
-      seen.add(clean.id);
+      const { id, createdAt, dayKey, timezone, companionId, mood, text, reply, replyId } = entry;
+      if (typeof id !== "string" || !/^journal-[A-Za-z0-9-]+$/.test(id) || !Number.isSafeInteger(createdAt) || createdAt < 0) continue;
+      if (!["sleepy", "rabbit", "tabby"].includes(companionId) || (mood !== null && !isMood(mood)) || momentError(text, mood)) continue;
+      if (typeof dayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) continue;
+      if (new Date(dayKey + "T12:00:00Z").toISOString().slice(0, 10) !== dayKey) continue;
+      // Check that the original sharing time can be displayed. The saved dayKey
+      // remains authoritative even when timezone rules have changed since sharing.
+      new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(createdAt);
+      entries.push({ id, createdAt, dayKey, timezone, companionId, mood, text, reply, replyId });
+      seen.add(id);
     } catch { /* Keep valid entries without executing or displaying malformed records. */ }
   }
   return { version: 1, entries };
 }
 export function entriesForDay(journal: Journal, dayKey: string): JournalEntry[] {
   return journal.entries.filter(entry => entry.dayKey === dayKey).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export function archiveDays(journal: Journal, today: string): string[] {
+  return [...new Set([today, ...journal.entries.map(entry => entry.dayKey)])].sort().reverse();
+}
+export function formatArchiveDay(dayKey: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })
+    .format(new Date(dayKey + "T12:00:00Z"));
 }

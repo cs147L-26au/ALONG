@@ -20,8 +20,8 @@ export function SessionCaptions({
   paused: boolean;
   onRequest: () => void;
 }) {
-  const showText = showCaptions && !!text;
-  if (!showText && !requestMode) return null;
+  if (!showCaptions || (!text && !requestMode)) return null;
+  const showText = !!text;
   return (
     <View
       pointerEvents="box-none"

@@ -7,7 +7,7 @@ import { DEFAULT_SESSION_SETTINGS } from '../src/domain/session.ts';
 import { createJournalEntry } from '../src/domain/journal.ts';
 const profile = (companion = 'rabbit') => JSON.stringify({ ...initialProfile, companion });
 const journal = JSON.stringify({version:1,entries:[createJournalEntry('journal-test','A calm day.','calm','rabbit',1795200000000,'America/Los_Angeles')]});
-const emptyJournal = JSON.stringify({version:1,entries:[]});
+import { JournalRepository } from '../src/services/journalRepository.ts';
 function memory(initial:Record<string,string> = {}) {
   const values = new Map(Object.entries(initial));
   const local:LocalStorage = {async getItem(k){return values.get(k)??null;},async setItem(k,v){values.set(k,v);}};
@@ -52,11 +52,42 @@ test('offline changes stay local and sync after reconnect without changing activ
   await store.setItem(documentKeys.profile,profile());await store.sync();assert.equal(store.getStatus().state,'offline');assert.equal(m.values.get(documentKeys.profile),profile());
   c.setOffline(false);await store.sync();assert.equal(store.getStatus().state,'synced');assert.deepEqual(c.rows.get('profile')!.value,JSON.parse(normalizeDocument('profile',profile())));
 });
-test('journal Clear is durable and cannot clear profile, settings or revive older dates',async()=>{
-  const m=memory({[documentKeys.profile]:profile(),[documentKeys.settings]:JSON.stringify(DEFAULT_SESSION_SETTINGS),[documentKeys.journal]:journal});const c=cloud();const store=new CloudStorage(m.local,c.backend,ids());await store.getItem(documentKeys.journal);
-  c.setOffline(true);await store.setItem(documentKeys.journal,emptyJournal);await store.sync();
-  const restored=new CloudStorage(m.local,c.backend,ids());assert.equal(await restored.getItem(documentKeys.journal),emptyJournal);
-  c.setOffline(false);await restored.sync();assert.deepEqual(c.rows.get('journal')!.value,{version:1,entries:[]});assert.equal((c.rows.get('profile')!.value as any).companion,'rabbit');assert.deepEqual(c.rows.get('settings')!.value,DEFAULT_SESSION_SETTINGS);
+test('journal edit, deletion and day clear survive an in-flight write, offline restart and retry', async () => {
+  const day = 86400000;
+  const record = (id: string, offset: number) => createJournalEntry(
+    'journal-' + id, id, 'calm', 'rabbit', 1795200000000 + offset * day, 'America/Los_Angeles'
+  );
+  const a = record('clear', 0), b = record('delete', 1), c = record('edit', 1);
+  const untouched = { ...record('keep', 2), reply: 'A saved original.', replyId: 'legacy' };
+  const rows = [a, record('clear-too', 0), b, c, untouched];
+  const m = memory({[documentKeys.profile]: profile(), [documentKeys.settings]: JSON.stringify(DEFAULT_SESSION_SETTINGS),
+    [documentKeys.journal]: JSON.stringify({version: 1, entries: rows})});
+  const remote = cloud();
+  const store = new CloudStorage(m.local, remote.backend, ids());
+  const repo = new JournalRepository(store);
+  await repo.load();
+  const profileBefore = structuredClone(remote.rows.get('profile'));
+  const settingsBefore = structuredClone(remote.rows.get('settings'));
+  const started = deferred(), release = deferred();
+  remote.gate(async () => { started.resolve(); await release.promise; });
+  const edited = await repo.edit(c.id, '', 'heavy');
+  await started.promise;
+  await repo.remove(b.id);
+  await repo.clearDay(a.dayKey);
+  remote.setOffline(true);
+  release.resolve();
+  await store.sync();
+  assert.equal(store.getStatus().state, 'offline');
+  const expected = {version: 1, entries: [edited.entries.find(e => e.id === c.id), untouched]};
+  const restored = new CloudStorage(m.local, remote.backend, () => 'restart-op');
+  assert.deepEqual(await new JournalRepository(restored).load(), expected);
+  remote.setOffline(false);
+  await restored.sync();
+  assert.equal(restored.getStatus().state, 'synced');
+  assert.deepEqual(remote.rows.get('journal')?.value, expected);
+  assert.deepEqual(remote.rows.get('profile'), profileBefore);
+  assert.deepEqual(remote.rows.get('settings'), settingsBefore);
+  assert.deepEqual(await new JournalRepository(restored).reload(), expected);
 });
 test('a newer change survives an older in-flight acknowledgement',async()=>{
   const m=memory();const c=cloud();const store=new CloudStorage(m.local,c.backend,ids());await store.getItem(documentKeys.profile);
@@ -104,4 +135,64 @@ test('remote restoration notifies document readers while unrelated scopes stay u
   const m=memory();const c=cloud();c.setOffline(true);const store=new CloudStorage(m.local,c.backend,ids());await store.getItem(documentKeys.journal);
   let changes=0;const off=store.subscribeDocument('journal',()=>{changes++;});c.rows.set('journal',{scope:'journal',value:JSON.parse(journal),revision:1,last_operation_id:'server'});c.setOffline(false);await store.sync();off();
   assert.equal(changes,1);assert.equal(await store.getItem(documentKeys.journal),journal);assert.equal(await store.getItem(documentKeys.profile),null);
+});
+
+test('reconnect restoration between journal read and clear retains the server’s other dates', async () => {
+  const record = (id: string, days: number) => createJournalEntry(
+    'journal-' + id, id, 'calm', 'rabbit', 1795200000000 + days * 86400000, 'UTC'
+  );
+  const target = record('target', 0), deleted = record('deleted', 1), added = record('added', 2);
+  const initial = {version: 1, entries: [target, deleted]};
+  const updated = {version: 1, entries: [target, added]};
+  const m = memory({[documentKeys.journal]: JSON.stringify(initial), [documentKeys.profile]: profile(),
+    [documentKeys.settings]: JSON.stringify(DEFAULT_SESSION_SETTINGS)});
+  const remote = cloud();
+  const first = new CloudStorage(m.local, remote.backend, ids());
+  await first.getItem(documentKeys.journal);
+  const original = remote.rows.get('journal')!;
+  const profileBefore = structuredClone(remote.rows.get('profile'));
+  const settingsBefore = structuredClone(remote.rows.get('settings'));
+  remote.rows.set('journal', {scope: 'journal', value: updated, revision: original.revision + 1, last_operation_id: 'remote-edit'});
+  remote.setOffline(true);
+  const store = new CloudStorage(m.local, remote.backend, () => 'clear-old-day');
+  const repo = new JournalRepository(store);
+  assert.deepEqual(await repo.load(), initial);
+
+  const readingServer = deferred(), releaseServer = deferred();
+  const readServer = remote.backend.read;
+  remote.backend.read = async () => {
+    readingServer.resolve();
+    await releaseServer.promise;
+    return readServer();
+  };
+  remote.setOffline(false);
+  const sync = store.sync();
+  await readingServer.promise;
+
+  const readingCache = deferred(), releaseCache = deferred();
+  const readCache = m.local.getItem;
+  let held = false;
+  m.local.getItem = async key => {
+    const raw = await readCache(key);
+    if (key === documentKeys.journal && !held) {
+      held = true;
+      readingCache.resolve();
+      await releaseCache.promise;
+    }
+    return raw;
+  };
+  const clearing = repo.clearDay(target.dayKey);
+  await readingCache.promise;
+  releaseServer.resolve();
+  await new Promise<void>(resolve => setImmediate(resolve)); // Queue the restore behind the local read.
+  releaseCache.resolve();
+  const expected = {version: 1, entries: [added]};
+  assert.deepEqual(await clearing, expected);
+  await sync;
+  await store.sync();
+  assert.equal(store.getStatus().state, 'synced');
+  assert.deepEqual(remote.rows.get('journal')?.value, expected);
+  assert.deepEqual(await repo.reload(), expected);
+  assert.deepEqual(remote.rows.get('profile'), profileBefore);
+  assert.deepEqual(remote.rows.get('settings'), settingsBefore);
 });

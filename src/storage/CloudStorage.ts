@@ -198,19 +198,30 @@ export class CloudStorage {
     return this.serial(async () => Promise.all(keys.map(async key => [key, await this.local.getItem(key)] as [string, string | null])));
   }
   async setItem(key: string, value: string): Promise<void> {
+    await this.writeItem(key, value);
+  }
+  compareAndSetItem(key: string, expected: string | null, value: string): Promise<boolean> {
+    return this.writeItem(key, value, expected);
+  }
+  private async writeItem(key: string, value: string, expected?: string | null): Promise<boolean> {
     await this.ready();
-    await this.serial(async () => {
+    const accepted = await this.serial(async () => {
       const scope = scopeForKey(key);
       const previous = await this.local.getItem(key);
-      if (previous === value) return;
+      // Pulls share this queue. A restored document must be re-read before a
+      // caller can enqueue a replacement built from an older local snapshot.
+      if (expected !== undefined && previous !== expected) return false;
+      if (previous === value) return true;
       if (this.metadata && scope) {
         const raw = normalizeDocument(scope, value);
         this.metadata.documents[scope].pending = { id: this.makeId(), raw };
         await this.persist();
       }
       await this.local.setItem(key, value);
+      return true;
     });
-    void this.sync();
+    if (accepted) void this.sync();
+    return accepted;
   }
   async sync(): Promise<void> { await this.ready(); await this.runSync(); }
 }

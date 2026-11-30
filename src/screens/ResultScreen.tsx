@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useCallback, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { BackHandler, Image, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Page, Text } from "../components/ui";
 import { type ActivityId } from "../data/activities";
@@ -16,12 +16,28 @@ export default function ResultScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { session, profile, beginDiscovery, continueActivity, catalogById } = useAlong();
+  const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound } = useAlong();
   const [notice, setNotice] = useState("");
+  useFocusEffect(useCallback(() => {
+    const back = Platform.OS === "android"
+      ? BackHandler.addEventListener("hardwareBackPress", () => {
+          completionSound.stop();
+          return false;
+        })
+      : undefined;
+    return () => {
+      back?.remove();
+      completionSound.stop();
+    };
+  }, [completionSound]));
+  const goHome = () => {
+    completionSound.stop();
+    router.dismissTo("/");
+  };
   if (!session)
     return (
-      <Page title="Your activities" home={() => router.dismissTo("/")}>
-        <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+      <Page title="Your activities" home={goHome}>
+        <Button label="Back to home" onPress={goHome} />
       </Page>
     );
   const activity = catalogById[session.activityId];
@@ -35,9 +51,9 @@ export default function ResultScreen() {
   return (
     <Page
       title={completed ? "Activity complete" : "Activity stopped"}
-      back={() => router.dismissTo("/")}
-      home={() => router.dismissTo("/")}
-      contentStyle={{ gap: 14 }}
+      back={goHome}
+      home={goHome}
+      contentStyle={{ gap: 12 }}
     >
       <Text variant="title" accessibilityRole="header" style={styles.title}>
         {activity.custom ? activity.title : activity.title.replaceAll("Sleepy", companion.name)}
@@ -46,7 +62,7 @@ export default function ResultScreen() {
         style={[
           styles.outcome,
           {
-            minHeight: Math.max(210, height - insets.top - insets.bottom - 340),
+            minHeight: Math.max(210, height - insets.top - insets.bottom - 364),
           },
         ]}
       >
@@ -69,11 +85,12 @@ export default function ResultScreen() {
         ) : null}
       </View>
       <View style={{ gap: 8 }}>
-        <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+        <Button label="Back to home" onPress={goHome} />
         <Button
           secondary
           label="Choose another activity"
           onPress={() => {
+            completionSound.stop();
             beginDiscovery();
             router.dismissTo("/discover");
           }}
@@ -105,7 +122,7 @@ export default function ResultScreen() {
 }
 const styles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 35 },
-  outcome: { alignItems: "center", justifyContent: "center", gap: 14 },
+  outcome: { alignItems: "center", justifyContent: "center", gap: 12 },
   picture: { width: 220, height: 220, resizeMode: "contain" },
   closing: { textAlign: "center", fontSize: 20, lineHeight: 27 },
   reward: {

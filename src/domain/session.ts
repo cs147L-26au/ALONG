@@ -198,7 +198,10 @@ export function advanceSessionPrompt(
   const current = session.promptIndex ?? -1;
   if (current + 1 >= promptCount) return session;
   const activeSeconds = elapsed(session, now);
-  if (!requested && activeSeconds < (session.nextPromptAt ?? 0)) return session;
+  // A session already open during Fast Refresh may retain the removed voice
+  // scheduler's Infinity deadline. Never let that stale field block prompts.
+  const nextAt = Number.isFinite(session.nextPromptAt) ? session.nextPromptAt! : 0;
+  if (!requested && activeSeconds < nextAt) return session;
   return {
     ...session,
     promptIndex: current + 1,

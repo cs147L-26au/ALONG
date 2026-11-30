@@ -20,6 +20,7 @@ import {
   useReducedMotion,
 } from "../components/HomeCompanion";
 import { CloudSyncNotice } from "../components/CloudSync";
+import { useCompanionCarousel } from "../components/useCompanionCarousel";
 import { Button, Text } from "../components/ui";
 import { useAlong } from "../state/AlongProvider";
 import {
@@ -82,10 +83,12 @@ export default function HomeScreen() {
   );
   // Match object-fit: cover and object-position: center 59% from Figma.
   const roomScale = Math.max(sceneWidth / 700, sceneHeight / 1244);
-  const choose = (offset: number) =>
-    selectCompanion(
-      companions[(current + offset + companions.length) % companions.length],
-    );
+  const carousel = useCompanionCarousel(
+    current,
+    sceneWidth,
+    reducedMotion,
+    index => selectCompanion(companions[index]),
+  );
   const actions = [
     {
       label: "Activities",
@@ -112,7 +115,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        scrollEnabled={!carousel.dragging}
+        directionalLockEnabled
+      >
         <View style={styles.content}>
           <View style={[styles.header, width <= 350 && styles.compactHeader]}>
             <View style={[styles.brandGroup, width <= 350 && { gap: 5 }]}>
@@ -170,7 +177,7 @@ export default function HomeScreen() {
               { paddingHorizontal: gutter, paddingBottom: bottomPadding, gap },
             ]}
           >
-            <View style={styles.sceneCard}>
+            <View {...carousel.panHandlers} style={styles.sceneCard}>
               <View style={{ height: sceneHeight, overflow: "hidden" }}>
                 <Image
                   source={sceneAssets.window}
@@ -190,12 +197,13 @@ export default function HomeScreen() {
                   <HomeCompanion
                     key={id}
                     id={id}
+                    index={index}
+                    phase={carousel.phase}
+                    layer={carousel.layers[index]}
                     selected={profile.companion === id}
-                    next={index === (current + 1) % companions.length}
                     sceneWidth={sceneWidth}
                     sceneHeight={sceneHeight}
-                    reducedMotion={reducedMotion}
-                    onSelect={() => selectCompanion(id)}
+                    onSelect={() => carousel.controller.choose(index)}
                   />
                 ))}
                 <Pressable
@@ -211,7 +219,7 @@ export default function HomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Previous companion"
-                  onPress={() => choose(-1)}
+                  onPress={() => carousel.controller.step(-1)}
                   style={styles.arrow}
                 >
                   <HomeSymbol name="previous" />
@@ -230,7 +238,7 @@ export default function HomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Next companion"
-                  onPress={() => choose(1)}
+                  onPress={() => carousel.controller.step(1)}
                   style={styles.arrow}
                 >
                   <HomeSymbol name="next" />

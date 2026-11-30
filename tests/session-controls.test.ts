@@ -138,7 +138,7 @@ test("existing sessions from before Fast Refresh receive safe default controls",
   assert.equal(advanceSessionPrompt(legacy, 3, 0).promptIndex, 0);
 });
 
-test("Occasional starts with the first original line and waits a full active minute", () => {
+test("Occasional starts with the first line and waits a full active minute", () => {
   const first = advanceSessionPrompt(
     createSession("s", "water", "low", 180, 0),
     3,
@@ -220,17 +220,17 @@ test("ended sessions never advance captions or accept control changes", () => {
   assert.equal(updateSessionSettings(ended, { muted: true }, 20000), ended);
 });
 
-test("all eighteen activities have exactly their three nonempty original captions", () => {
+test("all eighteen activities expose twenty nonempty expanded captions", () => {
   assert.equal(Object.keys(companionPrompts).length, 18);
   for (const lines of Object.values(companionPrompts)) {
-    assert.equal(lines.length, 3);
+    assert.equal(lines.length, 20);
     assert.ok(
       lines.every((line) => typeof line === "string" && line.length > 0),
     );
   }
   assert.equal(
     companionPrompts.water[0],
-    "If you like, notice the color of your cup before taking a sip.",
+    "A sip sounds good right now.",
   );
 });
 

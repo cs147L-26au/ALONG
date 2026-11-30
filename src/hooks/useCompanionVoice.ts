@@ -10,7 +10,9 @@ import {
   type VoiceReport,
   type VoiceSnapshot,
 } from "../services/companionVoice";
+import { useAlong } from "../state/AlongProvider";
 import type { CompanionId } from "../theme/assets";
+import { VoiceStartGate } from "../services/voiceStartGate";
 
 let audioMode: Promise<void> | null = null;
 function configureVoiceAudio() {
@@ -28,25 +30,38 @@ function configureVoiceAudio() {
   return audioMode;
 }
 const output: VoiceOutput = {
-  create(source, notify) {
+  create(source, notify, options) {
     const player = createAudioPlayer(source, {
       updateInterval: 100,
       keepAudioSessionActive: false,
       allowsExternalPlayback: false,
     });
-    const subscription = player.addListener("playbackStatusUpdate", (status) =>
+    const gate = new VoiceStartGate({
+      isLoaded: () => player.isLoaded,
+      play: () => player.play(),
+      pause: () => player.pause(),
+      remove: () => player.remove(),
+    }, notify, options?.canStart);
+    const subscription = player.addListener("playbackStatusUpdate", (status) => {
       notify({
         playing: status.playing && status.isLoaded,
         finished: status.didJustFinish,
         error: status.error,
-      }),
-    );
+        loaded: status.isLoaded,
+        buffering: status.isBuffering,
+        currentTime: status.currentTime,
+        duration: status.duration,
+      });
+      // Native sources may still be downloading when the cue is selected.
+      // Start once ready; pause, cue changes and removal cancel late playback.
+      if (status.isLoaded && !status.didJustFinish && !status.error) gate.loaded();
+    });
     return {
-      play: () => player.play(),
-      pause: () => player.pause(),
+      play: () => gate.play(),
+      pause: () => gate.pause(),
       remove: () => {
         subscription.remove();
-        player.remove();
+        gate.remove();
       },
     };
   },
@@ -57,9 +72,11 @@ export function useCompanionVoice(
   companion: CompanionId,
   ledger: VoiceLedger,
 ) {
+  const { completionSound } = useAlong();
   const [report, setReport] = useState<VoiceReport>({
     state: "idle",
     error: null,
+    cueKey: null,
   });
   const controller = useRef<CompanionVoiceController | null>(null);
   const blocked = useRef(
@@ -87,6 +104,17 @@ export function useCompanionVoice(
   useEffect(() => {
     const manager = new CompanionVoiceController(output, ledger, setReport);
     controller.current = manager;
+    const detachSound = completionSound.attach({
+      stopSpeech: () => {
+        if (current.current)
+          manager.update({ ...current.current, active: false, running: false });
+      },
+      prepare: configureVoiceAudio,
+      create: (onEnded) =>
+        output.create(require("../../assets/sounds/completion-chime.wav"), (event) => {
+          if (event.finished || event.error) onEnded();
+        }),
+    });
     const update = () => {
       if (!current.current) return;
       // Foregrounding does not resume a session. Provider pauses it in the background.
@@ -109,11 +137,12 @@ export function useCompanionVoice(
       .catch(() => manager.setupFailed());
     return () => {
       subscription.remove();
+      detachSound();
       manager.dispose();
       controller.current = null;
       apply.current = () => {};
     };
-  }, [ledger]);
+  }, [ledger, completionSound]);
   useEffect(() => apply.current(), [session, companion]);
   const retry = () => {
     const manager = controller.current;

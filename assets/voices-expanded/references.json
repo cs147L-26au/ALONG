@@ -1,0 +1,29 @@
+{
+  "sleepy": {
+    "start": 10.65,
+    "end": 21.65,
+    "text": "I'll start with a wiggle. That's most of my moves. I'd like that. Let's do it together.",
+    "file": "sleepy-clone-reference.wav",
+    "originalFile": "sleepy-reference.mp3",
+    "originalSha256": "703c0c7073b521c0b35c9238e2ce5a7526be73d5a9405a4813ef28f691b763e8",
+    "sampleRate": 24000
+  },
+  "rabbit": {
+    "start": 0.0,
+    "end": 11.95,
+    "text": "Hi there. Shall we sit together for a little while? A little sip of water? I'll keep you company. We don't have to talk. We can just look outside.",
+    "file": "rabbit-clone-reference.wav",
+    "originalFile": "rabbit-reference.mp3",
+    "originalSha256": "909c1471dbb876c056005169ebf9f90dc2cba67b8461add20de7611704ae71f7",
+    "sampleRate": 24000
+  },
+  "tabby": {
+    "start": 0.0,
+    "end": 10.1,
+    "text": "Oh, hello. I'm Tabby. Want a little company? We can keep it small today. No need to rush. I'm in. We'll start whenever you're ready.",
+    "file": "tabby-clone-reference.wav",
+    "originalFile": "tabby-reference.mp3",
+    "originalSha256": "69a05c41ca482cee1c0603c68ec6cf7ed8f766587fd74ab7a3c15ebb104eb151",
+    "sampleRate": 24000
+  }
+}

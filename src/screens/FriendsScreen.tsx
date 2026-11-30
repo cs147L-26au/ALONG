@@ -13,6 +13,14 @@ import { friends } from "../data/companions";
 import { useAlong } from "../state/AlongProvider";
 import { navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
+const familiarityTips = [
+  "Complete a Low, Medium, or High energy activity to earn 5, 8, or 10 points.",
+  "With No timer, tap Finish when you’re done.",
+  "Leaving early adds 0 points.",
+  "Continuing the same activity doesn’t earn extra points.",
+  "At 100 points, you’ll see a notice and familiarity resets to 0. New companions are under construction.",
+];
+
 export default function FriendsScreen() {
   const router = useRouter();
   const { profile } = useAlong();
@@ -74,17 +82,13 @@ export default function FriendsScreen() {
             </Text>
           </Pressable>
           {help && (
-            <View style={{ gap: 10, paddingBottom: 14 }}>
-              <Text>
-                Complete a Low, Medium, or High energy activity to earn 5, 8, or
-                10 points. With No timer, tap Finish when you’re done. Leaving
-                early adds 0 points. Continuing the same activity doesn’t earn
-                extra points.
-              </Text>
-              <Text>
-                At 100 points, you’ll see a notice and familiarity resets to 0.
-                New companions are under construction.
-              </Text>
+            <View role="list" style={styles.helpList}>
+              {familiarityTips.map((tip) => (
+                <View key={tip} role="listitem" style={styles.helpItem}>
+                  <Text aria-hidden>•</Text>
+                  <Text style={styles.helpTip}>{tip}</Text>
+                </View>
+              ))}
             </View>
           )}
         </View>
@@ -184,6 +188,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
   },
+  helpList: { gap: 8, paddingBottom: 14 },
+  helpItem: { flexDirection: "row", gap: 8 },
+  helpTip: { flex: 1 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   card: {
     minHeight: 126,

@@ -12,6 +12,7 @@ import { ActivityIndicator, AppState, View } from "react-native";
 import { activities, type Activity, type Energy } from "../data/activities";
 import { promptsForActivity } from "../data/companionPrompts";
 import {
+  createDiscovery,
   createSuggestions,
   refreshSuggestions,
   undoSuggestions,
@@ -41,6 +42,7 @@ import {
   addSessionMinute,
   advanceSessionPrompt,
 } from "../domain/session";
+import { CompletionSound } from "../services/completionSound";
 import { VoiceLedger } from "../services/companionVoice";
 import { CompanionNotice } from "../components/CompanionNotice";
 import { colors } from "../theme/theme";
@@ -68,6 +70,7 @@ function useAlongState() {
   catalogRef.current = catalogById;
   const writeQueue = useRef(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
+  const [completionSound] = useState(() => new CompletionSound());
   const voiceLedger = useRef(new VoiceLedger()).current;
 
   useEffect(() => {
@@ -144,11 +147,13 @@ function useAlongState() {
         setSession(next);
         if (next.status === "completed") {
           setProfile((previous) => recordCompletion(previous, next, now));
+          const foreground = AppState.currentState !== "background" && AppState.currentState !== "inactive";
+          void completionSound.complete(next, foreground);
         }
       }
       return current;
     },
-    [],
+    [completionSound],
   );
 
   const pause = useCallback(() => {
@@ -169,8 +174,10 @@ function useAlongState() {
   }, [transitionSession]);
   const continueActivity = useCallback(() => {
     const previous = transitionSession(continueSession);
-    return previous?.status === "completed" && sessionRef.current !== previous;
-  }, [transitionSession]);
+    const continued = previous?.status === "completed" && sessionRef.current !== previous;
+    if (continued) completionSound.stop();
+    return continued;
+  }, [transitionSession, completionSound]);
   const settleTimer = useCallback(() => {
     transitionSession((current, now) =>
       current.status === "running" && remaining(current, now) === 0
@@ -213,15 +220,22 @@ function useAlongState() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") pause();
+      if (state !== "active") {
+        pause();
+        completionSound.stop();
+      }
     });
-    return () => subscription.remove();
-  }, [pause]);
+    return () => {
+      subscription.remove();
+      completionSound.stop();
+    };
+  }, [pause, completionSound]);
 
   const start = useCallback(
     (activityId: string, seconds: number | null) => {
       const activity = catalogRef.current[activityId];
       if (!activity) return;
+      completionSound.stop();
       const next = createSession(
         `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         activityId,
@@ -234,7 +248,7 @@ function useAlongState() {
       setSession(next);
       return next.id;
     },
-    [preferences],
+    [preferences, completionSound],
   );
 
   return {
@@ -250,13 +264,18 @@ function useAlongState() {
     suggestions,
     session,
     voiceLedger,
+    completionSound,
     selectCompanion: (companion: CompanionId) =>
       setProfile((p) => ({ ...p, companion })),
     toggleSaved: (id: string) => setProfile((p) => toggleSavedProfile(p, id)),
     refresh: () =>
       setSuggestions((s) => refreshSuggestions(s, energy, activities)),
     undo: () => setSuggestions((s) => undoSuggestions(s, energy)),
-    beginDiscovery: () => setSuggestions(createSuggestions(activities)),
+    beginDiscovery: () => {
+      const discovery = createDiscovery(activities);
+      setEnergy(discovery.energy);
+      setSuggestions(discovery.suggestions);
+    },
     start,
     finish,
     stop,
