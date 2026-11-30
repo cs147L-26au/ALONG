@@ -20,6 +20,7 @@ export class JournalRepository {
     return this.journal;
   }
   load(): Promise<Journal> { return this.serialize(() => this.read()); }
+  reload(): Promise<Journal> { return this.serialize(() => { this.journal = null; return this.read(); }); }
   append(entry: JournalEntry): Promise<Journal> {
     return this.serialize(async () => {
       const current = await this.read();

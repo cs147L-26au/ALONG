@@ -19,6 +19,7 @@ import {
   HOME_SCENE_OVERLAY_Z,
   useReducedMotion,
 } from "../components/HomeCompanion";
+import { CloudSyncNotice } from "../components/CloudSync";
 import { Button, Text } from "../components/ui";
 import { useAlong } from "../state/AlongProvider";
 import {
@@ -267,6 +268,7 @@ export default function HomeScreen() {
                 </Pressable>
               ))}
             </View>
+            <CloudSyncNotice />
             {storageError && (
               <Text accessibilityRole="alert" variant="small">
                 {storageError}

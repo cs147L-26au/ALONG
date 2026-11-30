@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { userStorage } from "../storage/userStorage";
 import React, {
   createContext,
   useCallback,
@@ -72,7 +72,7 @@ function useAlongState() {
 
   useEffect(() => {
     let active = true;
-    AsyncStorage.multiGet([STORAGE_KEY, SETTINGS_KEY])
+    const load = () => userStorage.multiGet([STORAGE_KEY, SETTINGS_KEY])
       .then((entries) => {
         if (active) {
           const raw = entries.find(([key]) => key === STORAGE_KEY)?.[1] ?? null;
@@ -98,8 +98,13 @@ function useAlongState() {
       .finally(() => {
         if (active) setReady(true);
       });
+    void load();
+    const unsubscribeProfile = userStorage.subscribeDocument("profile", () => { void load(); });
+    const unsubscribeSettings = userStorage.subscribeDocument("settings", () => { void load(); });
     return () => {
       active = false;
+      unsubscribeProfile();
+      unsubscribeSettings();
     };
   }, []);
 
@@ -107,7 +112,7 @@ function useAlongState() {
     if (!ready || storageError) return;
     // Serialize writes so a slower, older write cannot replace the latest bookmark.
     writeQueue.current = writeQueue.current
-      .then(() => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(profile)))
+      .then(() => userStorage.setItem(STORAGE_KEY, JSON.stringify(profile)))
       .catch(() => {
         setStorageError(
           "Changes are kept for this visit, but could not be saved on this device.",
@@ -119,7 +124,7 @@ function useAlongState() {
     if (!ready || storageError) return;
     writeQueue.current = writeQueue.current
       .then(() =>
-        AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(preferences)),
+        userStorage.setItem(SETTINGS_KEY, JSON.stringify(preferences)),
       )
       .catch(() =>
         setStorageError(

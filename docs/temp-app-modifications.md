@@ -8,7 +8,7 @@
 
 | 修改号码 | 问题 | 状态 |
 | --- | --- | --- |
-| [001](#change-001) | 随机推荐短诗、支持主动换诗 | `unresolved` · 尚未实现 |
+| [001](#change-001) | 随机短诗、阅读入口位置及 Setup／Session 共享诗歌 | `unresolved` · 11/29 补充 Sprint 1 反馈 |
 | [002](#change-002) | 恢复 Home 布局与暂未实现入口 | `in-progress` · 已实现，待实机验收 |
 | [003](#change-003) | Edit time 使用分钟／秒滚轮 | `in-progress` · 已实现，待实机验收 |
 | [004](#change-004) | 场景放大、伙伴放置与背景控制 | `unresolved` · 尚未实现 |
@@ -28,21 +28,26 @@
 | [018](#change-018) | paw 前景层级与拖动同步 | `in-progress` · 已修同步拖动，待实机验收 |
 | [019](#change-019) | 统一能量描述高度，防止滑条上下跳动 | `resolved` · 用户已验收 |
 | [020](#change-020) | Captions On / Off 新图标 | `in-progress` · 已批准并接入，待实机验收 |
-| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `unresolved` · 待用户确认 |
+| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `unresolved` · 11/30 已授权队友推进 |
 | [022](#change-022) | 小幅减少完成／停止页中心留白 | `unresolved` · 已记录，未实施 |
 | [023](#change-023) | 考虑全 app 背景音乐 BGM | `unresolved` · 待讨论方案 |
-| [024](#change-024) | 按钮文案统一表达下一步动作或当前状态 | `unresolved` · 待确认 |
+| [024](#change-024) | 按钮文案整体动作／状态统一方案 | `resolved` · 11/30 用户决定不改，已关闭 |
 | [025](#change-025) | 关闭 Library／History 的侧滑返回 | `in-progress` · 已禁用嵌套手势，待实机验收 |
-| [026](#change-026) | 熟悉度说明采用 bullets／弹窗 | `unresolved` · 待确认 |
+| [026](#change-026) | 熟悉度说明采用 bullets／弹窗 | `unresolved` · 11/30 授权推进，呈现方案待确认 |
 | [027](#change-027) | 每次开始活动选择时滑条初始为 Low | `unresolved` · Studio 反馈，待实施 |
 | [028](#change-028) | Setup 首屏可见 How to do this activity | `resolved` · 用户已验收 |
-| [029](#change-029) | 提前离开按有效时长给部分熟悉度 | `unresolved` · 待确认计分细则 |
+| [029](#change-029) | 提前离开按有效时长给部分熟悉度 | `unresolved` · 11/29 用户要求暂放，保留现行 5／8／10 |
 | [030](#change-030) | 字幕按钮统一写 Captions | `unresolved` · 已明确文案，待实施 |
 | [031](#change-031) | Invite companion、自定义目录与系统听写 | `in-progress` · 已实现，待 iPhone 验收 |
 | [032](#change-032) | Library 编辑／删除自定义活动 | `unresolved` · 用户要求暂缓 |
-| [033](#change-033) | 时间滚轮惯性减速与选中对齐 | `in-progress` · 11/28 再修，待 iPhone 复测 |
+| [033](#change-033) | 时间滚轮惯性减速与选中对齐 | `resolved` · 2026-11-28 用户确认良好 |
 | [034](#change-034) | My Day 心情／日记／本地回应与 Clear 弹窗 | `in-progress` · 已实现，待 iPhone 验收 |
-| [035](#change-035) | 过去日期日记留档／LLM 回复／单条编辑删除 | `unresolved` · 仅记录，暂不实施 |
+| [035](#change-035) | 过去日期日记留档／单条编辑删除 | `unresolved` · 11/30 已授权队友推进；LLM 已取消 |
+| [036](#change-036) | 计时结束并进入完成页时播放柔和／有趣的提示音 | `unresolved` · Sprint 1 反馈，仅记录 |
+| [037](#change-037) | 设计帮助新用户理解 App 的 onboarding flow | `unresolved` · Sprint 1 反馈，待设计审核 |
+| [038](#change-038) | 当前数据的匿名 Supabase 同步与迁移 | `in-progress` · 云端与接入已准备，待实机验收 |
+| [039](#change-039) | 双平台 2D AR 原生依赖与权限（P0） | `in-progress` · 原生准备与 Android 编译通过，AR 交互属 P1 |
+| [040](#change-040) | 统一原生开发包 rebuild 交付 | `in-progress` · 准备交付，待老师构建／安装验证 |
 
 创建日期 2026-11-19。
 
@@ -55,6 +60,10 @@
 - `resolved` 实现完成并完成相应验证，记录验收结果。
 
 ## 已确认的整体约束
+
+- **2026-11-30 最新协作决定**：024 整体动作／状态统一方案不再修改，按用户决定关闭；030 的 Captions 单行文案独立保留。用户交由 project partner／其 AI 推进 **001、021、022、030、026、027、035、036**。授权交接不等于已经开工，仍按实际实施／验证更新各项状态和顶部表格。035 的旧“暂缓”仅对过去日期与单条管理解除，LLM 继续取消。队友工作限定 JS／TS／UI／现有资源与存储能力，不改 dependency／lockfile／原生配置／权限／插件／构建身份；若需求确实需要原生变更，先报告并由原生准备负责人单独处理。完整给队友 AI 的 handoff 由聊天提供，不另存 repo。
+
+- 2026-11-29 最新决定：Supabase 仅迁移当前代码已经实现且已持久化的数据；采用同设备持久匿名身份，不加邮箱登录／profile page。029 暂缓，035 LLM 取消，保持 pre-written responses。AR 目标为 iOS＋Android，使用原有 2D 美术，不制作新 3D 模型；随后用户批准全部 P0，已准备 AR 原生依赖与配置；实际交互属 P1，仍不为尚未实现的功能建云端数据结构。当前方案见 [Supabase setup](supabase-setup-plan.md)。
 
 - 2026-11-20 最新授权：修正 018 连续跟手；实施 016 列表、9 位伙伴详情与熟悉度循环，解锁暂缓；008、010、011、019 经用户验收标记 resolved。020 仅生成预览待批准，021 待确认，022 仅记录。
 
@@ -131,6 +140,20 @@
 - 候选诗歌名单及长度标准。
 - 是否跨页面或跨 app 重启记住上一首。当前用户仅确认避免连续重复，没有指定持久化范围。
 - `Try another poem` 的精确位置和样式需跟随既有 Figma 设计，若原型没有该入口，先向用户展示方案再定稿。
+
+### 2026-11-29 Sprint 1 peer feedback：阅读入口与跨页面同一首诗
+
+- 用户要求先记录，**不改任何代码**。本次扩展既有 001，不另建重复编号；随机短诗／主动换诗的既有需求继续保留，001 状态仍为 `unresolved`。
+- **Activity setup → Read a little page**：将 `Find something to read` 入口移到 `How to do this activity` 入口**上方**。这里只明确两者的上下顺序，不据此擅自重排其他控件、改字号或换图标。
+- **正在进行活动的页面**：增加 `Open the reading` 入口，位置必须为 **Pause／Mute／Captions／Finish 四按钮控制栏 → Open the reading → Activity settings**。四个控制按钮本身的布局保持。
+- **用户目的**：开始活动以后，仍能打开并阅读上一页已经取得的那首 poem，不必返回 Setup，也不能因为进入 Session 就重新抽取另一首。
+- **复用相同组件**：Setup 和 Session 复用现有 ReadingCard／同一套阅读展示与状态组件；可按上下文传入入口文案，分别显示 `Find something to read` 与 `Open the reading`。诗名、作者、正文、来源、展开／关闭以及 loading／error 的处理应保持一致，不复制两套互不关联的读取逻辑。
+- **当前代码检查**：ReadingCard 目前只在 Setup 中使用，且每个组件实例自行保存诗歌；Session 未接入。因此仅在 Session 再渲染一个独立 ReadingCard 不足以满足要求。后续实现需共享已选诗歌状态／把当前内容交给 session，两处读取同一份内容；具体放在 Provider、session snapshot 或其他符合项目结构的位置，实施时再定。
+- **内容连续性**：Setup 取得诗歌 A → Start together → Session 的 Open the reading 应打开 A；重渲染、暂停／恢复或关闭后再打开不能自动换诗，也不应为已成功加载的同一内容重复请求。明确点击 Try another poem 才触发既有 001 的换诗规则，避免旧请求覆盖新选择。
+- 此次明确的是同一次活动从 Setup 到 Session 的共享，不代表已批准跨 app 重启、跨设备或云端保存诗歌；之前“跨重启记住上一首”的待定问题继续保留。
+- **待实现前确认的细节**：用户没有先取诗就开始活动时，Session 入口显示什么状态、能否从这里首次取诗；打开阅读是否暂停计时；长诗的展示空间。上述行为不能在本次记录中默认为已批准。
+- **布局与验收**：保持 028 已验收的 Setup 说明入口可发现性；区分折叠入口和展开后的长文滚动。在真实 iPhone 检查两个指定位置、同一首内容与来源一致、关闭／重开／暂停／恢复、未加载／失败／重试及连续换诗；不影响计时、声音、熟悉度和完成去重。
+- 预计涉及 `SetupScreen.tsx`、`SessionScreen.tsx`、`ReadingCard.tsx` 及共享阅读状态；本次没有修改这些文件。
 
 ### 实现与验收记录
 
@@ -1031,10 +1054,15 @@
 ## 024 控制按钮文案：动作与状态是否应统一
 
 - 提出日期 2026-11-20。
-- 状态 `unresolved`（用户尚未确定，待确认，本次不改代码）。
+- 当前状态 `resolved`（2026-11-30 用户明确决定不需要修改，作为已关闭事项保留历史；不是已实现统一动作文案）。
 - Pause、Mute、Finish 表达点击后的下一步动作，Captions On / Off 表达当前状态，当前表达方式不一致。
 - 后续先讨论是否统一为动作（例如 Show captions / Hide captions），或采用明确区分状态与动作的表达；没有批准任何具体新文案，不提前改字或图标。
 - 保留 020 已批准图标与按钮底色要求：只有 Pause / Resume 为绿色，其余保持白色。
+
+### 2026-11-30 用户决定：不再修改
+
+- 用户确认“024我觉得不需要改了”。取消这条整体动作／状态文案统一提议，不因此改 Pause／Mute／Finish 的文字、图标或逻辑。
+- **030 独立继续**：用户同时交由队友实施 030，所以 Captions On / Off 简化为单行 Captions 的明确需求没有取消；继续用图标及可访问状态表达开关。
 
 <a id="change-025"></a>
 
@@ -1092,6 +1120,11 @@
 - 待确认建议：计时活动用有效活动时长 / 目标时长 × Low 5 / Medium 8 / High 10，暂停/后台时间不计入；取整方式、极短时长最低分、No timer 的分母、加时后的目标、Continue 已领奖后退出均需明确。
 - 同步修改离开确认文案、stopped 结果、历史记录和 Profile 解析（目前只接受 5/8/10 奖励）、熟悉度说明与 100 分阈值。保存最终结算/去重凭据，即便部分奖励为 0 也不能重复领奖或通过多次退出叠加奖励。
 - 增加计时边界、暂停、加时、无计时、重复退出、重启、Continue 以及累计满 100 的有意义测试，方案确定后再实施。
+
+### 2026-11-29 用户最新决定
+
+- 暂放，尚未决定实施部分熟悉度；状态仍 unresolved。
+- 当前及本轮 Supabase 接入严格按代码：完整完成 Low +5／Medium +8／High +10，提前离开 0，Continue 不重复奖励。此次不为部分熟悉度建设字段、结算接口或改旧历史。
 
 <a id="change-030"></a>
 
@@ -1230,7 +1263,7 @@
 
 ## 033 Edit time 滚轮惯性减速与自然吸附
 
-- 提出日期2026-11-20，状态 `in-progress`，用户授权直接修改。适用于Setup和Invite共用DurationEditor，不重新打开已验收013的遮罩/面板设计。
+- 提出日期2026-11-20，状态 `resolved`（2026-11-28 用户确认“现在033特别好”，授权标记完成）。适用于Setup和Invite共用DurationEditor，不重新打开已验收013的遮罩/面板设计。
 - 用户希望类似苹果Timers：快速拨动滚过更多数字，松手后继续滑动、缓缓减速，最后停在一个数字；这里依靠手指释放速度和原生滚动惯性，而非读取触摸压力。
 - Native DurationWheel 使用 decelerationRate normal，允许跨多行惯性（disableIntervalMomentum false），保持44px间隔吸附。参考[官方ScrollView说明](https://reactnative.dev/docs/scrollview)。没有新增原生依赖或改变允许时长。
 - onScrollEndDrag只更新当前数字，不立即结束跟踪；惯性期间继续更新，onMomentumScrollEnd才完成。仅数字变化时通知父级；滚动期间onLayout不主动scrollTo，避免布局回调打断滚动。No timer禁用、外部时长同步和可访问增减保持。
@@ -1251,6 +1284,12 @@
 - 当前没有运行中的 iOS 模拟器，尚未完成 iPhone 真机的慢拖／快速拨动／松手减速／反向打断／两列交替／0与60边界／重新打开／Save等手感验收。请用户复测，若仍有急停需记录发生在哪一列与边界。Web select 和导出不代表 iOS 手感已验证。
 - 本轮新增 `src/domain/durationWheel.ts`、`tests/duration-wheel.test.ts`；修改 `DurationWheel.tsx`、`DurationEditor.tsx` 和本记录／测试文档。参考 [React Native ScrollView 官方说明](https://reactnative.dev/docs/scrollview) 的 snap、惯性与响应器约定，以及本地 SDK 的 ScrollView 实现。
 - 验证材料：CS147/A8/verification-033-followup。原始 `assets/voices.zip` 继续保持 untracked，不随本次功能提交加入仓库。
+
+### 2026-11-28 用户验收通过
+
+- 用户在最新修复后确认：“现在033特别好，可以mark as resolved。”据此将目录表格与本项当前状态统一标为 `resolved`。
+- 本次验收接受 033 的滚动手感及选中对齐效果；不虚构用户逐项执行了全部测试清单。上面的 in-progress／待复测描述保留为修复当时的历史记录，当前状态以本次用户验收为准。
+- 本次只更新修改记录和测试文档，不改 app 代码；此前实现提交为 `c8a9e77`。
 
 <a id="change-034"></a>
 
@@ -1325,13 +1364,85 @@
 
 <a id="change-035"></a>
 
-## 035 My Day 后续：过去日期留档、LLM 回应、单条编辑／删除
+## 035 My Day 后续：过去日期留档与单条编辑／删除
 
-- 提出日期 2026-11-20，状态 `unresolved`，**仅记录，目前不实施**；这是用户在批准 034 时明确划出的下一阶段。
-1. **Read my day 的过去日期留档**：应能查看每一天的 conversation history，只要用户未清空／删除。034 先保存全部日期数据，但只提供当天 UI；035 再审核日期选择／分组和历史用户消息＋伙伴回应的阅读布局。
-2. **接入 LLM API**：按用户内容定制伙伴回应。后续确认服务商、成本／等待／失败行为及密钥安全，再规划与 Supabase 的连接；034 继续明确使用本地固定回应。
-3. **单条 entry 编辑／删除**：与 Clear 全量操作区分；需确认一条记录关联心情和伙伴回应的修改／移除规则，以及历史原文、重新生成回复和确认 UI。当前不增加操作入口。
-- Supabase 整体迁移仍为后续项目；日记保持与活动／熟悉度独立，不提前引入复杂 schema 或云端同步。
+- 提出日期 2026-11-20；2026-11-29 更新。状态 `unresolved`，过去日期浏览和单条编辑／删除仍暂缓，本次不实现。
+- 用户明确取消 LLM／API 个性化回应计划：继续使用当前已经实现的本地规则与 pre-written responses；不配置 LLM key、服务、模型或数据库字段。旧计划中的 LLM 项不再属于待实施范围。
+1. Read my day 以后可查看过去每一天的 conversation history，只要用户未清空／删除；034 当前保留所有日期数据，仅提供当天 UI。日期选择／历史阅读布局待后续审核。
+2. 单条 entry 编辑／删除以后再确认用户消息、心情和伙伴回应的关联规则；本次不增加操作入口或云端专用接口。
+- 2026-11-29 用户要求 Supabase setup 只覆盖当前代码：迁移当前已存在的 journal entries、mood、reply 和 replyId；不为本项尚未实现的 UI／管理功能预建额外结构。
+
+### 2026-11-30 范围更新
+
+- 用户现已交由队友推进过去日期留档、单条 entry 编辑／删除，覆盖此前这两部分的“暂缓”。**LLM 仍取消**，保持现有 pre-written companion responses。
+- 沿用当前 journal document、JournalRepository／JournalProvider 与 cloud-aware userStorage，不新建并行本地日记或绕过同步队列。编辑后回复如何处理等尚未确定的产品细节由队友先确认，不能自行接入 AI。
+
+<a id="change-036"></a>
+
+## 036 Sprint 1 peer feedback：活动计时结束提示音
+
+- 提出日期 **2026-11-29**，来源 Sprint 1 peer feedback，状态 `unresolved`；用户仅要求加入记录，尚未实施。
+- **用户需求**：当 timer 到时、完成页出现时，播放一个 **soft or fun sound**，提醒用户活动已完成。声音应短、柔和，符合 ALONG 的陪伴风格；具体音色／素材仍需用户审核。
+- 明确触发点是计时活动自然到时并进入完成状态／完成页；不能只因访问或重新渲染 Result 页面就反复播放。未来实现应按完成事件去重，避免导航返回、Fast Refresh 或重复回调造成多次提示。
+- **待确认范围**：手动 Finish、提前离开、No timer 活动是否也播放；Continue a little longer 再次到时的播放规则。用户当前没有明确这些情况，不自动扩展为所有结果页都有声音。
+- **待确认声音策略**：是否随现有 Mute 一起静音、是否需要独立开关、默认音量，以及与伙伴正在播放的语音如何衔接。实现时核对系统音量／静音行为，不能覆盖用户已选择的静音体验。
+- 素材来源、使用许可与具体音频文件待确定；后续纳入 repo 的正式 assets 并记录来源。当前不把此项视为 023 全局背景音乐，也不默认新增后台系统通知、震动或通知权限。
+- 验收方向：自然到时与完成页切换时提示一次；重复渲染／返回不重复；按最终确认的规则处理静音、伙伴语音、Continue 和离开清理。在 iPhone 实测响度与体验，不能仅靠 Web 播放证明原生已完成。
+
+<a id="change-037"></a>
+
+## 037 Sprint 1 peer feedback：设计新用户 onboarding flow
+
+- 提出日期 **2026-11-29**，来源 Sprint 1 peer feedback，状态 `unresolved`；当前仅记录需求，**先设计与审核，不开始写代码**。
+- **用户需求／目标**：更好地准备第一次使用 ALONG 的用户，降低不理解产品用途或不知道下一步做什么的困惑。
+- 后续设计应先识别新用户最容易困惑的概念，再形成精简的页面顺序与文案；不能把本记录中的讨论方向当作已定稿的 onboarding 页面。
+- **需要考虑说明的内容**：ALONG 的陪伴用途、选择伙伴、Activities／Invite companion／My day 三个入口各自的作用、如何根据能量选择并开始活动。计时／No timer、Pause／Mute／Captions／Finish 以及熟悉度等概念是否放在首次流程或使用时提示，设计阶段再决定，不在一开始堆满全部操作。
+- 说明必须对应实际实现：不承诺尚未实现的真实 AR、伙伴解锁、LLM 日记回应或跨设备同步；不要把 My Day 与活动熟悉度混为一谈，也不要在 029 计分规则未定时写死新的奖励说明。
+- **待审核决策**：页面数量与顺序、是否可以 Skip／Back、何时算完成、以后从哪里重新查看，以及哪些内容适合情境提示。没有授权强制注册、创建账号、添加新的权限请求或修改主导航。
+- 视觉继续沿用已批准的 ALONG 字体、颜色、图标和伙伴原始素材。若现有 Figma 没有这条流程，应先给用户查看新流程草案与文案，再进行设计定稿和实现；不擅自改现有页面。
+- 计划交付：初次进入到 Home／第一条活动的流程草案、每页的主要信息与操作文案、跳过／返回／完成后的行为，以及与既有 task flows 的连接，供用户审核。
+- 验收方向：让没有看过原型的新用户能说清 App 的用途，并完成选择伙伴、找到合适入口及开始第一项活动；通过实际 peer walkthrough 找出仍不清楚的步骤，再决定是否需要补充说明。
+
+<a id="change-038"></a>
+
+## 038 当前已实现数据的 Supabase 匿名身份与同步（P0）
+
+- 提出／批准日期 2026-11-29，状态 in-progress；用户确认本轮仅推进 P0，P1 待其审核。
+- 持久匿名身份，同设备保留凭据后可恢复；不增加邮箱登录、profile page 或账号绑定。清除 app 数据／卸载／退出身份后不承诺找回。
+- Supabase 只覆盖代码中已存在且已持久化的数据：完整 Profile（伙伴、有序 Saved、自定义定义、完成历史／快照、当前／累计熟悉度、归零／待提示状态及奖励去重 ID）、四项 SessionSettings、独立 Journal（所有已存日期、原文、心情、实际 pre-written reply／replyId）。
+- 云端 `along_documents` 按 owner＋scope 存三个独立 document；不重写现有领域结构／计时逻辑。保留原缓存 key、一次原始快照、稳定操作 ID、持久化 pending／in-flight 队列、版本冲突检测和失败重试。Clear 只提交空 journal，不清 profile／settings。
+- 029 暂缓，完成 Low／Medium／High 为 5／8／10，提前离开 0；Continue 不重复奖励。当前满 100 提示并归零，不上线新伙伴解锁。035 LLM 已取消，保持现有固定回应。
+- 所有 unresolved 功能不提前建表／接口，包括 AR 状态、部分奖励、自定义编辑删除、历史日记 UI、单条日记管理、提示音和 onboarding。
+- 已建立 ALONG Free organization（munsuloycxwxsnzzxhsk）与 along 项目（ihktebzdidjjywpvsxzd，us-west-1，工具报价 $0/月），部署 migration／RLS／compare-and-set RPC，并开启用户批准的匿名登录。
+- 实际云端验证两位合成匿名用户的恢复、23 分且去重、Clear 隔离、跨用户读写阻止和未登录访问阻止均通过。合成 QA 身份与真实用户分开；清理确认过期，未执行删除。
+- 安全 advisor 仅给出符合设计的匿名访问提示，owner RLS 已实测；performance advisor 无项目。URL／publishable key 为公开客户端配置；secret／service_role 不在 app，.env 不进 Git。
+- 正常 UI 布局保留；云失败时显示轻量本地已保存／重试反馈。静态素材、本地实时 timer、未分享草稿、推荐／Undo 和 AR 跟踪不上传。
+- 详细范围／验证在 [supabase-setup-plan.md](supabase-setup-plan.md)；iPhone 真正重开恢复、升级后旧数据迁移与断网演示仍待实机验收，不因代码与云端测试通过就标 resolved。
+
+<a id="change-039"></a>
+
+## 039 iOS／Android 双平台 2D AR 原生准备（P0）
+
+- 提出／批准日期 2026-11-29，状态 in-progress；本项为 P0 技术／依赖准备，场景放置等实际交互属于 P1，未开始。
+- 用户明确两平台都要支持 AR；保留原有 2D 透明伙伴图片，不制作 3D 模型。拒绝相机权限或设备不支持 AR 时，后续保留照片场景完成活动。
+- 固定 `@reactvision/react-viro@3.2.2`，其 peer 范围与当前 Expo 58／RN 0.88 相符。只启用手机 AR，不启用 Quest／VR、云锚点或地理定位服务；provider none，关闭第三方使用量 telemetry。
+- iOS 使用 ARKit，Android 使用 ARCore；原生插件／相机说明已配置，Android 的 camera／AR feature 均 optional。保留既有课程 bundle ID、package、scheme、owner、EAS project ID、icon 和 splash。
+- 限制为相机用途：去掉 Viro 默认附带的照片库／麦克风说明，阻止 Android 未使用的录音、媒体库和定位权限。系统键盘听写仍由系统提供，不新增 app 录音权限。
+- 生成隔离的 iOS／Android native project 成功，核对 Info.plist、AndroidManifest 和 iOS device／simulator framework slices；本地 Android arm64 debug 编译成功（523 tasks），APK 含 ARCore／Viro 原生库，ExpoAudio 在自动链接列表中。
+- 当前 Mac 为 ARM64，Google ARCore 不支持 ARM64 AVD 做 AR 模拟。无 Android 真机时可先验证构建与普通 UI，最终仍需借兼容 ARCore 的手机测试跟踪／放置。
+- Viro 不在 Expo Go 中运行，旧 ALONG 包不因 JS 修改而获得新原生模块。iPhone 真实 AR 须老师新包或具备签名条件的本地包；本轮没有宣称 iOS 签名构建或双平台真机 AR 已通过。
+- 没有新 app AR route、相机开关接线、平面检测／放置 UI 或 Supabase AR 表。P1 实施前需用户审核；004 原模拟场景需求不在本轮实现。
+
+<a id="change-040"></a>
+
+## 040 原生依赖统一 rebuild 准备与交付（P0）
+
+- 提出／批准日期 2026-11-29，状态 in-progress。目标为把现有 ExpoAudio 与确定的 AR 原生库、相机权限放进同一版本，减少老师反复 rebuild。
+- 现有 EAS profiles 配置公开 Supabase URL／publishable key，确保老师云构建能连到同一个项目；仅这两项公开配置，不含 secret／service_role，不改变签名／应用身份。实际 .env 仍 ignored。
+- 已补齐 expo-audio 要求的直接依赖 expo-asset 58.0.21（原测试包已链接同版本），并保留课程原有 Expo 版本。当前 Doctor 19/20，仅提示较新 SDK 58 推荐版本，不抑制检查；升级留待独立评估。
+- `docs/rebuild-handoff.md` 记录版本、验证、交付给老师的说明与待构建项。未发送 private post、未触发付费 EAS build、未替换手机上的旧包。
+- Android 本地编译不经过 EAS；iOS 生成项目和资源架构检查通过，但尚未执行 CocoaPods／签名安装构建。最终仍须老师按课程流程重建并安装；不能把 P0 源码准备误称为手机已经有新包。
+- P1 功能、界面微调及其它 unresolved 项继续等待用户审核，不因准备原生库自动实施。
 
 ## 建议实施顺序与共同验收要求
 

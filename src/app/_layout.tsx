@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { JournalProvider } from "../state/JournalProvider";
 import { AlongProvider } from "../state/AlongProvider";
 import { fontAssets } from "../theme/assets";
+import { CloudSyncLifecycle } from "../components/CloudSync";
 import { colors } from "../theme/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -23,6 +24,7 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
+      <CloudSyncLifecycle />
       <AlongProvider>
         <JournalProvider>
         <StatusBar style="dark" />

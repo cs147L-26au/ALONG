@@ -4,10 +4,10 @@ Run these commands from the repository root with Node.js 22.23.3 after `npm ci`.
 
 | Command                    | Current result                                                                                                                                                                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`                 | 101 passing tests (2026-11-28), including 8 wheel lifecycle/geometry tests, 11 independent journal tests and custom definition validation, filtering, persistence, bookmarks, completion deduplication, voice assets and playback. Existing coverage includes energy groups, Refresh and Undo, filters, duration limits, pause/resume, familiarity, stored profile parsing, and mocked PoetryDB responses and failure cases. |
+| `npm test` | 115 passing tests (2026-11-29), including 14 cloud storage migration/retry/isolation tests and existing regressions. |
 | `npm run typecheck`        | Passed.                                                                                                                                                                                            |
-| `npx expo install --check` | Passed.                                                                                                                                                                                            |
-| `npx expo-doctor@latest`   | 20 of 20 checks passed.                                                                                                                                                                            |
+| `npx expo install --check` | Reports newer recommended SDK 58 versions; retained the tested lockfile.                                                                                                                                                                                            |
+| `npx expo-doctor@latest`   | 19/20 passed (2026-11-29); only version recommendation check remains.                                                                                                                                                                            |
 
 ## Device walkthrough
 
@@ -74,3 +74,21 @@ The user reported intermittent abrupt stops and bold numbers outside the green s
 101 tests pass, including eight new controller/geometry regressions for native event sequencing, no intermediate commits during inertia, quiet releases, fractional snaps, interrupted scrolling, external reset/disposal, missing snap events, border-independent centering, and restricted ranges. TypeScript and whitespace checks pass; final iOS/Android/Web export results are in the verification logs.
 
 A separate web rendering of the actual native component measured 0px between the bold number and selection-band centers (both y=468; band 44px; bordered wheel 222px). This checks geometry only. Actual app Web checks passed for 15 seconds, 60 minutes with 00 seconds, No timer, and Cancel keeping the prior value. Evidence is in CS147/A8/verification-033-followup. No simulator was running; actual iPhone velocity, deceleration, direction changes and gesture handoff remain pending.
+
+
+**033 user acceptance, 2026-11-28:** After the latest fix, the user confirmed that 033 works very well and explicitly approved marking it resolved. The earlier device-check limitations describe the implementation-time status; 033 is now resolved based on user acceptance. This does not claim that the user separately ran every item in the suggested device checklist. No app code changed for this status update.
+
+
+## P0 Supabase and native capability preparation (038–040), 2026-11-29
+
+115 tests and type checking pass. The 14 cloud storage tests cover local-only mode, full legacy migration/backups, same-owner restoration, offline persistence, Clear without touching other scopes, in-flight supersession, server success with a lost response, restart recovery, write-ahead recovery, revision conflict, owner/project mismatch, corrupt metadata, and remote restoration notifications.
+
+Real Supabase integration used the production CloudStorage and transport with synthetic anonymous users. It confirmed persisted anonymous session restoration, completed Low/Medium/High rewards summing to 23 without duplicate completions, journal Clear isolation, cross-owner read/write denial and unauthenticated read denial. QA users were not real device profiles. Cleanup confirmation expired, so deletion was not executed.
+
+Both native projects generate successfully. Android arm64 `assembleDebug` passed (523 tasks); the 116MB debug APK contains ARCore and Viro libraries, and the Expo modules list includes ExpoAudio. iOS camera-only declarations and Viro device/simulator framework slices were checked, but CocoaPods/signing/install and real iPhone AR were not tested. Android ARM64 emulators cannot establish ARCore tracking support; final AR acceptance needs a supported physical device.
+
+P1 interactions and polish were not implemented. The normal app layouts and current completion rules are preserved. Evidence is outside the repository in CS147/A8/verification-p0-20261129.
+
+A separate localhost:8083 browser origin verified no login gate, companion choice after reload, custom invitation → Start together → early exit with zero points, and a synthetic My Day entry/reply surviving reload. No browser console errors were captured. The database also confirmed the synthetic custom activity and journal document were uploaded; no real phone data was used. All three platform JS exports passed.
+
+Final Expo check: expo-asset 58.0.21 is now explicitly declared as required by expo-audio; the successful APK already linked this exact AssetModule. Doctor passes 19/20; its only remaining finding recommends Expo 58.1.0, dev-client 58.0.22, router 58.0.33 and splash-screen 58.0.15 over the existing tested 58.0.26/58.0.21/58.0.32/58.0.14. This task preserves those existing framework versions rather than introducing an unverified upgrade. No checks are suppressed.

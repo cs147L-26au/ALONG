@@ -8,7 +8,11 @@
       "distribution": "internal",
       "environment": "development",
       "autoIncrement": true,
-      "node": "22.23.3"
+      "node": "22.23.3",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ihktebzdidjjywpvsxzd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4Hx6dYTH83mvKvb7aBCIpA_cZjk4SJQ"
+      }
     },
     "preview": {
       "developmentClient": false,
@@ -18,14 +22,22 @@
       "android": {
         "buildType": "apk"
       },
-      "node": "22.23.3"
+      "node": "22.23.3",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ihktebzdidjjywpvsxzd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4Hx6dYTH83mvKvb7aBCIpA_cZjk4SJQ"
+      }
     },
     "beta": {
       "developmentClient": false,
       "distribution": "store",
       "environment": "production",
       "autoIncrement": true,
-      "node": "22.23.3"
+      "node": "22.23.3",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ihktebzdidjjywpvsxzd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4Hx6dYTH83mvKvb7aBCIpA_cZjk4SJQ"
+      }
     },
     "development-simulator": {
       "extends": "development",

@@ -1,11 +1,11 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { userStorage } from "../storage/userStorage";
 import { AppState } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createJournalEntry, emptyJournal, localDayKey, momentError, type Journal, type Mood } from "../domain/journal";
 import { JournalRepository } from "../services/journalRepository";
 import type { CompanionId } from "../theme/assets";
 function useJournalState() {
-  const repository = useRef(new JournalRepository(AsyncStorage)).current;
+  const repository = useRef(new JournalRepository(userStorage)).current;
   const [journal, setJournal] = useState<Journal>(emptyJournal);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -16,16 +16,21 @@ function useJournalState() {
   const locked = useRef(false);
   const submission = useRef<ReturnType<typeof createJournalEntry> | null>(null);
   const mounted = useRef(true);
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
     setError(null);
-    try { const data = await repository.load(); if (mounted.current) { setJournal(data); setReady(true); } }
+    try { const data = await (fresh ? repository.reload() : repository.load()); if (mounted.current) { setJournal(data); setReady(true); } }
     catch { if (mounted.current) setError("Your journal could not be loaded. Try again before sharing."); }
     finally { locked.current = false; if (mounted.current) setBusy(false); }
   }, [repository]);
-  useEffect(() => { mounted.current = true; void load(); return () => { mounted.current = false; }; }, [load]);
+  useEffect(() => {
+    mounted.current = true;
+    void load();
+    const unsubscribe = userStorage.subscribeDocument("journal", () => { void load(true); });
+    return () => { mounted.current = false; unsubscribe(); };
+  }, [load]);
   useEffect(() => {
     const refresh = () => setToday(localDayKey(Date.now()));
     const timer = setInterval(refresh, 30000);

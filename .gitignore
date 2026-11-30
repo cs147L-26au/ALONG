@@ -37,3 +37,7 @@ Thumbs.db
 # Local verification output
 .local-verification/
 .superpowers/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
