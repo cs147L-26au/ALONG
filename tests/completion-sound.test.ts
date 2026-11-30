@@ -66,6 +66,16 @@ test("leaving during audio setup cancels pending playback", async () => {
   assert.deepEqual(events, ["stop speech"]);
 });
 
+test("leaving during playback releases the player once and consumes late finish callbacks", async () => {
+  const { sound, events, finishPlayback } = fixture();
+  await sound.complete(end, true);
+  sound.stop();
+  sound.stop();
+  finishPlayback();
+  await sound.complete(end, true);
+  assert.deepEqual(events, ["stop speech", "play", "pause", "remove"]);
+});
+
 test("audio failures are contained and the same expiry cannot retry", async () => {
   for (const failure of ["prepare", "create", "play"]) {
     const events: string[] = [];

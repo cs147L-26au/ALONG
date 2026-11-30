@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { useRouter } from "expo-router";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useCallback, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { BackHandler, Image, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Page, Text } from "../components/ui";
 import { type ActivityId } from "../data/activities";
@@ -18,11 +18,26 @@ export default function ResultScreen() {
   const insets = useSafeAreaInsets();
   const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound } = useAlong();
   const [notice, setNotice] = useState("");
-  useEffect(() => () => completionSound.stop(), [completionSound]);
+  useFocusEffect(useCallback(() => {
+    const back = Platform.OS === "android"
+      ? BackHandler.addEventListener("hardwareBackPress", () => {
+          completionSound.stop();
+          return false;
+        })
+      : undefined;
+    return () => {
+      back?.remove();
+      completionSound.stop();
+    };
+  }, [completionSound]));
+  const goHome = () => {
+    completionSound.stop();
+    router.dismissTo("/");
+  };
   if (!session)
     return (
-      <Page title="Your activities" home={() => router.dismissTo("/")}>
-        <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+      <Page title="Your activities" home={goHome}>
+        <Button label="Back to home" onPress={goHome} />
       </Page>
     );
   const activity = catalogById[session.activityId];
@@ -36,8 +51,8 @@ export default function ResultScreen() {
   return (
     <Page
       title={completed ? "Activity complete" : "Activity stopped"}
-      back={() => router.dismissTo("/")}
-      home={() => router.dismissTo("/")}
+      back={goHome}
+      home={goHome}
       contentStyle={{ gap: 12 }}
     >
       <Text variant="title" accessibilityRole="header" style={styles.title}>
@@ -70,11 +85,12 @@ export default function ResultScreen() {
         ) : null}
       </View>
       <View style={{ gap: 8 }}>
-        <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+        <Button label="Back to home" onPress={goHome} />
         <Button
           secondary
           label="Choose another activity"
           onPress={() => {
+            completionSound.stop();
             beginDiscovery();
             router.dismissTo("/discover");
           }}
