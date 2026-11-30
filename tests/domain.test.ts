@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  createDiscovery,
   createSuggestions,
   filterActivities,
   refreshSuggestions,
@@ -68,6 +69,18 @@ test("undo restores just the most recent set for the selected energy", () => {
   assert.deepEqual(restored.current.high, high.current.high);
   assert.deepEqual(undoSuggestions(restored, "low"), restored);
   assert.deepEqual(undoSuggestions(restored, "high"), original);
+});
+
+test("a new discovery starts at Low with a fresh draw and no undo history", () => {
+  const first = createDiscovery(catalog, () => 0);
+  const refreshed = refreshSuggestions(first.suggestions, "high", catalog, () => 0);
+  assert.deepEqual(refreshed.current.high, ["high3", "high4", "high5"]);
+  assert.deepEqual(refreshed.previous.high, ["high0", "high1", "high2"]);
+
+  const next = createDiscovery(catalog, () => 0.99);
+  assert.equal(next.energy, "low");
+  assert.deepEqual(next.suggestions.current.low, ["low5", "low4", "low3"]);
+  assert.deepEqual(next.suggestions.previous, {});
 });
 
 test("library filtering retains catalog order and matching entries", () => {

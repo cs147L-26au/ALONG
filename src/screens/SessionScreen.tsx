@@ -220,7 +220,10 @@ export default function SessionScreen() {
             },
             {
               key: "captions",
-              label: settings.showCaptions ? "Captions On" : "Captions Off",
+              label: "Captions",
+              accessibilityLabel: settings.showCaptions
+                ? "Captions On"
+                : "Captions Off",
               image: settings.showCaptions
                 ? navigationAssets.captionsOn
                 : navigationAssets.captionsOff,
@@ -239,7 +242,7 @@ export default function SessionScreen() {
             <Pressable
               key={control.key}
               accessibilityRole="button"
-              accessibilityLabel={control.label}
+              accessibilityLabel={control.accessibilityLabel ?? control.label}
               accessibilityState={
                 control.selected === undefined
                   ? undefined
@@ -261,7 +264,12 @@ export default function SessionScreen() {
                 accessible={false}
               />
               <View style={styles.controlCopy}>
-                <Text style={styles.controlLabel}>{control.label}</Text>
+                <Text
+                  numberOfLines={control.key === "captions" ? 1 : undefined}
+                  style={styles.controlLabel}
+                >
+                  {control.label}
+                </Text>
               </View>
             </Pressable>
           ))}

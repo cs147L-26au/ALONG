@@ -35,6 +35,13 @@ export function createSuggestions(
   };
 }
 
+export function createDiscovery(
+  catalog: readonly CatalogEntry[],
+  random: () => number = Math.random,
+): { energy: Energy; suggestions: Suggestions } {
+  return { energy: "low", suggestions: createSuggestions(catalog, random) };
+}
+
 export function refreshSuggestions(
   state: Suggestions,
   energy: Energy,

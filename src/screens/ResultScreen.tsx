@@ -37,7 +37,7 @@ export default function ResultScreen() {
       title={completed ? "Activity complete" : "Activity stopped"}
       back={() => router.dismissTo("/")}
       home={() => router.dismissTo("/")}
-      contentStyle={{ gap: 14 }}
+      contentStyle={{ gap: 12 }}
     >
       <Text variant="title" accessibilityRole="header" style={styles.title}>
         {activity.custom ? activity.title : activity.title.replaceAll("Sleepy", companion.name)}
@@ -46,7 +46,7 @@ export default function ResultScreen() {
         style={[
           styles.outcome,
           {
-            minHeight: Math.max(210, height - insets.top - insets.bottom - 340),
+            minHeight: Math.max(210, height - insets.top - insets.bottom - 364),
           },
         ]}
       >
@@ -105,7 +105,7 @@ export default function ResultScreen() {
 }
 const styles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 35 },
-  outcome: { alignItems: "center", justifyContent: "center", gap: 14 },
+  outcome: { alignItems: "center", justifyContent: "center", gap: 12 },
   picture: { width: 220, height: 220, resizeMode: "contain" },
   closing: { textAlign: "center", fontSize: 20, lineHeight: 27 },
   reward: {
