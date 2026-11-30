@@ -25,7 +25,7 @@
 | 当前正在进行的 Session、草稿、推荐／Undo、滑条位置 | 当前内存临时数据 | 不新增重启恢复或云端存档 |
 | PoetryDB 当前请求／诗歌、场景照片、图片／MP3／字体 | 临时请求或 app 资源 | 保持现有行为，不改成远程必需资源 |
 
-日记所有已保存日期均保留，因为当前代码已保留这些数据；Read my day 仍只展示当天。Clear journal entries 清空全部日期和对应回应，不影响 profile／settings。没有为 035 提前建设日期浏览或单条管理。
+日记所有已保存日期均保留，因为当前代码已保留这些数据；Read my day 仍只展示当天。P0 当前代码的 Clear journal entries 仍清空全部日期和对应回应；**2026-11-30 用户已将目标改为仅清空选定日期，待 035 实现**，其他日期必须保留，profile／settings 不变。没有为 035 提前建设日期浏览或单条管理。
 
 ## 保持简单的云端模型
 
@@ -39,7 +39,7 @@
 - 受控的 compare-and-set RPC 保证版本不符时不静默覆盖新数据，同一 operation 重试不重复写。当前单设备匿名范围不建设跨账号合并或多设备冲突 UI。
 - 现行计分／去重继续由现有领域逻辑计算，云端保存最终状态，不把每次同步当作新的奖励事件。当前并未建设竞赛型服务器防作弊或新奖励机制。
 
-一个 scope 的新快照只修改自己的一行；清空 journal 是提交空 journal document，不删除 profile／settings。删除结果通过相同队列同步，避免下次拉取复活旧条目。
+一个 scope 的新快照只修改自己的一行。P0 旧全量 Clear 提交空 journal；035 的新每日 Clear 必须提交筛除所选 dayKey 后、仍保留其他日期的 journal document（仅当没有任何剩余记录时才为空），不删除 profile／settings。单条编辑／删除也走相同队列，避免重试或拉取复活旧内容。
 
 ## 迁移、离线和重试
 
@@ -77,7 +77,7 @@
 - 三份 document 覆盖所有当前已持久化字段；历史 ID／顺序／自定义快照、熟悉度的当前值和累计值、通知状态、设置与日记原文／回应全部一致。
 - 同一完成请求和 Continue 不重复奖励，99 +10 仍归零并累计为旧 total +10，不改现行规则。
 - 断网、重试、服务器响应丢失、请求中再次修改、重启恢复 outbox，不丢数据或重复加分。
-- Clear 后 journal 云端和缓存为空，重开不恢复旧日记；其他两份 document 不变。
+- 035 落地后的新验收：Clear 所选日期后，该日内容在本地／云端均移除，其他日期完整保留，重开不恢复被清日；其他两份 document 不变。P0 已有全量 Clear 测试仅是旧行为记录，不等于这条新验收通过。
 - 身份持续恢复；两个匿名用户无法互相读写。项目／身份丢失不静默上传旧数据到新 owner。
 - 类型、现有回归、存储同步测试和平台导出；实际项目的匿名 Auth、RPC／RLS、同身份恢复和用户隔离已完成云端联调；真实 iPhone 的存量数据迁移仍待用户安装新包后验收。
 
@@ -90,3 +90,7 @@
 - 安全 advisor 的 anonymous-access warning 符合本项目明确选择的匿名 Auth；策略仍含 auth.uid() 所有权条件，双用户隔离实际测试通过。[说明](https://supabase.com/docs/guides/database/database-advisors?queryGroups=lint&lint=0012_auth_allow_anonymous_sign_ins)。性能 advisor 无发现。
 - 现有 EAS profiles 配置 public URL／publishable key；本机 `.env` 仍忽略，只有公开客户端参数可进入 app，不放 secret／service_role key。
 - 双平台 prebuild 通过，Android arm64 debug 原生包编译通过并确认含 ExpoAudio／Viro／ARCore。iOS CocoaPods／签名安装与两平台真机 AR 跟踪未验证。下一步按 [rebuild handoff](rebuild-handoff.md) 交付老师；P1 仍等待用户审核。
+
+## 2026-11-30 后续任务边界更新
+
+用户已确认 035 的日期下拉、单条编辑／删除及每日 Clear 语义：编辑只在保存时重算目标条目的固定回复，保留原 ID／分享日期／时间／伙伴。LLM 仍取消。上述内容可沿用已有 journal JSON document，当前尚未改 app 代码，不要求增加 scope／表／原生依赖；具体实施与队友实时进度以 temp-app-modifications.md 的最新 035 为准。

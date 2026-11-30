@@ -8,7 +8,7 @@
 
 | 修改号码 | 问题 | 状态 |
 | --- | --- | --- |
-| [001](#change-001) | 随机短诗、阅读入口位置及 Setup／Session 共享诗歌 | `unresolved` · 11/29 补充 Sprint 1 反馈 |
+| [001](#change-001) | 随机诗歌弹窗、Refresh、Setup／Session 共享 | `unresolved` · 11/30 由用户负责，不交给队友 |
 | [002](#change-002) | 恢复 Home 布局与暂未实现入口 | `in-progress` · 已实现，待实机验收 |
 | [003](#change-003) | Edit time 使用分钟／秒滚轮 | `in-progress` · 已实现，待实机验收 |
 | [004](#change-004) | 场景放大、伙伴放置与背景控制 | `unresolved` · 尚未实现 |
@@ -33,7 +33,7 @@
 | [023](#change-023) | 考虑全 app 背景音乐 BGM | `unresolved` · 待讨论方案 |
 | [024](#change-024) | 按钮文案整体动作／状态统一方案 | `resolved` · 11/30 用户决定不改，已关闭 |
 | [025](#change-025) | 关闭 Library／History 的侧滑返回 | `in-progress` · 已禁用嵌套手势，待实机验收 |
-| [026](#change-026) | 熟悉度说明采用 bullets／弹窗 | `unresolved` · 11/30 授权推进，呈现方案待确认 |
+| [026](#change-026) | 熟悉度说明改 bullets，保留现有展开／收起 | `unresolved` · 11/30 方案已确认，不做弹窗 |
 | [027](#change-027) | 每次开始活动选择时滑条初始为 Low | `unresolved` · Studio 反馈，待实施 |
 | [028](#change-028) | Setup 首屏可见 How to do this activity | `resolved` · 用户已验收 |
 | [029](#change-029) | 提前离开按有效时长给部分熟悉度 | `unresolved` · 11/29 用户要求暂放，保留现行 5／8／10 |
@@ -42,8 +42,8 @@
 | [032](#change-032) | Library 编辑／删除自定义活动 | `unresolved` · 用户要求暂缓 |
 | [033](#change-033) | 时间滚轮惯性减速与选中对齐 | `resolved` · 2026-11-28 用户确认良好 |
 | [034](#change-034) | My Day 心情／日记／本地回应与 Clear 弹窗 | `in-progress` · 已实现，待 iPhone 验收 |
-| [035](#change-035) | 过去日期日记留档／单条编辑删除 | `unresolved` · 11/30 已授权队友推进；LLM 已取消 |
-| [036](#change-036) | 计时结束并进入完成页时播放柔和／有趣的提示音 | `unresolved` · Sprint 1 反馈，仅记录 |
+| [035](#change-035) | 日期日记、单条编辑删除、仅清空选中日期 | `unresolved` · 11/30 细则已确认；LLM 已取消 |
+| [036](#change-036) | 自然到时提示音，遵守 Mute 与加时事件去重 | `unresolved` · 11/30 规则已确认，音色待试听 |
 | [037](#change-037) | 设计帮助新用户理解 App 的 onboarding flow | `unresolved` · Sprint 1 反馈，待设计审核 |
 | [038](#change-038) | 当前数据的匿名 Supabase 同步与迁移 | `in-progress` · 云端与接入已准备，待实机验收 |
 | [039](#change-039) | 双平台 2D AR 原生依赖与权限（P0） | `in-progress` · 原生准备与 Android 编译通过，AR 交互属 P1 |
@@ -61,7 +61,9 @@
 
 ## 已确认的整体约束
 
-- **2026-11-30 最新协作决定**：024 整体动作／状态统一方案不再修改，按用户决定关闭；030 的 Captions 单行文案独立保留。用户交由 project partner／其 AI 推进 **001、021、022、030、026、027、035、036**。授权交接不等于已经开工，仍按实际实施／验证更新各项状态和顶部表格。035 的旧“暂缓”仅对过去日期与单条管理解除，LLM 继续取消。队友工作限定 JS／TS／UI／现有资源与存储能力，不改 dependency／lockfile／原生配置／权限／插件／构建身份；若需求确实需要原生变更，先报告并由原生准备负责人单独处理。完整给队友 AI 的 handoff 由聊天提供，不另存 repo。
+- **2026-11-30 最新偏好确认（覆盖同日较早建议）**：001 以 demo 完整为优先，取消精选名单审核前置条件，改为两处入口共用随机取诗弹窗及 Refresh，由用户自己负责；026 只用 bullets 并保留现有原位展开／收起，不用弹窗；035 日期下拉／编辑文字和心情／保存编辑时重算该条固定回复／单条确认删除均获确认，但 **Clear 仅作用于当前查看的那一天**，不清整个历史；036 按本项已确认的自然到时、Mute 与 Continue a little longer 规则推进。老师尚未接到 rebuild 请求，用户计划在队友完成并提交、推送后，再交付经过审核的合并版本；原生配置继续冻结。
+
+- **2026-11-30 最新协作决定**：024 整体动作／状态统一方案不再修改，按用户决定关闭；030 的 Captions 单行文案独立保留。**更新后的队友范围仅为 021、022、030、026、027、035、036；001 由用户负责，不交给队友。**授权交接不等于已经开工，仍按实际实施／验证更新各项状态和顶部表格。035 的旧“暂缓”仅对过去日期与单条管理解除，LLM 继续取消。队友工作限定 JS／TS／UI／现有资源与存储能力，不改 dependency／lockfile／原生配置／权限／插件／构建身份；若需求确实需要原生变更，先报告并由原生准备负责人单独处理。完整给队友 AI 的 handoff 由聊天提供，不另存 repo。
 
 - 2026-11-29 最新决定：Supabase 仅迁移当前代码已经实现且已持久化的数据；采用同设备持久匿名身份，不加邮箱登录／profile page。029 暂缓，035 LLM 取消，保持 pre-written responses。AR 目标为 iOS＋Android，使用原有 2D 美术，不制作新 3D 模型；随后用户批准全部 P0，已准备 AR 原生依赖与配置；实际交互属 P1，仍不为尚未实现的功能建云端数据结构。当前方案见 [Supabase setup](supabase-setup-plan.md)。
 
@@ -83,81 +85,38 @@
 
 <a id="change-001"></a>
 
-## 001 随机推荐适合短暂阅读的诗歌
+## 001 随机诗歌弹窗、Refresh 与 Setup／Session 共享阅读
 
-- 提出日期 2026-11-19。
-- 状态 `unresolved`。
-- 用户已同意调整诗歌推荐机制，当前阶段仅记录方案。
-- 适用仓库 `/Users/haorangao/Desktop/Stanford/CS 147L/ALONG`。
-- 适用活动 `Read a little page`，活动 ID 为 `read`，属于 Medium energy。
-- 入口为 Home → Library → Medium → Read a little page → Find something to read。也可从推荐列表进入该活动。
+- 首次提出日期 2026-11-19；最新确认 2026-11-30。状态 `unresolved`，本次只更新方案，未改 app 代码。
+- **负责人：用户自己；从给 project partner／其 AI 的 handoff 移除。** 队友可改其被分配的 Session 控件，但不要实施／删除／覆盖本项阅读功能；双方在 SessionScreen 的改动需最小化并协调合并。
+- 适用活动 `Read a little page`，activity ID `read`。现有代码固定加载 Wordsworth，ReadingCard 只挂在 Setup，诗歌状态为组件内部状态；这些仍是当前代码行为，不把本方案视为已实现。
 
-### 当前行为和问题
+### 最新产品目标与入口
 
-`src/services/poetry.ts` 固定请求 PoetryDB 中 William Wordsworth 的 `I Wandered Lonely As a Cloud`。用户每次点击 `Find something to read` 都会得到同一首诗。
+1. 完整 demo 优先。用户可以读自己事先准备的材料；没有材料时，Setup 或正在进行活动的页面都能取诗。API 诗歌是可选帮助，不要求先取得 poem 才能 Start。
+2. 将整个 ReadingCard 的阅读展示改为 **pop-up / Modal**，Setup 与 Session 复用同一套弹窗和状态组件，不各建一个独立取诗器。
+3. Setup 中 `Find something to read` 入口放在 `How to do this activity` 上方。
+4. Session 中 `Open the reading` 入口放在 **Pause／Mute／Captions／Finish 四按钮控制栏与 Activity settings 之间**。未在 Setup 取过诗时，从此处也能首次取诗。
+5. 弹窗显示诗名、作者、正文、来源；增加 **Refresh 按钮／图标，用于 another poem**，并有清楚的关闭入口。长文在弹窗内部滚动；外观复用现有字体、颜色、图标和 Modal 设计，不扩展为新的阅读导航页。
+6. 同一次活动中，Setup 已取得 A → Start → Session 打开仍为 A。关闭弹窗只是关闭视图，不丢掉当前诗；暂停／恢复、重渲染、再次打开不能自动换诗。用户明确点 Refresh 才换诗；跨 app 重启保存诗歌不在当前需求内。
+7. 阅读本身就是该活动，沿用不新增自动暂停的建议；保持现有手动 Pause 状态及 App 后台暂停逻辑，不因为弹窗开启／关闭擅自重置计时。
 
-`src/screens/SetupScreen.tsx` 在活动 ID 为 `read` 时展示 `src/components/ReadingCard.tsx`。该组件当前支持加载、成功、失败重试、取消和关闭阅读。
+### 随机内容与 API：取消精选清单审核前置条件
 
-固定内容可以重复测试，但反复请求同一首诗无法提供用户期待的新阅读内容。
+- 用户接受只用英文短诗，但没有时间审核精选候选名单。**能随机取得诗歌是本轮核心验收，不能因等待人工选诗或复杂风格过滤阻塞 demo。** 旧方案要求先确认精选名单／题材／长度的部分已被此次决定覆盖。
+- 继续用 PoetryDB 的真实外部 API，不引入 LLM、翻译服务或新的 key；来源和作者需要如实显示。
+- 2026-11-30 核对 [PoetryDB 官方 API 文档](https://github.com/thundercomb/poetrydb/blob/main/README.md)：有 `random` 及 `linecount` 字段，并文档化行数区间／最大行数与 random 的组合，例如 `/linecount,random/-20;1`；没有独立 language 或风格字段。作者资料中的 themes 不能当作诗歌风格筛选接口。
+- 实施时优先验证随机短诗的组合接口；行数上限可用则用，若线上端点不支持／无结果，则采用普通随机取诗，不为语言／风格／长度额外建筛选系统。英文来源可沿用现有 PoetryDB 英文诗歌语料，不能声称调用了不存在的语言参数。
+- 本环境对 `/random/1` 和组合接口的直接读取都返回 HTTP 403；因此目前**只验证了文档能力，没有验证线上随机请求成功**。这不证明 API 一定不支持筛选；实施时应在实际 App 网络环境检查，失败仍提供真实错误／重试与用户自备材料路径，不把 mock 冒充实时数据。
 
-### 确认的修改方向
+### 状态、数据连续性与验收
 
-1. 用户主动点击 `Find something to read` 后，为用户随机推荐一首短诗。
-2. 成功加载后展示诗名、作者、正文及来源，并提供 `Try another poem` 入口，让用户主动换诗。
-3. 阅读过程中保持当前诗歌稳定，用户决定何时更换内容。
-4. 避免连续两次推荐同一首诗。若候选内容不足，应有确定的回退行为。
-5. 优先从团队挑选的小范围候选诗歌中随机推荐，篇幅适合短暂阅读，语气符合 ALONG 温和陪伴的定位。候选名单、题材和长度标准需要在实现前确定。
-6. 继续通过真实外部 API 获取内容并更新 UI，满足 CS 147L 的外部 API 要求。候选清单可以记录诗名与作者，正文通过 API 加载。
-
-### 实现时需要处理的状态
-
-- 首次加载显示 loading 状态。
-- 换诗时避免旧请求较晚返回而覆盖新选择。
-- 连续点击时避免重复并发请求和无意义的重复抽选。
-- 网络错误时提供重试。若用户正在换诗，保留已成功加载的诗歌，以便继续阅读。
-- 离开页面或取消时停止未完成请求。
-- 诗歌服务不可用时，用户仍能使用自己的阅读材料并开始活动。
-- 现有诗歌加载逻辑测试应随新的选择机制调整，不能继续只接受固定的一首诗。
-
-### 涉及文件
-
-- `src/services/poetry.ts`，候选选择、API 请求与响应验证。
-- `src/components/ReadingCard.tsx`，首次推荐、换诗、loading 和失败状态。
-- `tests/poetry.test.ts`，候选诗歌、避免连续重复、有效响应、失败与取消等行为。
-- 如需要候选名单，沿用项目的数据组织方式。具体位置在实现时决定。
-
-### 验收方式
-
-- 第一次点击能展示有效诗歌及其作者与来源。
-- 有多个候选时，点击 `Try another poem` 能显示另一首，连续结果不重复。
-- 诗歌不会在阅读过程中自动切换。
-- 失败、重试、取消、离开页面、快速连续点击均保持状态一致。
-- 不影响活动时长、开始活动、计时、收藏、熟悉度或历史记录。
-- 在 iPhone Expo Go 中检查上述交互，并核对现有相关测试。
-
-### 尚待具体确定
-
-- 候选诗歌名单及长度标准。
-- 是否跨页面或跨 app 重启记住上一首。当前用户仅确认避免连续重复，没有指定持久化范围。
-- `Try another poem` 的精确位置和样式需跟随既有 Figma 设计，若原型没有该入口，先向用户展示方案再定稿。
-
-### 2026-11-29 Sprint 1 peer feedback：阅读入口与跨页面同一首诗
-
-- 用户要求先记录，**不改任何代码**。本次扩展既有 001，不另建重复编号；随机短诗／主动换诗的既有需求继续保留，001 状态仍为 `unresolved`。
-- **Activity setup → Read a little page**：将 `Find something to read` 入口移到 `How to do this activity` 入口**上方**。这里只明确两者的上下顺序，不据此擅自重排其他控件、改字号或换图标。
-- **正在进行活动的页面**：增加 `Open the reading` 入口，位置必须为 **Pause／Mute／Captions／Finish 四按钮控制栏 → Open the reading → Activity settings**。四个控制按钮本身的布局保持。
-- **用户目的**：开始活动以后，仍能打开并阅读上一页已经取得的那首 poem，不必返回 Setup，也不能因为进入 Session 就重新抽取另一首。
-- **复用相同组件**：Setup 和 Session 复用现有 ReadingCard／同一套阅读展示与状态组件；可按上下文传入入口文案，分别显示 `Find something to read` 与 `Open the reading`。诗名、作者、正文、来源、展开／关闭以及 loading／error 的处理应保持一致，不复制两套互不关联的读取逻辑。
-- **当前代码检查**：ReadingCard 目前只在 Setup 中使用，且每个组件实例自行保存诗歌；Session 未接入。因此仅在 Session 再渲染一个独立 ReadingCard 不足以满足要求。后续实现需共享已选诗歌状态／把当前内容交给 session，两处读取同一份内容；具体放在 Provider、session snapshot 或其他符合项目结构的位置，实施时再定。
-- **内容连续性**：Setup 取得诗歌 A → Start together → Session 的 Open the reading 应打开 A；重渲染、暂停／恢复或关闭后再打开不能自动换诗，也不应为已成功加载的同一内容重复请求。明确点击 Try another poem 才触发既有 001 的换诗规则，避免旧请求覆盖新选择。
-- 此次明确的是同一次活动从 Setup 到 Session 的共享，不代表已批准跨 app 重启、跨设备或云端保存诗歌；之前“跨重启记住上一首”的待定问题继续保留。
-- **待实现前确认的细节**：用户没有先取诗就开始活动时，Session 入口显示什么状态、能否从这里首次取诗；打开阅读是否暂停计时；长诗的展示空间。上述行为不能在本次记录中默认为已批准。
-- **布局与验收**：保持 028 已验收的 Setup 说明入口可发现性；区分折叠入口和展开后的长文滚动。在真实 iPhone 检查两个指定位置、同一首内容与来源一致、关闭／重开／暂停／恢复、未加载／失败／重试及连续换诗；不影响计时、声音、熟悉度和完成去重。
-- 预计涉及 `SetupScreen.tsx`、`SessionScreen.tsx`、`ReadingCard.tsx` 及共享阅读状态；本次没有修改这些文件。
-
-### 实现与验收记录
-
-尚未实现。
+- 初次打开而没有现存诗歌时才取诗；已有诗时只打开，不重复请求。Refresh 要避免重复并发和旧响应覆盖新响应；避免紧邻重复可做有限次重试，不能无限请求。
+- 第一次请求失败显示重试；Refresh 失败保留上一首可读内容。关闭时取消未完成请求且不丢已成功取得的内容；计时与活动流程不依赖 API 成功。
+- 把当前诗歌从两个独立 ReadingCard 实例中提到适当的共享状态／当前活动上下文；具体代码组织由本项实施时决定，不为它添加 Supabase 表或跨设备同步。
+- 检查两个入口的指定位置、弹窗开关／内部滚动、首次取诗、Refresh、相同诗歌跨页面连续性、无诗直接开始活动、失败／取消／快速点击，以及关闭后重新打开保持内容。
+- 回归 028 的 Setup 首屏说明入口可发现性、计时／暂停、字幕、声音、收藏、历史和奖励去重。预计涉及 poetry service、ReadingCard、SetupScreen、SessionScreen、共享状态及 poetry tests。
+- 尚未实现；后续由用户单独推进，队友本次不接手。
 
 <a id="change-002"></a>
 
@@ -1082,13 +1041,13 @@
 
 <a id="change-026"></a>
 
-## 026 How familiarity works 的说明排版与展示方式
+## 026 How familiarity works：bullets，保留现有展开／收起
 
-- 提出日期 2026-11-20。
-- 状态 `unresolved`（用户提出考虑，待确认，本次不改代码）。
-- 考虑将每条 tip 改为 bullet point，便于阅读；也考虑将当前展开式说明改为 pop-up window。
-- 后续确认采用 bullets、popup 或两者结合，再对照原型规划样式、关闭方式、滚动与可访问焦点。
-- 保留已批准计分规则 Low +5 / Medium +8 / High +10、提前结束 0、Continue 不重复加分、达到或超过 100 提示并归零。调整说明形式不改变计分或解锁范围。
+- 首次提出日期 2026-11-20；2026-11-30 用户确认。状态 `unresolved`，已授权队友实施，尚未开始。
+- 每条 tip 改为 bullet point，方便阅读；**保留现有原位下拉展开／收起（accordion）和入口，不改为 pop-up，也不新增日期式 select 菜单。** 较早的弹窗建议已明确不采纳。
+- 保持原有字体、颜色、图标、展开状态及可访问 expanded 信息；仅调整内容为易读的条目，不重做 Friends 页。
+- 计分仍为完成 Low +5／Medium +8／High +10、提前退出 0；Continue 不重复加分，达到或超过 100 提示并归零。说明排版不得改计分／解锁逻辑。
+- 验收：展开后 tips 逐条易读，收起／重开正常，小屏可阅读，没有新弹窗；表格和本节状态按实际实施／验收更新。
 
 <a id="change-027"></a>
 
@@ -1311,7 +1270,9 @@
 8. Read my day 是阅读回顾，不是语音朗读。只展示**当前本地日期**的 Mood check-ins 和 In your words，按时间排序；仅心情条目显示 Mood check-in，空态 A fresh page。Back to conversation 返回对话，Done for now 返回 Home。
 9. 未分享草稿仅存在内存中；进入回顾页、返回 Home 再进入不会丢失，完整重启后不保留。未新增草稿自动保存或离开确认。
 
-### 2. 用户指定的 Clear 控件与确认
+### 2. 用户指定的 Clear 控件与确认（旧实现记录）
+
+**2026-11-30 范围已更新：035 将把 Clear 改为仅清空当前查看的日期，其他日期保留；当前代码尚未改。下列全量清除文案与行为仅记录此前实现，不得作为新任务要求。新确认弹窗必须体现所选日期，不再声称清空整个历史。**
 
 - 用 **Clear journal entries** 替换原型的下划线 Delete journal entries；浅红色、全宽，与 **Done for now** 同尺寸（正常字号下都为 58px 高；390px 视口下宽 350px）。
 - 点击后打开 modal，而非立即清空；原文严格使用：
@@ -1364,30 +1325,53 @@
 
 <a id="change-035"></a>
 
-## 035 My Day 后续：过去日期留档与单条编辑／删除
+## 035 日记日期留档、单条编辑／删除及仅清空所选日期
 
-- 提出日期 2026-11-20；2026-11-29 更新。状态 `unresolved`，过去日期浏览和单条编辑／删除仍暂缓，本次不实现。
-- 用户明确取消 LLM／API 个性化回应计划：继续使用当前已经实现的本地规则与 pre-written responses；不配置 LLM key、服务、模型或数据库字段。旧计划中的 LLM 项不再属于待实施范围。
-1. Read my day 以后可查看过去每一天的 conversation history，只要用户未清空／删除；034 当前保留所有日期数据，仅提供当天 UI。日期选择／历史阅读布局待后续审核。
-2. 单条 entry 编辑／删除以后再确认用户消息、心情和伙伴回应的关联规则；本次不增加操作入口或云端专用接口。
-- 2026-11-29 用户要求 Supabase setup 只覆盖当前代码：迁移当前已存在的 journal entries、mood、reply 和 replyId；不为本项尚未实现的 UI／管理功能预建额外结构。
+- 首次提出日期 2026-11-20；最新确认 2026-11-30。状态 `unresolved`，已授权队友实施；本次只有需求文档变更。
+- **LLM／API 个性化回应已取消**；继续使用现有本地 pre-written responses，不加 key、服务、模型或 AI 数据库字段。
 
-### 2026-11-30 范围更新
+### 已确认：日期浏览
 
-- 用户现已交由队友推进过去日期留档、单条 entry 编辑／删除，覆盖此前这两部分的“暂缓”。**LLM 仍取消**，保持现有 pre-written companion responses。
-- 沿用当前 journal document、JournalRepository／JournalProvider 与 cloud-aware userStorage，不新建并行本地日记或绕过同步队列。编辑后回复如何处理等尚未确定的产品细节由队友先确认，不能自行接入 AI。
+- 在 Read my day 顶部使用日期下拉，列出有记录的日期，最新在前；今天即使没有记录也可查看。
+- 选中日期后展示当日的用户原文、心情和伙伴回应／conversation history，保留当时的伙伴作者及时间。历史读取不能重新生成回复，日期按已存 dayKey，不因当前时区或编辑时间移动归档。
+- 现有 journal 已保存所有日期，优先沿用数据，不为已有记录制造 demo 或重建历史。
+
+### 已确认：单条编辑／删除
+
+- 允许编辑文字和心情，至少保留一项有效内容；沿用现有长度、空白及 mood-only 校验。
+- 保留 entry 的原 id、createdAt、dayKey、timezone 和 companionId。**仅在用户保存编辑时**，用现有固定回应规则按新文字／心情重算该条 reply／replyId，原位替换；不增加另一条记录、不改日期、不加分、不接 LLM。
+- 列表重渲染、启动解析或打开旧日期时仍保留已保存的实际 reply，不批量重新生成其他历史回复。
+- 单条删除需确认；移除该 entry 对应的心情、用户文字与伙伴回复作为一个单位。它与整日 Clear 明确区分，不提供无确认的整历史清除。
+
+### 用户修正：Clear 仅清空当前查看的那一天
+
+- **“当天”在此明确为当前查看／选中的日期**：My day 对话页为今天；Read my day 选择过去日期时为该选定日。不能固定清“今天”却误导用户，以为清的是正在看的旧日。
+- `Clear journal entries` 只移除该 dayKey 的全部 entries／mood check-ins／对应回复；其他日期的 journal records 全部保留。**目前不设置 entire-history／all-dates Clear 的 UI。**
+- 保留浅红色 Clear 按钮与 Done for now 同尺寸的设计；确认弹窗明确展示目标日期，例如标题 `Clear journal entries for {date}?`，说明仅此日记录会被移除、其他日期保留；Keep entries／Clear entries 的取消与确认语义保持。原全历史文案需随实现替换。
+- 确认弹窗打开时固定目标 dayKey，不能在确认期间因日期变化清掉另一日。该日期没有记录时，不因其他日期有记录而显示误导性的可清空状态。
+- 清空过去日期不应清掉今天未分享的草稿／心情；活动资料、设置、收藏、伙伴选择与熟悉度不受影响。
+- **当前代码仍是旧的全量 clear**，不是本次文档更新后就已有每日清空。实施时需要按日的 repository/provider mutation；不能继续调用旧空文档 clear 然后把 UI 文案写成“仅此日”。
+
+### 沿用现有云同步与验收
+
+- 使用当前 JournalRepository／JournalProvider 和 cloud-aware userStorage；本地与云端写入的是保留其他日期后的整个 journal JSON 快照，不能删除整个 journal scope 或直接改 AsyncStorage 绕过 outbox。
+- 沿用串行写入、版本／操作 ID 与错误重试，处理 Share／编辑／单条删除／每日 Clear 的竞态；旧写、重启或重试不能恢复已删除内容。不要修改已部署 migration／RLS 或预建新表。
+- 验收至少覆盖：多个历史日切换；只编辑目标 entry 且只更新其固定回复；单条删除取消／确认；Clear A 后 B/C 完整保留；清空无记录日期；取消不改变任何数据；重启／离线重试一致；profile／settings 不变及没有熟悉度奖励。
+- 检查当前旧全量 Clear 的测试并按新要求更新对应验收，不把旧测试通过当作每日 Clear 已实现。本项需要实现与验证后再更新状态。
 
 <a id="change-036"></a>
 
-## 036 Sprint 1 peer feedback：活动计时结束提示音
+## 036 活动自然到时提示音：Mute、加时与事件去重
 
-- 提出日期 **2026-11-29**，来源 Sprint 1 peer feedback，状态 `unresolved`；用户仅要求加入记录，尚未实施。
-- **用户需求**：当 timer 到时、完成页出现时，播放一个 **soft or fun sound**，提醒用户活动已完成。声音应短、柔和，符合 ALONG 的陪伴风格；具体音色／素材仍需用户审核。
-- 明确触发点是计时活动自然到时并进入完成状态／完成页；不能只因访问或重新渲染 Result 页面就反复播放。未来实现应按完成事件去重，避免导航返回、Fast Refresh 或重复回调造成多次提示。
-- **待确认范围**：手动 Finish、提前离开、No timer 活动是否也播放；Continue a little longer 再次到时的播放规则。用户当前没有明确这些情况，不自动扩展为所有结果页都有声音。
-- **待确认声音策略**：是否随现有 Mute 一起静音、是否需要独立开关、默认音量，以及与伙伴正在播放的语音如何衔接。实现时核对系统音量／静音行为，不能覆盖用户已选择的静音体验。
-- 素材来源、使用许可与具体音频文件待确定；后续纳入 repo 的正式 assets 并记录来源。当前不把此项视为 023 全局背景音乐，也不默认新增后台系统通知、震动或通知权限。
-- 验收方向：自然到时与完成页切换时提示一次；重复渲染／返回不重复；按最终确认的规则处理静音、伙伴语音、Continue 和离开清理。在 iPhone 实测响度与体验，不能仅靠 Web 播放证明原生已完成。
+- 提出日期 2026-11-29；2026-11-30 用户确认以下建议。状态 `unresolved`，已授权队友实施；本次不改声音代码。
+- 提示音采用**轻柔、无人声、约一秒以内的短铃**；先提供具体候选供试听确认，再纳入正式 assets 并记录来源。复用已有 expo-audio，不加播放库或新原生依赖。
+- 仅在**计时活动自然到时**并出现完成页时播放。提前退出／stopped、手动提前 Finish、No timer 活动完成均暂不播放。
+- 这里的 **Continue 明确指完成页的 `Continue a little longer`**。用户问到的正是这一入口：点击后再次自然到时可以再响一次，但同一 session 不重复领取熟悉度奖励或新增完成历史。
+- 按每次真正的到时／完成事件去重；可依据 session 与当前 continuation 区分两次有效到时，不能只按 Result 页面 mount 或重渲染触发，也不能仅按 sessionId 永久压掉后一次合法加时提示。
+- 遵守现有 Mute：静音时不响，之后 unmute 不补播过期提示；不新增独立声音开关，也不改变全局系统静音／后台播放策略。
+- 完成时先停止／清理伙伴语音，再播放短提示，避免叠音；声音加载／播放失败不能阻止完成页、历史或奖励结算。
+- 无新后台通知、录音、麦克风权限、震动或 haptics 依赖；它不是 023 的全局 BGM。当前原生配置继续冻结。
+- 验收：自然到时恰好一次；返回／重渲染不补响；Mute 生效；Continue a little longer 再到时可再响但不重领奖；提前／无计时不响；语音不重叠、离开清理正常。旧开发包若缺 ExpoAudio，应记录实机验证受阻，不能为测试删除音频模块或宣称已经通过。
 
 <a id="change-037"></a>
 
@@ -1410,7 +1394,7 @@
 - 提出／批准日期 2026-11-29，状态 in-progress；用户确认本轮仅推进 P0，P1 待其审核。
 - 持久匿名身份，同设备保留凭据后可恢复；不增加邮箱登录、profile page 或账号绑定。清除 app 数据／卸载／退出身份后不承诺找回。
 - Supabase 只覆盖代码中已存在且已持久化的数据：完整 Profile（伙伴、有序 Saved、自定义定义、完成历史／快照、当前／累计熟悉度、归零／待提示状态及奖励去重 ID）、四项 SessionSettings、独立 Journal（所有已存日期、原文、心情、实际 pre-written reply／replyId）。
-- 云端 `along_documents` 按 owner＋scope 存三个独立 document；不重写现有领域结构／计时逻辑。保留原缓存 key、一次原始快照、稳定操作 ID、持久化 pending／in-flight 队列、版本冲突检测和失败重试。Clear 只提交空 journal，不清 profile／settings。
+- 云端 `along_documents` 按 owner＋scope 存三个独立 document；不重写现有领域结构／计时逻辑。保留原缓存 key、一次原始快照、稳定操作 ID、持久化 pending／in-flight 队列、版本冲突检测和失败重试。P0 当前旧 Clear 提交空 journal；035 最新已确认改为只移除选定日并提交保留其他日期的 journal，尚未实现。两种操作均不清 profile／settings。
 - 029 暂缓，完成 Low／Medium／High 为 5／8／10，提前离开 0；Continue 不重复奖励。当前满 100 提示并归零，不上线新伙伴解锁。035 LLM 已取消，保持现有固定回应。
 - 所有 unresolved 功能不提前建表／接口，包括 AR 状态、部分奖励、自定义编辑删除、历史日记 UI、单条日记管理、提示音和 onboarding。
 - 已建立 ALONG Free organization（munsuloycxwxsnzzxhsk）与 along 项目（ihktebzdidjjywpvsxzd，us-west-1，工具报价 $0/月），部署 migration／RLS／compare-and-set RPC，并开启用户批准的匿名登录。

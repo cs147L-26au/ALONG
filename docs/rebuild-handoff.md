@@ -4,7 +4,7 @@ Prepared 2026-11-29. Changes 038–040 refer to [the modification log](temp-app-
 
 ## Source to build
 
-Use the reviewed commit containing the P0 changes, not the older installed development client. The intended baseline is the commit titled `Add anonymous cloud sync and prepare native AR rebuild` that introduces these P0 changes. Use its immutable GitHub commit URL in the teacher request rather than an older installed client or a moving main-branch link. Preserve all course identifiers and signing configuration already in app.json/eas.json.
+**2026-11-30 user decision:** The teacher rebuild has not been requested yet. The user plans to submit a reviewed, pushed combined commit after the partner finishes changes 021, 022, 030, 026, 027, 035 and 036. Change 001 is handled separately by the user. [9cbe882](https://github.com/cs147L-26au/ALONG/commit/9cbe882a5d62beabd49e93e33a56c1162900fe37) is the existing P0 native baseline, not automatically the final source commit to give the teacher. Preserve its native dependencies/configuration, course identifiers and signing setup. Supply the exact immutable combined-commit URL when the rebuild is actually requested.
 
 - Expo 58.0.26 / React Native 0.88.1 / React 19.3.
 - Existing expo-audio 58.0.12 and its explicit expo-asset 58.0.21 peer must be included: the currently installed client throws Cannot find native module ExpoAudio when an activity starts.

@@ -10,7 +10,7 @@ Read a little page still uses the existing fixed PoetryDB request. Change 001 re
 
 ## Runtime and verification
 
-`src/services/supabase.ts` configures credential persistence, token refresh and network timeouts. `src/storage/CloudStorage.ts` keeps original local keys, backups, pending/in-flight operations and revision checks. Normal screens retain the same layout; cloud failure adds a small local-save/retry notice. Clear journal empties only its own scope.
+`src/services/supabase.ts` configures credential persistence, token refresh and network timeouts. `src/storage/CloudStorage.ts` keeps original local keys, backups, pending/in-flight operations and revision checks. Normal screens retain the same layout; cloud failure adds a small local-save/retry notice. P0 currently implements whole-journal Clear within its own scope. The approved 035 follow-up will clear only the selected day, retaining other dates in the same journal document; that behavior is not implemented by this documentation update.
 
 115 tests and type checking pass. Real cloud verification used two synthetic anonymous accounts: session restoration, 5+8+10=23 points with no duplicate completion, journal Clear without touching the profile, cross-owner read/write denial, and unauthenticated access denial all passed. These synthetic QA accounts are separate from any real app user; their cleanup was not executed because the tool’s deletion confirmation expired.
 
