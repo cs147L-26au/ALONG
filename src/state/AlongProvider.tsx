@@ -232,6 +232,7 @@ function useAlongState() {
       );
       sessionRef.current = next;
       setSession(next);
+      return next.id;
     },
     [preferences],
   );

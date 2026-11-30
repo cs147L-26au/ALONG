@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityScene } from "../components/ActivityScene";
 import { ActivitySettings } from "../components/ActivitySettings";
+import { ReadingCard } from "../components/ReadingCard";
 import { SessionCaptions } from "../components/SessionCaptions";
 import { Button, Page, Text } from "../components/ui";
 import { promptsForActivity } from "../data/companionPrompts";
@@ -267,6 +268,7 @@ export default function SessionScreen() {
           ))}
         </View>
       </View>
+      {activity.id === "read" && <ReadingCard scope={`session:${session.id}`} label="Open the reading" enabled={active} />}
       {voice.error && (
         <View style={{ gap: 8 }}>
           <Text variant="small" accessibilityRole="alert">

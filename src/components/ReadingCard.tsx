@@ -1,97 +1,74 @@
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
-
-import { loadPoem, type Poem } from "../services/poetry";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useFocusEffect } from "expo-router";
+import {
+  ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet,
+  useWindowDimensions, View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { readingStore } from "../services/readingStore";
 import { colors, shared } from "../theme/theme";
 import { Button, Icon, Text } from "./ui";
 
-type ReadingState =
-  | { status: "closed" | "loading" | "error" }
-  | { status: "ready"; poem: Poem };
-
-export function ReadingCard() {
-  const [state, setState] = useState<ReadingState>({ status: "closed" });
-  const request = useRef<AbortController | null>(null);
-
-  useEffect(() => () => request.current?.abort(), []);
-
-  async function openPoem() {
-    if (request.current) {
-      return;
-    }
-    const controller = new AbortController();
-    request.current = controller;
-    setState({ status: "loading" });
-    try {
-      const poem = await loadPoem(controller.signal);
-      if (!controller.signal.aborted) {
-        setState({ status: "ready", poem });
-      }
-    } catch {
-      if (!controller.signal.aborted) {
-        setState({ status: "error" });
-      }
-    } finally {
-      if (request.current === controller) {
-        request.current = null;
-      }
-    }
-  }
-
-  function closePoem() {
-    request.current?.abort();
-    request.current = null;
-    setState({ status: "closed" });
-  }
-
-  if (state.status === "closed") {
-    return (
-      <Button
-        secondary
-        label="Find something to read"
-        onPress={openPoem}
-        icon={<Icon name="library" size={20} />}
-      />
-    );
-  }
+export function ReadingCard({ scope, label = "Find something to read", enabled = true }: {
+  scope: string;
+  label?: string;
+  enabled?: boolean;
+}) {
+  const state = useSyncExternalStore(readingStore.subscribe, readingStore.getSnapshot, readingStore.getSnapshot);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const close = useCallback(() => readingStore.close(scope), [scope]);
+  useFocusEffect(useCallback(() => close, [close]));
+  useEffect(() => { if (!enabled) close(); }, [enabled, close]);
+  const visible = enabled && state.viewer === scope;
 
   return (
-    <View style={[shared.card, styles.content]}>
-      {state.status === "loading" && (
-        <View style={shared.row}>
-          <ActivityIndicator color={colors.primary} />
-          <Text accessibilityLiveRegion="polite">Finding a poem…</Text>
+    <>
+      <Button secondary label={label} disabled={!enabled}
+        onPress={() => readingStore.open(scope)} icon={<Icon name="library" size={20} />} />
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+        <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={close}
+            accessibilityRole="button" accessibilityLabel="Close reading" />
+          <View accessibilityViewIsModal style={[shared.card, styles.dialog,
+            { maxHeight: Math.max(240, height - insets.top - insets.bottom - 48) }]}>
+            <View style={styles.header}>
+              <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>Something to read</Text>
+              <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close reading"
+                style={styles.close}><Icon name="close" /></Pressable>
+            </View>
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.poem}
+              key={state.poem ? `${state.poem.author}:${state.poem.title}` : "empty"}>
+              {state.poem ? <>
+                <Text variant="heading" accessibilityRole="header">{state.poem.title}</Text>
+                <Text variant="small">By {state.poem.author}</Text>
+                <Text>{state.poem.lines.join("\n")}</Text>
+                <Text variant="small">From PoetryDB</Text>
+              </> : <View style={styles.empty}>
+                {state.loading && <ActivityIndicator color={colors.primary} />}
+                <Text>{state.loading ? "Finding a poem…" : "You can also read something you’ve brought along."}</Text>
+              </View>}
+            </ScrollView>
+            {state.loading && state.poem && <View style={shared.row}>
+              <ActivityIndicator color={colors.primary} /><Text variant="small" accessibilityLiveRegion="polite">Finding another poem…</Text>
+            </View>}
+            {state.error && <Text variant="small" accessibilityRole="alert">{state.error}</Text>}
+            <Button secondary label={state.poem ? "Refresh · Another poem" : state.loading ? "Finding a poem…" : "Try again"}
+              icon={<Icon name="refresh" size={20} />} disabled={state.loading}
+              onPress={() => { void readingStore.refresh(scope); }} />
+          </View>
         </View>
-      )}
-      {state.status === "error" && (
-        <>
-          <Text accessibilityLiveRegion="polite">
-            The poem couldn’t load. You can try again or bring your own reading.
-          </Text>
-          <Button secondary label="Try again" onPress={openPoem} />
-        </>
-      )}
-      {state.status === "ready" && (
-        <>
-          <Text variant="heading" accessibilityRole="header">
-            {state.poem.title}
-          </Text>
-          <Text variant="small">By {state.poem.author}</Text>
-          <Text>{state.poem.lines.join("\n")}</Text>
-          <Text variant="small">From PoetryDB</Text>
-        </>
-      )}
-      <Button
-        secondary
-        label={state.status === "loading" ? "Cancel" : "Close reading"}
-        onPress={closePoem}
-      />
-    </View>
+      </Modal>
+    </>
   );
 }
 
 export default ReadingCard;
-
 const styles = StyleSheet.create({
-  content: { gap: 12 },
+  overlay: { flex: 1, paddingHorizontal: 24, justifyContent: "center", alignItems: "center", backgroundColor: "#18211470" },
+  dialog: { width: "100%", maxWidth: 440, gap: 16, flexShrink: 1 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  poem: { gap: 14, paddingBottom: 4 },
+  empty: { minHeight: 160, justifyContent: "center", gap: 14 },
 });

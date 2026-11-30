@@ -6,7 +6,9 @@ The team project is [along](https://supabase.com/dashboard/project/ihktebzdidjjy
 
 ## Existing reading API
 
-Read a little page still uses the existing fixed PoetryDB request. Change 001 remains unresolved and was not implemented as part of P0. No poetry history or cloud reading table was added. [PoetryDB API](https://github.com/thundercomb/poetrydb#readme)
+Change 001 (2026-11-30) replaces the fixed request with optional random English poetry from PoetryDB. Setup’s **Find something to read** and the session’s **Open the reading** share one in-memory poem and the same reading modal. **Refresh · Another poem** explicitly requests a different poem; reopening does not fetch. Starting, pausing and resuming retain the poem; opening the modal does not pause the timer. Users can start with their own reading without calling the API.
+
+The service prefers `/linecount,random/-20;1` (up to 20 nonempty lines), falls back to `/random/1` if that query fails, shares an eight-second timeout, validates response size/shape, and bounds repeat avoidance to three selections. Failed refreshes retain the last poem; closing cancels in-flight requests and ignores stale results. PoetryDB has no separate language/style parameter. Browser live retrieval and Refresh passed; iPhone verification remains pending. No poetry history or cloud reading table was added. [PoetryDB API](https://github.com/thundercomb/poetrydb#readme)
 
 ## Runtime and verification
 

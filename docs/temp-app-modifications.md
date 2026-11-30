@@ -8,7 +8,7 @@
 
 | 修改号码 | 问题 | 状态 |
 | --- | --- | --- |
-| [001](#change-001) | 随机诗歌弹窗、Refresh、Setup／Session 共享 | `unresolved` · 11/30 由用户负责，不交给队友 |
+| [001](#change-001) | 随机诗歌弹窗、Refresh、Setup／Session 共享 | `in-progress` · 已实现／浏览器通过，待 iPhone 验收；未 commit |
 | [002](#change-002) | 恢复 Home 布局与暂未实现入口 | `in-progress` · 已实现，待实机验收 |
 | [003](#change-003) | Edit time 使用分钟／秒滚轮 | `in-progress` · 已实现，待实机验收 |
 | [004](#change-004) | 场景放大、伙伴放置与背景控制 | `unresolved` · 尚未实现 |
@@ -87,9 +87,9 @@
 
 ## 001 随机诗歌弹窗、Refresh 与 Setup／Session 共享阅读
 
-- 首次提出日期 2026-11-19；最新确认 2026-11-30。状态 `unresolved`，本次只更新方案，未改 app 代码。
+- 首次提出日期 2026-11-19；最新实施 2026-11-30。状态 `in-progress`：已完成实现及浏览器验证，等待用户 iPhone 验收；按用户要求暂不 commit／push。
 - **负责人：用户自己；从给 project partner／其 AI 的 handoff 移除。** 队友可改其被分配的 Session 控件，但不要实施／删除／覆盖本项阅读功能；双方在 SessionScreen 的改动需最小化并协调合并。
-- 适用活动 `Read a little page`，activity ID `read`。现有代码固定加载 Wordsworth，ReadingCard 只挂在 Setup，诗歌状态为组件内部状态；这些仍是当前代码行为，不把本方案视为已实现。
+- 适用活动 `Read a little page`，activity ID `read`。原先固定 Wordsworth／仅 Setup 内联展示的行为已替换为随机诗歌、共享弹窗及当前活动内存状态。
 
 ### 最新产品目标与入口
 
@@ -107,7 +107,7 @@
 - 继续用 PoetryDB 的真实外部 API，不引入 LLM、翻译服务或新的 key；来源和作者需要如实显示。
 - 2026-11-30 核对 [PoetryDB 官方 API 文档](https://github.com/thundercomb/poetrydb/blob/main/README.md)：有 `random` 及 `linecount` 字段，并文档化行数区间／最大行数与 random 的组合，例如 `/linecount,random/-20;1`；没有独立 language 或风格字段。作者资料中的 themes 不能当作诗歌风格筛选接口。
 - 实施时优先验证随机短诗的组合接口；行数上限可用则用，若线上端点不支持／无结果，则采用普通随机取诗，不为语言／风格／长度额外建筛选系统。英文来源可沿用现有 PoetryDB 英文诗歌语料，不能声称调用了不存在的语言参数。
-- 本环境对 `/random/1` 和组合接口的直接读取都返回 HTTP 403；因此目前**只验证了文档能力，没有验证线上随机请求成功**。这不证明 API 一定不支持筛选；实施时应在实际 App 网络环境检查，失败仍提供真实错误／重试与用户自备材料路径，不把 mock 冒充实时数据。
+- **实际联网验证已更新**：命令行读取曾返回 HTTP 403，但正常 Chrome 访问组合接口并重新加载成功返回不同诗歌；临时隔离的真实 App 浏览器预览也成功初次取诗及 Refresh。当前优先使用 `/linecount,random/-20;1`，失败退回 `/random/1`，所有尝试共享八秒超时；Refresh 连续重复最多尝试三次，仍重复则保留原诗并提示重试。没有添加代理、key、硬编码诗歌 fallback 或额外语言／风格筛选。
 
 ### 状态、数据连续性与验收
 
@@ -116,7 +116,16 @@
 - 把当前诗歌从两个独立 ReadingCard 实例中提到适当的共享状态／当前活动上下文；具体代码组织由本项实施时决定，不为它添加 Supabase 表或跨设备同步。
 - 检查两个入口的指定位置、弹窗开关／内部滚动、首次取诗、Refresh、相同诗歌跨页面连续性、无诗直接开始活动、失败／取消／快速点击，以及关闭后重新打开保持内容。
 - 回归 028 的 Setup 首屏说明入口可发现性、计时／暂停、字幕、声音、收藏、历史和奖励去重。预计涉及 poetry service、ReadingCard、SetupScreen、SessionScreen、共享状态及 poetry tests。
-- 尚未实现；后续由用户单独推进，队友本次不接手。
+
+### 2026-11-30 实施与验证（未 commit）
+
+- `poetry.ts` 改为随机短诗优先、普通随机 fallback；校验任意有效诗名／作者／正文，保留空行与来源标注。涵盖 HTTP／格式／大小错误、取消／超时和有限重复重试。
+- `readingStore.ts` 保存当前阅读流程的内存状态；Setup 与准确的 session ID 关联。初次打开才请求、重新打开保留内容、Refresh 失败保留原诗；取消和新流程都隔离旧响应，不持久化或上传诗歌。
+- `ReadingCard.tsx` 改为复用现有视觉样式的 Modal，带关闭、内部滚动和 Refresh。Setup 入口移到说明上方，并测量新增入口高度以保留首屏说明；Session 入口位于四按钮后、Activity settings 前。
+- `AlongProvider.start` 仅新增返回 session ID；未改变计时、声音、字幕、历史／熟悉度逻辑。`SessionScreen` 仅新增 import 与阅读入口，便于与队友合并。
+- TypeScript、全部 **127 tests**、`git diff --check` 和真实项目 Web export 通过。新增／更新 poetry 与 reading-store 测试覆盖接口 fallback、重复／格式／取消／超时、跨页面共享、无诗直接开始、关闭／重开、并发／过期响应及失败保留。
+- 使用临时独立 localhost:8082 预览，关闭云连接并与真实手机数据隔离。真实 API 成功；390×844 Setup 两入口完整可见；320×568 弹窗可滚动且按钮可用；取诗 → Refresh → 关闭／重开 → Start → Session 保持同诗通过。计时在弹窗内继续（2:57 → 2:52）；手动暂停后开关弹窗保持 2:47；15 秒活动在弹窗打开时自然完成并关闭弹窗、进入完成页，保留原奖励流程。
+- 证据在 repo 外 `CS 147/A8/verification-001`。iPhone 真机触控／Modal 与网络仍待用户验收；不把浏览器验证当作真机验收。未更改任何 dependency、lockfile、原生配置／权限、AR 或云存储 schema；未 commit／push。
 
 <a id="change-002"></a>
 

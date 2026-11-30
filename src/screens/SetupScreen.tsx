@@ -14,6 +14,7 @@ import { DurationEditor } from "../components/DurationEditor";
 import { ReadingCard } from "../components/ReadingCard";
 import { Button, Icon, Page, Text } from "../components/ui";
 import { formatTime } from "../domain/session";
+import { readingStore } from "../services/readingStore";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
@@ -31,16 +32,18 @@ export default function SetupScreen() {
   const [duration, setDuration] = useState<number | null>(
     activity?.noTimer ? null : activity?.seconds ?? 120,
   );
+  const [readingToken] = useState(() => `setup:${Date.now()}:${Math.random()}`);
+  const readingScope = `${readingToken}:${routeId}`;
   const [editing, setEditing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(height - insets.top - insets.bottom - 64);
-  const [sections, setSections] = useState({ title: 52, duration: 64, start: 58, guide: 60 });
+  const [sections, setSections] = useState({ title: 52, duration: 64, start: 58, guide: 60, reading: 56 });
   const measure = (key: keyof typeof sections, next: number) =>
     setSections(previous => previous[key] === next ? previous : { ...previous, [key]: next });
   // Keep the collapsed guide entry on the first screen; expanded instructions may scroll.
   // 12px top + four 12px gaps + 20px bottom + 2px guide-card border.
   const sceneHeight = Math.max(160, Math.min(500,
-    viewportHeight - sections.title - sections.duration - sections.start - sections.guide - (invited === "1" ? 115 : 82),
+    viewportHeight - sections.title - sections.duration - sections.start - sections.guide - (invited === "1" ? 115 : 82) - (activity?.id === "read" ? sections.reading + 12 : 0),
   ));
   if (!activity)
     return (
@@ -136,11 +139,15 @@ export default function SetupScreen() {
           />
         }
         onPress={() => {
-          start(id, duration);
+          const sessionId = start(id, duration);
+          if (id === "read" && sessionId) readingStore.shareWith(readingScope, `session:${sessionId}`);
           router.push("/session");
         }}
       />
       </View>
+      {id === "read" && <View onLayout={event => measure("reading", event.nativeEvent.layout.height)}>
+        <ReadingCard scope={readingScope} />
+      </View>}
       <View style={[shared.card, { padding: 0, overflow: "hidden" }]}>
         <Pressable
           accessibilityRole="button"
@@ -180,7 +187,6 @@ export default function SetupScreen() {
           </View>
         )}
       </View>
-      {id === "read" && <ReadingCard />}
       <DurationEditor
         visible={editing}
         value={duration}
