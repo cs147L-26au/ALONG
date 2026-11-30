@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_SESSION_SETTINGS,
-  PROMPT_GAP_SECONDS,
   createSession,
   elapsed,
   remaining,
@@ -104,7 +103,8 @@ test("display, mute and caption options never change the clock or one another", 
 test("preferences restore valid choices, discard corrupt fields and leave defaults unshared", () => {
   const preferences = {
     timerDisplay: "elapsed",
-    promptFrequency: "request",
+    promptFrequency: "occasional",
+    speechFrequency: "high",
     showCaptions: false,
     muted: true,
   } as const;
@@ -129,221 +129,105 @@ test("preferences restore valid choices, discard corrupt fields and leave defaul
   assert.notEqual(first.settings, preferences);
 });
 
-test("existing sessions from before Fast Refresh receive safe default controls", () => {
+test("existing sessions from before Fast Refresh use the four-second opening delay", () => {
   const legacy = createSession("s", "water", "low", 180, 0);
   delete legacy.settings;
   delete legacy.promptIndex;
   delete legacy.nextPromptAt;
   assert.deepEqual(sessionSettings(legacy), DEFAULT_SESSION_SETTINGS);
-  assert.equal(advanceSessionPrompt(legacy, 3, 0).promptIndex, 0);
+  assert.equal(advanceSessionPrompt(legacy, 20, 3999), legacy);
+  assert.equal(advanceSessionPrompt(legacy, 20, 4000).promptIndex, 0);
+  const zeroDeadline = { ...legacy, nextPromptAt: 0 };
+  assert.equal(advanceSessionPrompt(zeroDeadline, 20, 3999), zeroDeadline);
 });
 
-test("Occasional starts with the first original line and waits a full active minute", () => {
-  const first = advanceSessionPrompt(
-    createSession("s", "water", "low", 180, 0),
-    3,
-    0,
-  );
-  assert.equal(first.promptIndex, 0);
-  assert.equal(PROMPT_GAP_SECONDS, 60);
-  assert.equal(advanceSessionPrompt(first, 3, 59999), first);
-  assert.equal(advanceSessionPrompt(first, 3, 60000).promptIndex, 1);
+test("legacy Quiet restores automatic Medium with both output controls off", () => {
+  for (const muted of [false, true])
+    for (const showCaptions of [false, true]) {
+      const migrated = parseSessionSettings(JSON.stringify({
+        timerDisplay: "hidden", promptFrequency: "quiet", muted, showCaptions,
+      }));
+      assert.deepEqual(migrated, {
+        timerDisplay: "hidden", promptFrequency: "occasional", speechFrequency: "medium",
+        muted: true, showCaptions: false,
+      });
+      assert.deepEqual(parseSessionSettings(JSON.stringify(migrated)), migrated);
+    }
 });
 
-test("pausing excludes wall-clock time from automatic prompt progression", () => {
-  const first = advanceSessionPrompt(
-    createSession("s", "water", "low", null, 0),
-    3,
-    0,
-  );
-  const paused = pauseSession(first, 20000);
-  assert.equal(advanceSessionPrompt(paused, 3, 200000), paused);
-  const resumed = resumeSession(paused, 200000);
-  assert.equal(advanceSessionPrompt(resumed, 3, 239999), resumed);
-  assert.equal(advanceSessionPrompt(resumed, 3, 240000).promptIndex, 1);
-});
-
-test("On request starts empty, advances only on demand and never loops exhausted lines", () => {
-  let current = createSession("s", "water", "low", null, 0, {
-    ...DEFAULT_SESSION_SETTINGS,
-    promptFrequency: "request",
-  });
-  assert.equal(current.promptIndex, -1);
-  assert.equal(advanceSessionPrompt(current, 3, 100000), current);
-  for (let index = 0; index < 3; index++) {
-    current = advanceSessionPrompt(current, 3, 100000, true);
-    assert.equal(current.promptIndex, index);
-  }
-  assert.equal(advanceSessionPrompt(current, 3, 200000, true), current);
-  const paused = pauseSession(current, 200000);
-  assert.equal(advanceSessionPrompt(paused, 3, 300000, true), paused);
-});
-
-test("legacy Quiet restores as Occasional with both output controls off", () => {
-  const saved = {
-    timerDisplay: "elapsed",
-    promptFrequency: "quiet",
-    muted: false,
-    showCaptions: true,
-  };
-  const migrated = parseSessionSettings(JSON.stringify(saved));
-  assert.deepEqual(migrated, {
-    timerDisplay: "elapsed",
-    promptFrequency: "occasional",
-    muted: true,
-    showCaptions: false,
-  });
-  assert.deepEqual(parseSessionSettings(JSON.stringify(migrated)), migrated);
-});
-
-test("mute and caption visibility do not stop or restart the prompt sequence", () => {
-  const first = advanceSessionPrompt(
-    createSession("s", "water", "low", null, 0),
-    3,
-    0,
-  );
-  const silent = updateSessionSettings(
-    first,
-    { muted: true, showCaptions: false },
-    10000,
-  );
-  assert.equal(silent.nextPromptAt, first.nextPromptAt);
-  const second = advanceSessionPrompt(silent, 3, 60000);
-  assert.equal(second.promptIndex, 1);
-  assert.equal(sessionSettings(second).muted, true);
-  assert.equal(sessionSettings(second).showCaptions, false);
+test("all four output combinations keep the measured automatic prompt schedule", () => {
+  for (const muted of [false, true])
+    for (const showCaptions of [false, true]) {
+      const first = advanceSessionPrompt(createSession("s", "water", "low", null, 0), 20, 4000);
+      const changed = updateSessionSettings(first, { muted, showCaptions }, 10000);
+      assert.equal(changed.nextPromptAt, first.nextPromptAt);
+      assert.equal(advanceSessionPrompt(changed, 20, 21499), changed);
+      const second = advanceSessionPrompt(changed, 20, 21500);
+      assert.equal(second.promptIndex, 1);
+      assert.equal(sessionSettings(second).muted, muted);
+      assert.equal(sessionSettings(second).showCaptions, showCaptions);
+      assert.equal(elapsed(second, 21500), 21.5);
+    }
 });
 
 test("ended sessions never advance captions or accept control changes", () => {
   const ended = finishSession(createSession("s", "water", "low", 15, 0), 15000);
-  assert.equal(advanceSessionPrompt(ended, 3, 20000, true), ended);
-  assert.equal(updateSessionSettings(ended, { muted: true }, 20000), ended);
+  assert.equal(advanceSessionPrompt(ended, 20, 20000), ended);
+  assert.equal(updateSessionSettings(ended, { muted: true, speechFrequency: "high" }, 20000), ended);
 });
 
-test("all eighteen activities have exactly their three nonempty original captions", () => {
+test("all eighteen activities expose twenty nonempty Figma captions", () => {
   assert.equal(Object.keys(companionPrompts).length, 18);
   for (const lines of Object.values(companionPrompts)) {
-    assert.equal(lines.length, 3);
-    assert.ok(
-      lines.every((line) => typeof line === "string" && line.length > 0),
-    );
+    assert.equal(lines.length, 20);
+    assert.ok(lines.every((line) => typeof line === "string" && line.length > 0));
   }
-  assert.equal(
-    companionPrompts.water[0],
-    "If you like, notice the color of your cup before taking a sip.",
-  );
+  assert.equal(companionPrompts.water[0], "A sip sounds good right now.");
 });
 
-test("legacy Quiet migration preserves the silent result for every old output combination", () => {
-  for (const muted of [false, true])
-    for (const showCaptions of [false, true]) {
-      const migrated = parseSessionSettings(
-        JSON.stringify({
-          timerDisplay: "hidden",
-          promptFrequency: "quiet",
-          muted,
-          showCaptions,
-        }),
-      );
-      assert.equal(migrated.promptFrequency, "occasional");
-      assert.equal(migrated.muted, true);
-      assert.equal(migrated.showCaptions, false);
-      assert.equal(migrated.timerDisplay, "hidden");
-    }
-});
-
-test("an already-open legacy Quiet session keeps time and prompt progress when either output is enabled", () => {
-  const first = advanceSessionPrompt(
-    createSession("legacy", "water", "low", null, 0),
-    3,
-    0,
-  );
+test("an already-open legacy Quiet session keeps time and cue progress when outputs are enabled", () => {
+  const first = advanceSessionPrompt(createSession("legacy", "water", "low", null, 0), 20, 4000);
   const legacy = {
     ...first,
-    settings: JSON.parse(
-      '{"timerDisplay":"remaining","promptFrequency":"quiet","muted":false,"showCaptions":true}',
-    ),
+    settings: JSON.parse('{"timerDisplay":"remaining","promptFrequency":"quiet","muted":false,"showCaptions":true}'),
   };
   assert.equal(sessionSettings(legacy).showCaptions, false);
   const voiceOnly = updateSessionSettings(legacy, { muted: false }, 10000);
   assert.deepEqual(sessionSettings(voiceOnly), {
-    timerDisplay: "remaining",
-    promptFrequency: "occasional",
-    muted: false,
-    showCaptions: false,
+    ...DEFAULT_SESSION_SETTINGS, muted: false, showCaptions: false,
   });
-  assert.equal(voiceOnly.nextPromptAt, 60);
+  assert.equal(voiceOnly.nextPromptAt, first.nextPromptAt);
   assert.equal(voiceOnly.promptIndex, 0);
   assert.equal(elapsed(voiceOnly, 10000), 10);
-  const captions = updateSessionSettings(
-    voiceOnly,
-    { showCaptions: true },
-    20000,
-  );
-  assert.equal(captions.nextPromptAt, 60);
+  const captions = updateSessionSettings(voiceOnly, { showCaptions: true }, 20000);
+  assert.equal(captions.nextPromptAt, first.nextPromptAt);
   assert.equal(captions.promptIndex, 0);
   assert.equal(sessionSettings(captions).muted, false);
   assert.equal(legacy.settings.promptFrequency, "quiet");
 });
 
-test("all four output combinations keep automatic prompts on the same active-time schedule", () => {
-  for (const muted of [false, true])
-    for (const showCaptions of [false, true]) {
-      const first = advanceSessionPrompt(
-        createSession("s", "water", "low", null, 0),
-        3,
-        0,
-      );
-      const changed = updateSessionSettings(
-        first,
-        { muted, showCaptions },
-        10000,
-      );
-      assert.equal(changed.nextPromptAt, 60);
-      assert.equal(advanceSessionPrompt(changed, 3, 59999).promptIndex, 0);
-      const second = advanceSessionPrompt(changed, 3, 60000);
-      assert.equal(second.promptIndex, 1);
-      assert.equal(sessionSettings(second).muted, muted);
-      assert.equal(sessionSettings(second).showCaptions, showCaptions);
-    }
-});
-
-test("On request can advance with both outputs off and reopening captions keeps the current line", () => {
-  let current = createSession("s", "water", "low", null, 0, {
-    ...DEFAULT_SESSION_SETTINGS,
-    promptFrequency: "request",
-    muted: true,
-    showCaptions: false,
-  });
-  assert.equal(advanceSessionPrompt(current, 3, 60000), current);
-  current = advanceSessionPrompt(current, 3, 60000, true);
-  assert.equal(current.promptIndex, 0);
-  current = advanceSessionPrompt(current, 3, 61000, true);
-  assert.equal(current.promptIndex, 1);
-  const visible = updateSessionSettings(current, { showCaptions: true }, 62000);
+test("reopening captions keeps the current line without replaying or changing frequency", () => {
+  const first = advanceSessionPrompt(createSession("s", "water", "low", null, 0, {
+    ...DEFAULT_SESSION_SETTINGS, muted: true, showCaptions: false,
+  }), 20, 4000);
+  const second = advanceSessionPrompt(first, 20, 21500);
+  const visible = updateSessionSettings(second, { showCaptions: true }, 22000);
   assert.equal(visible.promptIndex, 1);
+  assert.equal(visible.nextPromptAt, second.nextPromptAt);
   assert.equal(sessionSettings(visible).muted, true);
-  assert.equal(advanceSessionPrompt(visible, 3, 120000), visible);
+  assert.equal(sessionSettings(visible).speechFrequency, "medium");
 });
 
 test("output toggles while paused do not resume time or prompts", () => {
-  const first = advanceSessionPrompt(
-    createSession("s", "water", "low", null, 0),
-    3,
-    0,
-  );
-  const paused = pauseSession(first, 20000);
-  const hidden = updateSessionSettings(
-    paused,
-    { muted: true, showCaptions: false },
-    100000,
-  );
+  const first = advanceSessionPrompt(createSession("s", "water", "low", null, 0), 20, 4000);
+  const paused = pauseSession(first, 10000);
+  const hidden = updateSessionSettings(paused, { muted: true, showCaptions: false }, 100000);
   const visible = updateSessionSettings(hidden, { showCaptions: true }, 110000);
   assert.equal(visible.status, "paused");
-  assert.equal(elapsed(visible, 120000), 20);
+  assert.equal(elapsed(visible, 120000), 10);
   assert.equal(visible.promptIndex, 0);
-  assert.equal(advanceSessionPrompt(visible, 3, 120000), visible);
+  assert.equal(advanceSessionPrompt(visible, 20, 120000), visible);
   const resumed = resumeSession(visible, 130000);
-  assert.equal(advanceSessionPrompt(resumed, 3, 169999), resumed);
-  assert.equal(advanceSessionPrompt(resumed, 3, 170000).promptIndex, 1);
+  assert.equal(advanceSessionPrompt(resumed, 20, 141499), resumed);
+  assert.equal(advanceSessionPrompt(resumed, 20, 141500).promptIndex, 1);
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import {
   CompanionVoiceController,
   VoiceLedger,
@@ -7,6 +7,15 @@ import {
   type VoiceReport,
   type VoiceEvent,
 } from "../src/services/companionVoice.ts";
+import {
+  createSession,
+  advanceSessionPrompt,
+  settleSessionPrompt,
+} from "../src/domain/session.ts";
+const controllers: CompanionVoiceController[] = [];
+afterEach(() => {
+  for (const controller of controllers.splice(0)) controller.dispose();
+});
 const cue = (overrides: Partial<VoiceSnapshot> = {}): VoiceSnapshot => ({
   sessionId: "s",
   cueKey: "s:sleepy:water:0",
@@ -17,26 +26,56 @@ const cue = (overrides: Partial<VoiceSnapshot> = {}): VoiceSnapshot => ({
   blocked: false,
   ...overrides,
 });
-function fixture(ledger = new VoiceLedger()) {
+
+test("setup failure before the first cue stays attributable to each delivered cue until retry", () => {
+  const { controller, reports, handles } = fixture();
+  controller.setReady(false);
+  controller.setupFailed();
+  controller.update(cue());
+  assert.equal(reports.at(-1)?.state, "error");
+  assert.equal(reports.at(-1)?.cueKey, "s:sleepy:water:0");
+  controller.update(cue({ cueKey: "s:sleepy:water:1", source: 2 }));
+  assert.equal(reports.at(-1)?.state, "error");
+  assert.equal(reports.at(-1)?.cueKey, "s:sleepy:water:1");
+  controller.setReady(true); controller.retry();
+  assert.equal(handles.length, 1);
+  assert.equal(reports.at(-1)?.state, "playing");
+  assert.equal(reports.at(-1)?.cueKey, "s:sleepy:water:1");
+});
+
+test("a cue that no longer fits after audio setup waits is skipped before any player starts", () => {
+  const { controller, reports, handles } = fixture();
+  controller.setReady(false);
+  let fits = true;
+  controller.update(cue({ canStart: () => fits }));
+  fits = false;
+  controller.setReady(true);
+  assert.equal(handles.length, 0);
+  assert.equal(reports.at(-1)?.state, "skipped");
+  assert.equal(reports.at(-1)?.cueKey, "s:sleepy:water:0");
+});
+function fixture(ledger = new VoiceLedger(), onReport: (report: VoiceReport) => void = () => {}) {
   const reports: VoiceReport[] = [];
   const handles: {
     source: number;
     plays: number;
     pauses: number;
     removed: boolean;
+    canStart?: () => boolean;
     notify: (event: VoiceEvent) => void;
   }[] = [];
   let fail = false;
+  let autoPlay = true;
   const controller = new CompanionVoiceController(
     {
-      create(source, notify) {
+      create(source, notify, options) {
         if (fail) throw Error("load failure");
-        const entry = { source, plays: 0, pauses: 0, removed: false, notify };
+        const entry = { source, plays: 0, pauses: 0, removed: false, notify, canStart: options?.canStart };
         handles.push(entry);
         return {
           play() {
             entry.plays++;
-            notify({ playing: true });
+            notify(autoPlay ? { playing: true } : { playing: false, loaded: false, currentTime: 0 });
           },
           pause() {
             entry.pauses++;
@@ -49,13 +88,15 @@ function fixture(ledger = new VoiceLedger()) {
       },
     },
     ledger,
-    (report) => reports.push(report),
+    (report) => { reports.push(report); onReport(report); },
   );
+  controllers.push(controller);
   controller.setReady(true);
   return {
     controller,
     reports,
     handles,
+    setAutoPlay: (value: boolean) => { autoPlay = value; },
     setFailure: (value: boolean) => {
       fail = value;
     },
@@ -211,5 +252,166 @@ test("a new session can play the same activity while a missing voice leaves the 
     cue({ sessionId: "another", cueKey: "another:sleepy:water:0" }),
   );
   assert.equal(handles.length, 2);
+  assert.equal(handles[0].removed, true);
+});
+
+test("headphone route loss stops the stalled player before fallback and ignores its late finish", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports } = fixture();
+  controller.update(cue());
+  handles[0].notify({ playing: true, currentTime: 0.5, duration: 3 });
+  handles[0].notify({ playing: false, currentTime: 0.5, loaded: true });
+  t.mock.timers.tick(7999);
+  assert.equal(reports.at(-1)?.state, "playing");
+  t.mock.timers.tick(1);
+  assert.equal(reports.at(-1)?.state, "error");
+  assert.equal(handles[0].removed, true);
+  handles[0].notify({ finished: true });
+  assert.equal(reports.at(-1)?.state, "error");
+  controller.update(cue({ cueKey: "s:sleepy:water:1", source: 2 }));
+  assert.equal(handles.length, 2);
+  assert.equal(reports.at(-1)?.state, "playing");
+});
+
+test("advancing playback keeps long clips alive but repeated playing status cannot mask a stall", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports } = fixture();
+  controller.update(cue());
+  for (let position = 1; position <= 12; position++) {
+    t.mock.timers.tick(1000);
+    handles[0].notify({ playing: true, currentTime: position, duration: 20 });
+  }
+  assert.equal(handles[0].removed, false);
+  for (let second = 1; second < 8; second++) {
+    t.mock.timers.tick(1000);
+    handles[0].notify({ playing: true, currentTime: 12 });
+  }
+  assert.equal(reports.at(-1)?.state, "playing");
+  t.mock.timers.tick(1000);
+  assert.equal(reports.at(-1)?.state, "error");
+});
+
+test("audio mode initialization has a bounded startup wait and can retry after recovery", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports } = fixture();
+  controller.setReady(false);
+  controller.update(cue());
+  t.mock.timers.tick(14999);
+  assert.equal(reports.at(-1)?.state, "waiting");
+  assert.equal(handles.length, 0);
+  t.mock.timers.tick(1);
+  assert.equal(reports.at(-1)?.state, "error");
+  controller.setReady(true);
+  assert.equal(handles.length, 0);
+  controller.retry();
+  assert.equal(handles.length, 1);
+});
+
+test("initial false and buffering statuses neither fail early nor extend startup forever", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports, setAutoPlay } = fixture();
+  setAutoPlay(false);
+  controller.update(cue());
+  for (let second = 1; second < 15; second++) {
+    t.mock.timers.tick(1000);
+    handles[0].notify({ playing: false, loaded: false, buffering: true, currentTime: 0 });
+  }
+  assert.equal(reports.at(-1)?.state, "waiting");
+  assert.equal(handles[0].removed, false);
+  t.mock.timers.tick(1000);
+  assert.equal(reports.at(-1)?.state, "error");
+  assert.equal(handles[0].removed, true);
+});
+
+test("native loading can decline a now-too-long cue and cancel its startup watchdog", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports, setAutoPlay } = fixture();
+  setAutoPlay(false);
+  let fits = true;
+  controller.update(cue({ canStart: () => fits }));
+  fits = false;
+  assert.equal(handles[0].canStart?.(), false);
+  handles[0].notify({ loaded: true, skipped: true });
+  assert.equal(reports.at(-1)?.state, "skipped");
+  assert.equal(handles[0].removed, true);
+  handles[0].notify({ playing: true, currentTime: 1 });
+  t.mock.timers.tick(30000);
+  assert.equal(reports.at(-1)?.state, "skipped");
+});
+
+test("route-loss fallback releases the real prompt scheduler only after stopping old audio", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let now = 4000;
+  let session = advanceSessionPrompt(
+    createSession("s", "water", "low", null, 0), 20, now,
+    { cueDurationSeconds: 3, waitForVoice: true },
+  );
+  const f = fixture(new VoiceLedger(), report => {
+    if (report.state !== "error") return;
+    assert.equal(f.handles[0].removed, true);
+    session = settleSessionPrompt(session, "s", 0, now, "fallback");
+  });
+  f.controller.update(cue());
+  f.handles[0].notify({ playing: false, currentTime: 0 });
+  now = 12000;
+  t.mock.timers.tick(8000);
+  assert.equal(session.pendingVoicePrompt, null);
+  assert.equal(session.nextPromptAt, 27);
+  assert.equal(advanceSessionPrompt(session, 20, 26999), session);
+  const next = advanceSessionPrompt(session, 20, 27000);
+  assert.equal(next.promptIndex, 1);
+  f.handles[0].notify({ finished: true });
+  assert.equal(session.nextPromptAt, 27);
+});
+
+test("a normal finish following a false playing status cancels the pending watchdog", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { controller, handles, reports } = fixture();
+  controller.update(cue());
+  handles[0].notify({ playing: true, currentTime: 2.9, duration: 3 });
+  handles[0].notify({ playing: false, currentTime: 3, duration: 3 });
+  t.mock.timers.tick(100);
+  handles[0].notify({ finished: true });
+  t.mock.timers.tick(30000);
+  assert.equal(reports.at(-1)?.state, "finished");
+  assert.equal(reports.some(report => report.state === "error"), false);
+});
+
+test("user pause and background blocking suspend watchdog time until playback resumes", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const interruption of [{ running: false }, { blocked: true }]) {
+    const { controller, handles, reports } = fixture();
+    controller.update(cue());
+    t.mock.timers.tick(4000);
+    controller.update(cue(interruption));
+    t.mock.timers.tick(30000);
+    assert.equal(reports.at(-1)?.state, "paused");
+    assert.equal(handles[0].removed, false);
+    controller.update(cue());
+    t.mock.timers.tick(7999);
+    assert.equal(reports.at(-1)?.state, "playing");
+    t.mock.timers.tick(1);
+    assert.equal(reports.at(-1)?.state, "error");
+    controller.dispose();
+  }
+});
+
+test("mute, session end and disposal cancel stalled playback timers", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const interruption of [{ muted: true }, { active: false, running: false }]) {
+    const { controller, handles, reports } = fixture();
+    controller.update(cue());
+    controller.update(cue(interruption));
+    const count = reports.length;
+    t.mock.timers.tick(30000);
+    assert.equal(reports.length, count);
+    assert.equal(handles[0].removed, true);
+  }
+  const { controller, handles, reports } = fixture();
+  controller.update(cue());
+  controller.dispose();
+  const count = reports.length;
+  t.mock.timers.tick(30000);
+  assert.equal(reports.length, count);
   assert.equal(handles[0].removed, true);
 });

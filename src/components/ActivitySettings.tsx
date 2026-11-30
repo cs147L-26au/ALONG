@@ -4,11 +4,12 @@ import type { Activity } from "../data/activities";
 import type {
   SessionSettings,
   TimerDisplay,
-  PromptFrequency,
+  SpeechFrequency,
 } from "../domain/session";
 import { colors } from "../theme/theme";
 import { Text } from "./ui";
 import { SessionSymbol, type SessionSymbolName } from "./SessionSymbol";
+import { EnergySlider } from "./EnergySlider";
 
 type Choice<T> = { value: T; label: string; symbol: SessionSymbolName };
 const timerChoices: Choice<TimerDisplay>[] = [
@@ -16,10 +17,12 @@ const timerChoices: Choice<TimerDisplay>[] = [
   { value: "elapsed", label: "Elapsed", symbol: "elapsed" },
   { value: "hidden", label: "Hide", symbol: "hidden" },
 ];
-const promptChoices: Choice<PromptFrequency>[] = [
-  { value: "occasional", label: "Occasional", symbol: "occasional" },
-  { value: "request", label: "On request", symbol: "request" },
-];
+const speechFrequencies: SpeechFrequency[] = ["low", "medium", "high"];
+const speechHints: Record<SpeechFrequency, string> = {
+  low: "About once a minute",
+  medium: "About every 20–30 sec",
+  high: "About every 12–20 sec",
+};
 
 function Choices<T extends string>({
   label,
@@ -141,18 +144,34 @@ export function ActivitySettings({
               accessibilityRole="header"
               style={[styles.heading, { marginBottom: 8 }]}
             >
-              Companion prompts
+              Companion speech
             </Text>
-            <Choices
-              label="Companion prompts"
-              choices={promptChoices}
-              value={settings.promptFrequency}
-              onChange={(promptFrequency) => onChange({ promptFrequency })}
+            <Text variant="small" style={styles.explanation}>
+              {speechHints[settings.speechFrequency]}
+            </Text>
+            <EnergySlider
+              value={speechFrequencies.indexOf(settings.speechFrequency)}
+              description={`${settings.speechFrequency}: ${speechHints[settings.speechFrequency]}`}
+              accessibilityLabel="Companion speech frequency"
+              onChange={index => onChange({ speechFrequency: speechFrequencies[index] })}
             />
+            <View style={styles.frequencyLabels}>
+              {speechFrequencies.map(frequency => (
+                <Pressable
+                  key={frequency}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${frequency} speech frequency`}
+                  accessibilityState={{ checked: settings.speechFrequency === frequency }}
+                  onPress={() => onChange({ speechFrequency: frequency })}
+                  style={styles.frequencyChoice}
+                >
+                  <Text style={[styles.frequencyLabel, settings.speechFrequency === frequency && { fontWeight: "700" }]}>
+                    {frequency[0].toUpperCase() + frequency.slice(1)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
-          <Text variant="small" style={styles.explanation}>
-            A minute between occasional prompts.
-          </Text>
           <View style={styles.guide}>
             <Pressable
               accessibilityRole="button"
@@ -288,6 +307,9 @@ const styles = StyleSheet.create({
   },
   notice: { marginTop: 8 },
   explanation: { fontSize: 14, lineHeight: 20, marginBottom: 8 },
+  frequencyLabels: { flexDirection: "row", justifyContent: "space-between" },
+  frequencyChoice: { minWidth: 48, minHeight: 44, justifyContent: "center" },
+  frequencyLabel: { fontSize: 14, lineHeight: 20, textAlign: "center" },
   guide: { borderTopWidth: 1, borderColor: colors.border },
   guideSummary: {
     minHeight: 52,

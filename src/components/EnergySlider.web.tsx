@@ -13,6 +13,7 @@ import type { EnergySliderProps } from "./EnergySlider";
 export function EnergySlider({
   value,
   description,
+  accessibilityLabel = "Your energy",
   onChange,
 }: EnergySliderProps) {
   const [width, setWidth] = useState(0);
@@ -52,7 +53,7 @@ export function EnergySlider({
       max: 2,
       step: "any",
       value: position,
-      "aria-label": "Your energy",
+      "aria-label": accessibilityLabel,
       "aria-valuemin": 0,
       "aria-valuemax": 2,
       "aria-valuenow": value,

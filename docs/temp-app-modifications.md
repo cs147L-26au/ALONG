@@ -587,6 +587,13 @@
 - 浏览器观察到了动画中间态：Rabbit scale 从 0.59375 经 0.905841 继续到选中状态，位移同时变化，确认不是简单跳切。验证了直接选择、前后箭头、循环首尾、连续切换及最后选择一致；测试后恢复 Sleepy。
 - 技术实现参考 React Native 官方 [Animated](https://reactnative.dev/docs/animated) 与 [AccessibilityInfo](https://reactnative.dev/docs/accessibilityinfo)。实际 iPhone 的帧率、触摸及系统 Reduce Motion 组合尚待实测。
 
+### 2026-11-30 iPhone 滑动手势跟进
+
+- 用户在手机上报告首页必须点击才能换伙伴，希望直接滑动；代码确认 012 此前只实现了点击后的移动动画，并没有横向手势。
+- 在伙伴大图和名称栏接入单指横向拖动，拖动直接驱动三位伙伴共用的位置值；松手按距离／速度切换，短距离回弹，左右循环，取消不保存。保留点击、箭头、纵向滚动、原素材和座位。归位仍为 270ms，改为立即减速的 ease-out，避免松手后再次缓慢起步；减少动态效果开启时直接落位。
+- 原生动画读取位置可能晚于松手或下一次操作，控制器会忽略过期回调；快速点击归位到最近的等价座位，不累积多圈旋转。
+- 用户在 iPhone 上反馈滑动“很流畅”，同时发现交替遮挡问题；遮挡按 017 下方记录单独修正。其他原生触摸／无障碍组合不据此声称全部验收。
+
 <a id="change-013"></a>
 
 ## 013 Edit time 改用 bottom sheet
@@ -873,6 +880,13 @@
 - 验证材料：CS147/A8/verification-017/ 的 frames.json、normal-speed.json、home.jpg、tests.txt、export.txt。慢放页面只在 /private/tmp/along-017/verification，不进入 ALONG，不加入测试按钮或用户数据。
 - 本轮仅改 `src/components/HomeCompanion.tsx`、`src/screens/HomeScreen.tsx`、本 Markdown 和 `docs/testing.md`。保留此前所有未提交修改；无依赖／app 配置／产品素材变更，无 commit／push。
 - iPhone 原生实际遮挡、快速触摸切换和系统 Reduce Motion 仍需用户验收。Web 帧采样与 Native 导出不是实机已验收，017 保持 in-progress。
+
+### 2026-11-30 iPhone 固定图层顺序跟进
+
+- 用户实机反馈：滑动已经流畅，但交替时穿模，看起来总是猫高于兔子、兔子高于狗。当前 RN iOS Fabric 源码确认：native Animated 直接更新视图属性，不经过按 zIndex 排序的 shadow-tree commit；旧动画图里的 zIndex 因而不能可靠重排原生兄弟视图。此前 Web 验证不足以排除这个原生问题。
+- 位置、大小和阴影继续由共享动画值驱动；按实际动画深度计算三位伙伴的排列，只在排列变化时提交普通整数 zIndex，让 Fabric 真正重排。没有逐帧 React 重绘、定时猜测交叉点、永久置顶、隐藏伙伴或新增依赖。监听会在卸载时清理，减少动态效果和首帧也有正确初始排列。
+- 增加负数循环的归一化，保持向右滑过第一个伙伴时不同原生后端结果一致。137 项测试、类型和 whitespace 检查通过；当前 Metro 的 iOS 代码包返回 HTTP 200。
+- 用户重新加载后确认遮挡“好了”，本次首页手势和固定图层问题已通过该次 iPhone 反馈验收。未声称额外完成全部无障碍或 Android 实机检查。
 
 <a id="change-018"></a>
 
@@ -1525,3 +1539,16 @@
 - 测试：`tests/domain.test.ts`、`tests/energy.test.ts`、`tests/familiarity.test.ts`。
 - 素材：`assets/along/friend-{hamster,squirrel,snake,fox,piglet,alpaca}.png`；来源记录在 `docs/assets.md`。
 - 020/021/022 的产品代码没有实现；020 只生成候选图。临时 verification 页面只位于 `/private/tmp/along-friends-016`，不属于 ALONG repo。
+
+<a id="change-041"></a>
+
+## 041 恢复三档伙伴说话频率和扩展语音
+
+- 提出及实现日期：2026-11-30。用户在 iPhone 上报告当前所有伙伴都约一分钟一句，要求核对 Figma 中的快／中／慢频率，并提供三位伙伴的原始参考录音。
+- 当前原生代码沿用旧版 Occasional／On request 和每活动三句；找到保留的后续 Figma 导出，包含 Companion speech 的 Low／Medium／High 爪子滑条与 492 段扩展语音。当前 Figma 元数据和代码层资源列表确认扩展文件存在；MCP 返回的源码资源链接无法在当前资源读取器打开，因此频率细节和界面依据保留的完整导出及其原始截图核对，没有声称重新完整试玩 Figma。
+- Activity settings 内恢复原型滑条和辅助文案，默认 Medium。首句在四秒有效活动时间后出现；Low 在上一句结束后留 60 秒，Medium 按 15／18／22／16 秒循环，High 按 8／10／12／9 秒循环。实际提示起点还包含每句录音时长，界面保留原型的约 20–30 秒／12–20 秒说明。
+- 每个活动使用八句专属台词加十二句共享台词，二十句不循环；新增 `assets/voices-expanded/` 使用已有完整生成包，旧包原样保留。全部 492 段音频哈希匹配；这次用户提供的三个 MP3 也与保存的参考哈希完全一致，无需重新生成或上传录音。
+- 语音播完后才安排下一句，字幕与 Mute 保持独立。换档不截断正在说的话；暂停／后台不累计等待，剩余时间不足不启动长句，Continue 不重播旧句或重复奖励。旧 Quiet 迁移为静音且字幕关闭；旧 On request 迁移为静音自动模式，避免升级后突然出声。
+- 用户实测发现“第一句有声音、之后没声”，使用耳机。复现播放被原生音频路线暂停但没有完成事件时，会一直等待旧句的问题；增加启动和播放进度超时，先停止旧播放器再允许后续调度，并保留 Retry voice。加载完成后才发起原生播放，再次检查剩余时间；暂停／卸载后的迟到加载不能擅自发声，重试会重新占用当前句以避免重叠。
+- 验证：165 项测试、类型和 whitespace 检查通过；使用真实 Expo manifest 的 iOS 启动 URL 验证代码包包含新频率和扩展素材，后续语音文件 HTTP 200。用户 Reload、新开 High 活动并用耳机试听后确认“后续语音都正常了”。这是本次 iPhone 流程验收，不声称所有 Android、耳机切换或无障碍组合均已实测。
+- 保留既有首页手势修复和其他本地工作；未 commit／push，未改依赖、SDK、app／EAS／原生配置，未触发 build。Metro 继续从当前工作区运行。

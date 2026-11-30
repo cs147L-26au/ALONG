@@ -1,0 +1,15 @@
+{
+  "sourceRelease": "along-he-v9 expanded companion voice release, 2026-11-18",
+  "sourceManifest": "output/along-he-v9/runtime/assets/voices/manifest.json",
+  "sourceManifestSha256": "c1cdedefc2c80004dd947f5de754c791b95a1e52de7e34330da89f9f84a632d5",
+  "sourceCatalog": "output/along-he-v9/runtime/voice-lines.js",
+  "sourceCatalogSha256": "14b0640f5398d69b4a0ffe12ef44eafa48275e887aa86f23b419bbb8292b367b",
+  "sourceReferencesSha256": "1e390e6242b3dd4191b118af6378e120ade2d381b92feff310caf889f55f69a9",
+  "importChanges": "Only manifest src prefixes changed to assets/voices-expanded/. All 492 MP3s are byte-identical to the existing release. Original 171-clip native assets are preserved in assets/voices/.",
+  "referenceFilesBundled": false,
+  "referenceSha256": {
+    "sleepy": "703c0c7073b521c0b35c9238e2ce5a7526be73d5a9405a4813ef28f691b763e8",
+    "rabbit": "909c1471dbb876c056005169ebf9f90dc2cba67b8461add20de7611704ae71f7",
+    "tabby": "69a05c41ca482cee1c0603c68ec6cf7ed8f766587fd74ab7a3c15ebb104eb151"
+  }
+}

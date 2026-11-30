@@ -11,6 +11,7 @@ import React, {
 import { ActivityIndicator, AppState, View } from "react-native";
 import { activities, type Activity, type Energy } from "../data/activities";
 import { promptsForActivity } from "../data/companionPrompts";
+import { voiceDuration } from "../data/voiceCatalog";
 import {
   createDiscovery,
   createSuggestions,
@@ -41,6 +42,8 @@ import {
   updateSessionSettings,
   addSessionMinute,
   advanceSessionPrompt,
+  settleSessionPrompt,
+  resumeSessionPromptVoice,
 } from "../domain/session";
 import { CompletionSound } from "../services/completionSound";
 import { VoiceLedger } from "../services/companionVoice";
@@ -206,16 +209,31 @@ function useAlongState() {
   }, [transitionSession]);
   const advancePrompt = useCallback(
     (requested = false) => {
-      transitionSession((current, now) =>
-        advanceSessionPrompt(
+      transitionSession((current, now) => {
+        const lines = promptsForActivity(current.activityId);
+        const index = (current.promptIndex ?? -1) + 1;
+        const duration = voiceDuration(profile.companion, current.activityId, index);
+        return advanceSessionPrompt(
           current,
-          promptsForActivity(current.activityId).length,
+          lines.length,
           now,
-          requested,
-        ),
-      );
+          requested ? true : {
+            cueDurationSeconds: duration ?? Math.max(2.5, (lines[index]?.split(/\s+/).length ?? 0) / 2.8),
+            waitForVoice: duration !== undefined,
+          },
+        );
+      });
     },
-    [transitionSession],
+    [transitionSession, profile.companion],
+  );
+  const acknowledgePrompt = useCallback(
+    (sessionId: string, index: number, outcome: "started" | "finished" | "fallback") => {
+      transitionSession((current, now) => outcome === "started"
+        ? resumeSessionPromptVoice(current, sessionId, index, now,
+            voiceDuration(profile.companion, current.activityId, index) ?? 2.5)
+        : settleSessionPrompt(current, sessionId, index, now, outcome));
+    },
+    [transitionSession, profile.companion],
   );
 
   useEffect(() => {
@@ -285,6 +303,7 @@ function useAlongState() {
     configureSession,
     addMinute,
     advancePrompt,
+    acknowledgePrompt,
   };
 }
 type AlongState = ReturnType<typeof useAlongState>;

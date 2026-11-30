@@ -2,7 +2,8 @@ import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { voiceSource } from "../data/voiceAssets";
-import { sessionSettings, type Session } from "../domain/session";
+import { voiceDuration } from "../data/voiceCatalog";
+import { remaining, sessionSettings, type Session } from "../domain/session";
 import {
   CompanionVoiceController,
   type VoiceLedger,
@@ -12,6 +13,7 @@ import {
 } from "../services/companionVoice";
 import { useAlong } from "../state/AlongProvider";
 import type { CompanionId } from "../theme/assets";
+import { VoiceStartGate } from "../services/voiceStartGate";
 
 let audioMode: Promise<void> | null = null;
 function configureVoiceAudio() {
@@ -29,25 +31,38 @@ function configureVoiceAudio() {
   return audioMode;
 }
 const output: VoiceOutput = {
-  create(source, notify) {
+  create(source, notify, options) {
     const player = createAudioPlayer(source, {
       updateInterval: 100,
       keepAudioSessionActive: false,
       allowsExternalPlayback: false,
     });
-    const subscription = player.addListener("playbackStatusUpdate", (status) =>
+    const gate = new VoiceStartGate({
+      isLoaded: () => player.isLoaded,
+      play: () => player.play(),
+      pause: () => player.pause(),
+      remove: () => player.remove(),
+    }, notify, options?.canStart);
+    const subscription = player.addListener("playbackStatusUpdate", (status) => {
       notify({
         playing: status.playing && status.isLoaded,
         finished: status.didJustFinish,
         error: status.error,
-      }),
-    );
+        loaded: status.isLoaded,
+        buffering: status.isBuffering,
+        currentTime: status.currentTime,
+        duration: status.duration,
+      });
+      // Native sources may still be downloading when the cue is selected.
+      // Recheck remaining activity time only when the first play can start.
+      if (status.isLoaded && !status.didJustFinish && !status.error) gate.loaded();
+    });
     return {
-      play: () => player.play(),
-      pause: () => player.pause(),
+      play: () => gate.play(),
+      pause: () => gate.pause(),
       remove: () => {
         subscription.remove();
-        player.remove();
+        gate.remove();
       },
     };
   },
@@ -58,10 +73,11 @@ export function useCompanionVoice(
   companion: CompanionId,
   ledger: VoiceLedger,
 ) {
-  const { completionSound } = useAlong();
+  const { completionSound, acknowledgePrompt } = useAlong();
   const [report, setReport] = useState<VoiceReport>({
     state: "idle",
     error: null,
+    cueKey: null,
   });
   const controller = useRef<CompanionVoiceController | null>(null);
   const blocked = useRef(
@@ -70,6 +86,8 @@ export function useCompanionVoice(
   );
   const settings = session ? sessionSettings(session) : null;
   const index = session?.promptIndex ?? -1;
+  const latestSession = useRef(session);
+  latestSession.current = session;
   const current = useRef<VoiceSnapshot | null>(null);
   current.current = {
     sessionId: session?.id ?? null,
@@ -84,10 +102,25 @@ export function useCompanionVoice(
     running: session?.status === "running",
     muted: settings?.muted ?? true,
     blocked: blocked.current,
+    canStart: () => {
+      const latest = latestSession.current;
+      if (!latest || latest.id !== session?.id || latest.promptIndex !== index) return false;
+      const left = remaining(latest, Date.now());
+      return left === null || (voiceDuration(companion, latest.activityId, index) ?? 2.5) + 0.25 <= left;
+    },
   };
   const apply = useRef<() => void>(() => {});
   useEffect(() => {
-    const manager = new CompanionVoiceController(output, ledger, setReport);
+    const manager = new CompanionVoiceController(output, ledger, next => {
+      setReport(next);
+      const latest = latestSession.current;
+      if (!latest || !next.cueKey || next.cueKey !== current.current?.cueKey) return;
+      const outcome = next.state === "waiting" || next.state === "playing"
+        ? "started"
+        : next.state === "finished" ? "finished"
+        : ["skipped", "error", "idle"].includes(next.state) ? "fallback" : null;
+      if (outcome) acknowledgePrompt(latest.id, latest.promptIndex ?? -1, outcome);
+    });
     controller.current = manager;
     const detachSound = completionSound.attach({
       stopSpeech: () => {
@@ -127,7 +160,7 @@ export function useCompanionVoice(
       controller.current = null;
       apply.current = () => {};
     };
-  }, [ledger, completionSound]);
+  }, [ledger, completionSound, acknowledgePrompt]);
   useEffect(() => apply.current(), [session, companion]);
   const retry = () => {
     const manager = controller.current;

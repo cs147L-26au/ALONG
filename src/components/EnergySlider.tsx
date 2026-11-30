@@ -9,11 +9,13 @@ import { EnergySliderArtwork } from "./EnergySliderArtwork";
 export type EnergySliderProps = {
   value: number;
   description: string;
+  accessibilityLabel?: string;
   onChange: (value: number) => void;
 };
 export function EnergySlider({
   value,
   description,
+  accessibilityLabel = "Your energy",
   onChange,
 }: EnergySliderProps) {
   const [width, setWidth] = useState(0);
@@ -45,7 +47,7 @@ export function EnergySlider({
     <View
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Your energy"
+      accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 2, now: value, text: description }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={(event) => {
