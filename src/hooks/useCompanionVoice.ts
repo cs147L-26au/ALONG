@@ -10,6 +10,7 @@ import {
   type VoiceReport,
   type VoiceSnapshot,
 } from "../services/companionVoice";
+import { useAlong } from "../state/AlongProvider";
 import type { CompanionId } from "../theme/assets";
 
 let audioMode: Promise<void> | null = null;
@@ -57,6 +58,7 @@ export function useCompanionVoice(
   companion: CompanionId,
   ledger: VoiceLedger,
 ) {
+  const { completionSound } = useAlong();
   const [report, setReport] = useState<VoiceReport>({
     state: "idle",
     error: null,
@@ -87,6 +89,17 @@ export function useCompanionVoice(
   useEffect(() => {
     const manager = new CompanionVoiceController(output, ledger, setReport);
     controller.current = manager;
+    const detachSound = completionSound.attach({
+      stopSpeech: () => {
+        if (current.current)
+          manager.update({ ...current.current, active: false, running: false });
+      },
+      prepare: configureVoiceAudio,
+      create: (onEnded) =>
+        output.create(require("../../assets/sounds/completion-chime.wav"), (event) => {
+          if (event.finished || event.error) onEnded();
+        }),
+    });
     const update = () => {
       if (!current.current) return;
       // Foregrounding does not resume a session. Provider pauses it in the background.
@@ -109,11 +122,12 @@ export function useCompanionVoice(
       .catch(() => manager.setupFailed());
     return () => {
       subscription.remove();
+      detachSound();
       manager.dispose();
       controller.current = null;
       apply.current = () => {};
     };
-  }, [ledger]);
+  }, [ledger, completionSound]);
   useEffect(() => apply.current(), [session, companion]);
   const retry = () => {
     const manager = controller.current;

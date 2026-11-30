@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,8 +16,9 @@ export default function ResultScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { session, profile, beginDiscovery, continueActivity, catalogById } = useAlong();
+  const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound } = useAlong();
   const [notice, setNotice] = useState("");
+  useEffect(() => () => completionSound.stop(), [completionSound]);
   if (!session)
     return (
       <Page title="Your activities" home={() => router.dismissTo("/")}>
