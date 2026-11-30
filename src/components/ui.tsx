@@ -47,7 +47,9 @@ export type IconName =
   | "close"
   | "pause"
   | "play"
-  | "settings";
+  | "settings"
+  | "pencil"
+  | "trash";
 export function Icon({
   name,
   size = 24,
@@ -64,6 +66,8 @@ export function Icon({
       "M12 5C8 2 3 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1v15",
     refresh: "M20 7a9 9 0 1 0 1 9M20 2v6h-6",
     undo: "M8 4 2 10l6 6M2 10h12a7 7 0 0 1 7 7v3",
+    pencil: "m16 3 5 5M4 20l4-1L21 6a2.1 2.1 0 0 0-3-3L5 16l-1 4Z",
+    trash: "M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6",
     chevron: "m9 5 7 7-7 7",
     check: "m4 12 5 5L20 6",
     close: "m6 6 12 12M18 6 6 18",

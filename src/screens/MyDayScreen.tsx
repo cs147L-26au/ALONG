@@ -24,11 +24,21 @@ export default function MyDayScreen() {
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <Page title="My day" back={() => router.canGoBack() ? router.back() : router.dismissTo("/")} home={() => router.dismissTo("/")} contentStyle={{ gap: 12, paddingTop: 0 }} top={
       <View style={styles.top}>
-        <View style={{ flexDirection: "row", gap: 10, alignItems: "center", flexShrink: 1 }}>
-          <Image source={navigationAssets.day} accessible={false} style={{ width: 39, height: 39, resizeMode: "contain" }} />
-          <View style={{ flexShrink: 1 }}><Text style={styles.date}>{date}</Text><Text variant="heading" style={styles.with}>With {companion.name}</Text></View>
+        <Text style={styles.date}>{date}</Text>
+        <View style={styles.topRow}>
+          <View style={styles.withGroup}>
+            <Image source={navigationAssets.day} accessible={false} style={{ width: width <= 350 ? 32 : 39, height: width <= 350 ? 32 : 39, resizeMode: "contain" }} />
+            <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}
+              style={[styles.with, width <= 350 && styles.compactWith]}>With {companion.name}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Read my day"
+            accessibilityState={{ disabled: busy }} disabled={busy}
+            style={({ pressed }) => [styles.read, width <= 350 && styles.compactRead, pressed && { opacity: 0.75 }, busy && { opacity: 0.45 }]}
+            onPress={() => { Keyboard.dismiss(); router.push("/read-my-day"); }}>
+            <Image source={navigationAssets.review} accessible={false} style={{ width: width <= 350 ? 22 : 27, height: width <= 350 ? 22 : 27, resizeMode: "contain" }} />
+            <Text numberOfLines={1} style={[styles.readLabel, width <= 350 && styles.compactReadLabel]}>Read my day</Text>
+          </Pressable>
         </View>
-        <Button secondary label="Read my day" disabled={busy} icon={<Image source={navigationAssets.review} accessible={false} style={{ width: 27, height: 27, resizeMode: "contain" }} />} style={styles.read} onPress={() => { Keyboard.dismiss(); router.push("/read-my-day"); }} />
       </View>
     }>
       <JournalStatus />
@@ -62,10 +72,16 @@ export default function MyDayScreen() {
   </KeyboardAvoidingView>;
 }
 const styles = StyleSheet.create({
-  top: { width: "100%", maxWidth: 600, alignSelf: "center", paddingHorizontal: 20, paddingTop: 4, paddingBottom: 12, flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" },
+  top: { width: "100%", maxWidth: 600, alignSelf: "center", paddingHorizontal: 20, paddingTop: 4, paddingBottom: 12, gap: 4 },
+  topRow: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  withGroup: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 },
   date: { fontSize: 14, lineHeight: 19, fontWeight: "500", color: colors.muted },
-  with: { fontSize: 21, lineHeight: 26 },
-  read: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 13 },
+  with: { flexShrink: 1, fontSize: 21, lineHeight: 26 },
+  compactWith: { fontSize: 18, lineHeight: 24 },
+  read: { minHeight: 48, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 13, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  compactRead: { paddingHorizontal: 8, gap: 6 },
+  readLabel: { fontSize: 16, lineHeight: 24, fontWeight: "600" },
+  compactReadLabel: { fontSize: 14, lineHeight: 20 },
   scene: { width: "100%", borderRadius: 22, overflow: "hidden", alignItems: "center", borderWidth: 1, borderColor: colors.border },
   sample: { position: "absolute", top: 9, left: 9, borderRadius: 12, backgroundColor: colors.card, paddingHorizontal: 8, paddingVertical: 3 },
   composer: { gap: 10, borderRadius: 22 },

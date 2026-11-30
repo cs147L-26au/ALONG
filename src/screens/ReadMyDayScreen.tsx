@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button, Icon, Page, Text } from "../components/ui";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
@@ -41,6 +41,7 @@ function EntryEditor({ entry, close }: { entry: JournalEntry; close: () => void 
 
 export default function ReadMyDayScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { journal, today, ready, busy, error, remove } = useJournal();
   const days = archiveDays(journal, today);
   const [chosenDay, setChosenDay] = useState<string | null>(null);
@@ -63,7 +64,8 @@ export default function ReadMyDayScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={`Choose date, ${formatArchiveDay(selected)}`}
             accessibilityState={{ expanded: open, disabled: !ready || busy }} disabled={!ready || busy}
             onPress={() => setOpen(!open)} style={styles.dateToggle}>
-            <Text variant="heading" style={styles.dateLabel}>{formatArchiveDay(selected)}</Text>
+            <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+              style={[styles.dateLabel, width <= 350 && styles.compactDateLabel]}>{formatArchiveDay(selected)}</Text>
             <View style={{ transform: [{ rotate: open ? "-90deg" : "90deg" }] }}><Icon name="chevron" size={18} /></View>
           </Pressable>
         </View>
@@ -90,18 +92,30 @@ export default function ReadMyDayScreen() {
           </>}
           <Text variant="heading" style={styles.heading}>In your words</Text>
           {entries.map(entry => <View key={entry.id} style={styles.entry}>
-            <View style={styles.row}>
-              <Text style={styles.label}>You · {timeShared(entry)}</Text>
-              {entry.mood && <View style={styles.tag}><MoodIcon mood={entry.mood} size={19} /><Text variant="small">{moodLabel(entry.mood)}</Text></View>}
+            <View style={styles.entryHeader}>
+              <View style={[styles.row, styles.entryMeta]}>
+                <Text style={styles.label}>You · {timeShared(entry)}</Text>
+                {entry.mood && <View style={styles.tag}><MoodIcon mood={entry.mood} size={19} /><Text variant="small">{moodLabel(entry.mood)}</Text></View>}
+              </View>
+              <View style={styles.entryActions}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Edit moment"
+                  accessibilityState={{ disabled: busy || hasActiveEditor }} disabled={busy || hasActiveEditor}
+                  onPress={() => setEditing(entry.id)}
+                  style={({ pressed }) => [styles.iconAction, pressed && styles.selected, (busy || hasActiveEditor) && { opacity: 0.45 }]}>
+                  <Icon name="pencil" size={20} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Delete moment"
+                  accessibilityState={{ disabled: busy || hasActiveEditor }} disabled={busy || hasActiveEditor}
+                  onPress={() => setDeleting(entry)}
+                  style={({ pressed }) => [styles.iconAction, pressed && styles.selected, (busy || hasActiveEditor) && { opacity: 0.45 }]}>
+                  <Icon name="trash" size={20} color="#B44942" />
+                </Pressable>
+              </View>
             </View>
             {!!entry.text && <Text>{entry.text}</Text>}
             <Text style={styles.label}>{companionAssets[entry.companionId].name}</Text>
             <Text>{entry.reply}</Text>
-            {editing === entry.id ? <EntryEditor entry={entry} close={() => setEditing(null)} /> :
-              <View style={styles.row}>
-                <Button secondary label="Edit moment" disabled={busy || hasActiveEditor} onPress={() => setEditing(entry.id)} style={styles.action} />
-                <Button secondary label="Delete moment" disabled={busy || hasActiveEditor} onPress={() => setDeleting(entry)} style={styles.action} />
-              </View>}
+            {editing === entry.id && <EntryEditor entry={entry} close={() => setEditing(null)} />}
           </View>)}
         </>}
       </View>}
@@ -125,13 +139,18 @@ const styles = StyleSheet.create({
   dateHeader: { flexDirection: "row", gap: 10, alignItems: "center" },
   reviewIcon: { width: 56, height: 56, resizeMode: "contain" },
   dateToggle: { minHeight: 44, flexDirection: "row", gap: 6, alignItems: "center" },
-  dateLabel: { flexShrink: 1, fontSize: 24, lineHeight: 30 },
+  dateLabel: { flexShrink: 1, fontSize: 20, lineHeight: 26 },
+  compactDateLabel: { fontSize: 18, lineHeight: 24 },
   dateList: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 5 },
   dateOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, borderRadius: 10, paddingHorizontal: 12 },
   paper: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 18, gap: 14 },
   heading: { fontSize: 19, lineHeight: 25 },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" },
   tag: { flexDirection: "row", alignItems: "center", gap: 5 },
+  entryHeader: { flexDirection: "row", alignItems: "center", gap: 4 },
+  entryMeta: { flex: 1, minWidth: 0 },
+  entryActions: { flexDirection: "row", flexShrink: 0 },
+  iconAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 12 },
   entry: { borderLeftWidth: 1, borderColor: colors.border, paddingLeft: 12, gap: 6 },
   label: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.muted },
   action: { minHeight: 44, paddingVertical: 6, paddingHorizontal: 12 },

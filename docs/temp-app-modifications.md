@@ -6,6 +6,8 @@
 
 ## 2026-11-30 main 合并与最终提示模式（覆盖此前 041 三档试行）
 
+- **用户验收更新（2026-11-30）**：用户明确回复“我验收过了没有问题”，记录当前 `ef9cae1` 合并版的验收通过；001 和最终两模式／扩展内容的 041 标记 resolved。新提出的 Read my day 视觉微调单列 042／043，不改代码。用户另观察到点击 Edit moment 后出现 Retry cloud sync；该提示表示全局同步处于 offline 分类，点击 Edit 只打开本地编辑器，尚不能据此认定编辑导致同步失败。本轮未定位真实设备的网络／服务端根因，也不把这次反馈当作云同步／AR 的全面验收。
+
 - 用户审阅 Lyra 的八个提交及两套 Figma 后明确决定：**保留 492 段扩展语音和对应字幕；Companion prompts 只保留 Occasional／On request；取消三档语音频率滑条、默认 Medium 和四秒延迟等新调度。** Mute／Unmute、Captions 开关独立；不采用 On request → 静音自动模式的迁移。
 - 用户授权修改、合并并提交 main 上的 001。001 的 12 个文件已逐一核对并独立提交为 `026eb26`；原先误暂存的 `assets/voices.zip` 已移出暂存区，文件保留本地，不加入提交。随后整合 `origin/Lyra-changes`（`06825fa`），保留 Lyra 的真实作者及历史。
 - 唯一文本冲突为 `docs/testing.md` 两边追加的验收记录，已同时保留。SessionScreen 与 AlongProvider 自动合并，保留 001 的共享阅读弹窗、session ID 返回和 Lyra 的其他功能。
@@ -68,7 +70,7 @@
 
 | 修改号码 | 问题 | 状态 |
 | --- | --- | --- |
-| [001](#change-001) | 随机诗歌弹窗、Refresh、Setup／Session 共享 | `in-progress` · 已提交 026eb26 并整合，浏览器通过，待 iPhone 验收 |
+| [001](#change-001) | 随机诗歌弹窗、Refresh、Setup／Session 共享 | `resolved` · 2026-11-30 用户验收通过 |
 | [002](#change-002) | 恢复 Home 布局与暂未实现入口 | `in-progress` · 已实现，待实机验收 |
 | [003](#change-003) | Edit time 使用分钟／秒滚轮 | `in-progress` · 已实现，待实机验收 |
 | [004](#change-004) | 场景放大、伙伴放置与背景控制 | `unresolved` · 尚未实现 |
@@ -108,7 +110,10 @@
 | [038](#change-038) | 当前数据的匿名 Supabase 同步与迁移 | `in-progress` · 云端与接入已准备，待实机验收 |
 | [039](#change-039) | 双平台 2D AR 原生依赖与权限（P0） | `in-progress` · 原生准备与 Android 编译通过，AR 交互属 P1 |
 | [040](#change-040) | 统一原生开发包 rebuild 交付 | `in-progress` · 准备交付，待老师构建／安装验证 |
-| [041](#change-041) | 扩展录音／字幕与原有两种提示模式 | `in-progress` · 已取消三档；合并版浏览器通过，待 iPhone 验收 |
+| [041](#change-041) | 扩展录音／字幕与原有两种提示模式 | `resolved` · 2026-11-30 最终两模式合并版用户验收通过 |
+| [042](#change-042) | Read my day 顶部日期缩小字号、保持一行 | `in-progress` · 已实现／浏览器通过，待真机验收 |
+| [043](#change-043) | Edit／Delete moment 改为铅笔／垃圾桶小图标 | `in-progress` · 已实现／浏览器通过，待真机验收 |
+| [044](#change-044) | My day 的 Read my day 与 With companion 同行 | `in-progress` · 已实现／浏览器通过，待真机验收 |
 
 创建日期 2026-11-19。
 
@@ -147,6 +152,8 @@
 <a id="change-001"></a>
 
 ## 001 随机诗歌弹窗、Refresh 与 Setup／Session 共享阅读
+
+- **2026-11-30 最新验收：`resolved`**。用户确认集成版本已验收无问题；下方“待 iPhone 验收”属于此前实现阶段记录。
 
 - 首次提出日期 2026-11-19；最新实施 2026-11-30。状态 `in-progress`：已完成实现及浏览器验证，等待用户 iPhone 验收；后续用户授权提交，001 已记录为 `026eb26`。
 - **负责人：用户自己；从给 project partner／其 AI 的 handoff 移除。** 队友可改其被分配的 Session 控件，但不要实施／删除／覆盖本项阅读功能；双方在 SessionScreen 的改动需最小化并协调合并。
@@ -1620,6 +1627,8 @@
 
 ### 2026-11-30 用户最终修正与实际整合
 
+- **2026-11-30 最新验收：`resolved`**。用户确认最终两模式合并版运行无问题；保留扩展语音／字幕及 Occasional／On request，无三档频率滑条。本项不代表全部原生音频路线／无障碍组合或 AR 已完成验收。
+
 **本段覆盖下方三档试行的产品行为及验收结论。** 保留 492 段扩展音频、字幕／文件／时长目录、加载及播放恢复；移除 Companion speech 三档滑条和全部新频率调度。Companion prompts 仅 Occasional／On request，首句／60 秒自动节奏、按次请求、暂停禁用、二十句耗尽、独立 Mute／Captions 及偏好规则见 [最终合并记录](#integration-2026-11-30)。三档手机测试不能视为这一合并版的验收。
 
 ### 历史：被最终修正覆盖的三档试行
@@ -1633,3 +1642,49 @@
 - 用户实测发现“第一句有声音、之后没声”，使用耳机。复现播放被原生音频路线暂停但没有完成事件时，会一直等待旧句的问题；增加启动和播放进度超时，先停止旧播放器再允许后续调度，并保留 Retry voice。加载完成后才发起原生播放，再次检查剩余时间；暂停／卸载后的迟到加载不能擅自发声，重试会重新占用当前句以避免重叠。
 - 验证：165 项测试、类型和 whitespace 检查通过；使用真实 Expo manifest 的 iOS 启动 URL 验证代码包包含新频率和扩展素材，后续语音文件 HTTP 200。用户 Reload、新开 High 活动并用耳机试听后确认“后续语音都正常了”。这是本次 iPhone 流程验收，不声称所有 Android、耳机切换或无障碍组合均已实测。
 - 实现及手机验收阶段保留既有首页手势修复和其他本地工作，当时未 commit／push；随后已随 `0620e28` 推送至 `Lyra-changes`，见 [PR #1](https://github.com/cs147L-26au/ALONG/pull/1)。未改依赖、SDK、app／EAS／原生配置，未触发 build；Metro 沿用当前工作区。
+
+
+<a id="change-042"></a>
+
+## 042 Read my day 顶部日期缩小字号、保持一行
+
+- 提出日期 2026-11-30。状态 `in-progress`；用户随后授权本轮实施，待验证及真机验收。
+- 适用 Read my day 顶部的完整日期标题／日期下拉入口，保留页面标题 Read my day。
+- 缩小大日期的字号，使当前完整日期在同一行显示，不因日期文字长度而换行。沿用现有字体、颜色、日期格式、图标及日期选择行为，不缩小全局字体。
+- 实施时核对 320／390 宽度、较长月份与不同日期；避免省略号裁掉日期，保留完整日期的可访问名称和系统字体缩放支持。
+- 预计文件 `src/screens/ReadMyDayScreen.tsx`（dateLabel／dateToggle 等）；具体字号在实施时按真实设备效果微调。
+- 验收：正常手机字号下日期完整单行；日期下拉仍可用，其他 journal 内容与存储行为不变。
+
+<a id="change-043"></a>
+
+## 043 Read my day 单条编辑／删除改为小图标
+
+- 提出日期 2026-11-30。状态 `in-progress`；用户随后授权本轮实施，待验证及真机验收。
+- 将每条记录旁的 Edit moment 文字按钮改为小铅笔 icon；Delete moment 文字按钮改为垃圾桶 icon。
+- 图标沿用 app 当前视觉风格，先检查现有资源／图标组件；本轮沿用现有 SVG Icon 的描边体系扩展铅笔／垃圾桶，不生成位图素材。
+- 只调整入口的视觉表达；点击铅笔仍打开该条记录的现有编辑界面，保存／取消、文字与心情校验、固定回复更新维持现状。垃圾桶仍先打开单条删除确认，不触发整日 Clear，也不跳过确认直接删除。
+- 保留合理的触控范围和独立的 Edit moment／Delete moment 可访问标签，以及当前 busy／编辑状态的禁用规则；视觉小图标不等于缩小到难以点击。
+- 预计文件 `src/screens/ReadMyDayScreen.tsx`；若资源需要集中定义，再按现有 icon／assets 组织方式处理。
+- 验收：两种图标含义清楚，小屏布局无挤压；编辑、取消、删除确认／取消以及单条数据边界与 035 相同。
+
+
+<a id="change-044"></a>
+
+## 044 My day 的 Read my day 按钮与 With companion 同行
+
+- 提出及批准日期 2026-11-30。状态 `in-progress`；用户本轮授权与 042／043 一起实施。
+- 将 Read my day 按钮固定在 With Tabby／Sleepy／Rabbit 的右边；同一行竖向对齐并填满行高，减少顶部换行与页面总高度。
+- 顶部日期单独显示在上方，保留原日期格式、日记／回顾图标与现有视觉样式。普通及小屏布局使用不换行的伙伴／回顾行，必要的紧凑样式仅作用于此处。
+- 按钮继续先收起键盘并跳转 `/read-my-day`，保留 busy 禁用和 Read my day 读屏标签；不改变日记、伙伴选择或存储。
+- 涉及 `src/screens/MyDayScreen.tsx`；核对三个伙伴与 320／390 宽度、单行布局、等高、跳转及键盘行为。
+
+### 042–044 本轮实施记录
+
+- 042：日期由 24px 缩至 20px，小屏 18px；单行并支持按宽度适配，日期选择和完整读屏标签保留。
+- 043：每条记录头部右侧使用铅笔／垃圾桶，复用 Icon 描边，视觉 20px、触控 44×44；保留原编辑、删除确认和禁用规则。
+- 043 后续偏好（2026-11-30）：用户要求垃圾桶改红色，已使用暖红色 `#B44942`；仅改变垃圾桶描边，铅笔、触控及删除确认不变。
+- 044：日期上方独立一行，With companion 与回顾按钮在下一行撑满同行高度；小屏只调整此 header 的局部字号／图标／内边距。
+- Retry cloud sync 的交互方案另行询问用户；截至本记录未改变同步实现。
+- 验证：176 项既有测试、TypeScript、whitespace 与真实项目 Web export 通过。临时 localhost:8094 使用独立内存存储、Tabby 与两条合成日记，无云连接、无真实用户数据；390×844／320×740 均检查 header 同行、回顾跳转和日期。September 30, 2026 在 320px 下测得文字宽约 167px、单行高 24px，无溢出；图标编辑并保存、垃圾桶确认／取消、查看旧日不改变今天内容均通过，浏览器无 error 日志。
+- 截图在 repo 外 `CS 147/A8/verification-journal-polish-1130`。仍待用户 iPhone 上确认实际字级、触控与键盘；不因浏览器通过自动标 resolved。
+- 本轮改动文件为 `src/screens/MyDayScreen.tsx`、`src/screens/ReadMyDayScreen.tsx`、`src/components/ui.tsx` 与本 Markdown。用户随后授权 commit／push 并准备给 Alan 的 rebuild 请求草稿；交付 commit 以 main 最新 Git 记录为准。未新增依赖或更改原生配置；本轮 UI 调整本身不要求原生重建，重建依据仍为之前的 ExpoAudio／Asset 和 ViroReact／相机配置。
