@@ -2,6 +2,8 @@
 
 Prepared 2026-11-29. Changes 038–040 refer to [the modification log](temp-app-modifications.md). This is a draft for the user to review; no private post has been sent and no paid EAS build has been triggered.
 
+**November 30 delivery update:** The peer-feedback commits and subsequent Home swipe, speech-frequency and headphone fixes are published on `Lyra-changes` in [PR #1](https://github.com/cs147L-26au/ALONG/pull/1), for Haoran to review and merge. The seven code-delivery commits end at `0620e28`; see the [complete change and acceptance record](temp-app-modifications.md#delivery-2026-11-30). References below to `codex/peer-feedback-021-036`, 115 tests, and an installed client missing ExpoAudio describe earlier stages. The later code delivery passed 165 tests and type checking; the user confirmed Home swiping/layering and subsequent High-session speech through headphones in Expo Go on iPhone. This does not verify the old development client, a new native build, or AR. Keep the native freeze and choose the reviewed merged commit only when the teacher rebuild is actually requested.
+
 ## Source to build
 
 **2026-11-30 user decision:** The teacher rebuild has not been requested yet. The user plans to submit a reviewed, pushed combined commit after the partner finishes changes 021, 022, 030, 026, 027, 035 and 036. Change 001 is handled separately by the user. [9cbe882](https://github.com/cs147L-26au/ALONG/commit/9cbe882a5d62beabd49e93e33a56c1162900fe37) is the existing P0 native baseline, not automatically the final source commit to give the teacher. Preserve its native dependencies/configuration, course identifiers and signing setup. Supply the exact immutable combined-commit URL when the rebuild is actually requested.

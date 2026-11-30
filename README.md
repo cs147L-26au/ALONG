@@ -12,7 +12,7 @@ From **My day**, share a feeling, a few words, or both. Each saved moment includ
 
 The session control always displays **Captions** with its existing state icon and accessible on/off state; captions and Mute remain independent. **Activity settings → Companion speech** uses the prototype’s paw slider: Low (about once a minute), Medium (about every 20–30 seconds, default), or High (about every 12–20 seconds). Each activity has twenty distinct cues using the expanded local voice pack; the first cue starts after four active seconds, and subsequent gaps begin after speech finishes. Old On request preferences migrate to muted automatic speech. A short approved chime plays once when a timed activity naturally expires, obeys Mute, and may play again after **Continue a little longer** reaches its next deadline. Early exits and No timer completions remain silent; Continue still adds no duplicate reward or history.
 
-Current changes and remaining device checks are tracked in [the modification log](docs/temp-app-modifications.md). The current cloud scope and migration behavior are documented in [the Supabase setup](docs/supabase-setup-plan.md).
+Current changes and remaining device checks are tracked in [the modification log](docs/temp-app-modifications.md), including the [November 30 change summary, commits and PR](docs/temp-app-modifications.md#delivery-2026-11-30). The current cloud scope and migration behavior are documented in [the Supabase setup](docs/supabase-setup-plan.md).
 
 ## Run locally
 

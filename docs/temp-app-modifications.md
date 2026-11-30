@@ -2,6 +2,51 @@
 
 > 2026-11-20 已从 CS 147/A8 移入仓库 `docs/temp-app-modifications.md`，作为团队共同进度记录。Supabase 方案见 [supabase-setup-plan.md](supabase-setup-plan.md)。文中历史电脑绝对路径及 A8 验证材料用于追溯；这些本地截图/测试日志未随本文件搬入 repo，队友不能依赖这些本地路径打开材料。当前规则以每项最新记录为准。
 
+<a id="delivery-2026-11-30"></a>
+
+## 2026-11-30 改动汇总与 PR 交付记录
+
+- 用户要求所有改动在 Markdown 留记录。后续每次改动同步本文件对应条目和顶部状态表，记录日期、问题／结果、涉及文件、验证方式、用户验收及未完成范围；提交后补充 commit／PR。测试细节集中在 [testing.md](testing.md)，素材来源集中在 [assets.md](assets.md)。历史记录保留，并明确后续覆盖关系。
+- 本轮基准：`e5a9044dcbae1d9af7015da9bfc3fd7f199014b8`。实际编辑工作区为 Lyra 电脑的 `/Users/lyra/.codex/worktrees/along-peer-feedback/ALONG`；这不是 Haoran 另一台电脑上的目录。
+- 交付分支为 **`Lyra-changes`**，署名与发布账号为 **`lyralin722`**。截至代码交付 `0620e28` 共七个提交：保留此前六个提交，仅把剩余源码、测试、文档和新增资源补成第七个提交，没有重复提交或改写原有历史。本次 Markdown 补记另作文档提交。
+- 已推送并创建 [PR #1：Lyra-changes → main](https://github.com/cs147L-26au/ALONG/pull/1)，交由 Haoran review／merge。创建时远程与本地 `0620e28` 一致、工作区干净、PR 无冲突且未合并；后续合并状态以 PR 页面为准。以下早期“未 commit／push”只描述当时阶段，不再代表本次交付状态。
+
+### 本轮全部功能与修复索引
+
+| 范围 | 最终行为与修复 | 代码／记录入口 |
+| --- | --- | --- |
+| 021、030 字幕控制 | Captions 保持单行，图标与可访问状态表达开关；关闭字幕隐藏按需控件，不重置提示或改变 Mute。之后 041 将设置入口改为三档自动语音，旧 On request 偏好迁移为静音自动模式。 | [SessionCaptions.tsx](../src/components/SessionCaptions.tsx)、[SessionScreen.tsx](../src/screens/SessionScreen.tsx)、[021](#change-021)、[030](#change-030) |
+| 022 完成／停止页 | 小幅收紧中心留白，保留不同完成方式的文案、按钮、历史和奖励规则。 | [ResultScreen.tsx](../src/screens/ResultScreen.tsx)、[022](#change-022) |
+| 026 熟悉度说明 | 改成 bullets，保留原位展开／收起，不增加弹窗。 | [FriendsScreen.tsx](../src/screens/FriendsScreen.tsx)、[026](#change-026) |
+| 027 活动选择 | 从 Home／Choose another 新开始时为 Low；同一流程从 Library／History／Setup 返回时保留能量、建议及 Refresh／Undo 状态。 | [discovery.ts](../src/domain/discovery.ts)、[AlongProvider.tsx](../src/state/AlongProvider.tsx)、[027](#change-027) |
+| 035 日记管理 | 日期归档、单条文字／心情编辑与确认删除、仅清空选中日期；保留条目身份／时间／伙伴和今天草稿。修复重连恢复较新云端文档与本地 edit／delete／clear 并发时覆盖修改的问题。 | [035](#change-035)、[testing.md](testing.md#peer-feedback-021022026027030035036-2026-11-30) |
+| 036 完成提示音 | 使用用户批准的 0.85 秒短铃，仅自然到时播放一次，遵守 Mute；Continue 再到时可响但不重复奖励。先停伙伴语音；离开 Result／失焦时取消待加载与正在播放的铃声。 | [completionSound.ts](../src/services/completionSound.ts)、[036](#change-036)、[素材来源](assets.md) |
+| 012、017 首页伙伴 | 新增跟手横向拖动、松手吸附／短拖回弹、首尾循环、取消与旧回调保护，保留点击、箭头及纵向滚动。修复 iPhone Fabric 下固定猫／兔／狗层级，按移动中的深度更新普通 React zIndex。 | [useCompanionCarousel.ts](../src/components/useCompanionCarousel.ts)、[companionCarousel.ts](../src/domain/companionCarousel.ts)、[HomeCompanion.tsx](../src/components/HomeCompanion.tsx)、[012](#change-012)、[017](#change-017) |
+| 041 频率与扩展语音 | 恢复 Low／Medium／High 爪子滑条，默认 Medium，首句四秒后开始；每活动二十句不循环，下一句间隔从播放结束算起。沿用 492 段扩展录音，原有 171 段不变；补齐清单、来源与引用。 | [ActivitySettings.tsx](../src/components/ActivitySettings.tsx)、[voiceCatalog.ts](../src/data/voiceCatalog.ts)、[语音包说明](../assets/voices-expanded/SOURCE_README.md)、[041](#change-041) |
+| 041 耳机后续静音 | 修复首句后原生播放器停顿却没有完成事件导致调度卡住的问题；等待加载就绪、启动／进度超时恢复、先停旧播放器再继续，保留 Retry voice，屏蔽暂停／卸载后的迟到回调，避免重叠或补播旧句。 | [companionVoice.ts](../src/services/companionVoice.ts)、[voiceStartGate.ts](../src/services/voiceStartGate.ts)、[useCompanionVoice.ts](../src/hooks/useCompanionVoice.ts)、[041](#change-041) |
+
+### 本次验证与范围
+
+- 提交前 **165／165 自动化测试通过**，TypeScript 与 whitespace 检查通过；492 段音频逐一通过字节数／SHA-256 核验，静态引用与 manifest 路径集合一致。完整验证记录见 [testing.md](testing.md)。
+- **用户 iPhone 验收**：首页滑动“很流畅”，修正遮挡后确认“好了”；Reload、新开 High 活动并继续使用耳机后确认“后续语音都正常了”。这些确认覆盖对应流程，不能代替其他设备与组合的验收。
+- Expo Go 从本次 checkout 读取已保存文件，包括当时未提交／未跟踪的源码和资源。实际 iOS 启动 bundle 包含新频率代码与语音资源，后续录音请求返回 HTTP 200；提交不会改变正在运行的本地文件内容。
+- 日记真机持久化、完成短铃的完整真机矩阵、Android、音频输出切换、VoiceOver／Reduce Motion 等仍需按 [testing.md](testing.md) 验收；Viro AR 需要 ALONG development build，不能以 Expo Go 作为 AR 验收。
+- 本轮未修改依赖／lockfile、SDK、app／EAS／插件／原生配置，未触发 EAS build。001 阅读弹窗、其他暂缓需求与未验收事项没有因本次 PR 自动完成。
+
+### 保留的提交与新增提交
+
+| Commit | 记录内容 |
+| --- | --- |
+| `2ca80ce` | 活动选择、字幕、熟悉度与结果页反馈 |
+| `fa4a9c2` | 批准的自然到时提示音与事件去重 |
+| `ab3c701` | 日期日记与单条／按日管理 |
+| `294b302` | 日记修改与云端重连的竞态保护 |
+| `608f430` | 离开 Result 时停止／取消短铃 |
+| `56f3cfe` | 整合已批准反馈及验证记录 |
+| `0620e28` | 首页手势／遮挡、三档频率、扩展语音、耳机播放恢复及相关测试／文档 |
+
+本次补记只更新 Markdown，沿用上述分支与 PR，不增加产品行为或修改原有功能提交。
+
 ## 修改总览
 
 点击修改号码可跳转到详细记录。`in-progress` 也包括代码已实现、但仍待 iPhone 实机验收或修正的项目；后续状态变化时同步更新本表。
@@ -12,23 +57,23 @@
 | [002](#change-002) | 恢复 Home 布局与暂未实现入口 | `in-progress` · 已实现，待实机验收 |
 | [003](#change-003) | Edit time 使用分钟／秒滚轮 | `in-progress` · 已实现，待实机验收 |
 | [004](#change-004) | 场景放大、伙伴放置与背景控制 | `unresolved` · 尚未实现 |
-| [005](#change-005) | Activity settings 与选项 | `in-progress` · 已按 015 更新，待实机验收 |
-| [006](#change-006) | Mute 独立控制声音 | `in-progress` · 已按 015 更新，待实机验收 |
-| [007](#change-007) | 伙伴字幕及提示推进 | `in-progress` · 已按 015 更新，待实机验收 |
+| [005](#change-005) | Activity settings 与选项 | `in-progress` · 三档频率按 041 更新，iPhone 已确认设置可见，其余组合待验收 |
+| [006](#change-006) | Mute 独立控制声音 | `in-progress` · 按 015／041 更新，完整静音组合待实机验收 |
+| [007](#change-007) | 伙伴字幕及提示推进 | `in-progress` · 按 041 更新调度，iPhone 后续语音已确认，其余组合待验收 |
 | [008](#change-008) | Continue、提前离开及奖励去重 | `resolved` · 用户已验收 |
 | [009](#change-009) | 字体 fine tune 与电脑实时调试 | `unresolved` · 按用户要求暂缓 |
 | [010](#change-010) | 其他页面布局、图标与素材对齐 | `resolved` · 用户已验收 |
 | [011](#change-011) | 推荐页导航同排、标题在下 | `resolved` · 用户已验收 |
-| [012](#change-012) | Home 伙伴切换滑动动画 | `in-progress` · 017 遮挡已修，待 iPhone 验收 |
+| [012](#change-012) | Home 伙伴切换滑动动画 | `in-progress` · 11/30 iPhone 跟手滑动已确认流畅，其他设备／无障碍组合待测 |
 | [013](#change-013) | Edit time 改用 bottom sheet | `resolved` · 用户已验收 |
-| [014](#change-014) | 伙伴语音包与真实播放 | `in-progress` · 已接入，待 iPhone 试听验收 |
-| [015](#change-015) | 四按钮控制栏，移除 Quiet／字幕 checkbox | `in-progress` · 已实现，待实机验收 |
+| [014](#change-014) | 伙伴语音包与真实播放 | `in-progress` · 扩展与恢复见 041，iPhone 耳机后续语音已确认，完整矩阵待测 |
+| [015](#change-015) | 四按钮控制栏，移除 Quiet／字幕 checkbox | `in-progress` · 四按钮保留，旧提示模式由 041 三档自动语音覆盖，完整组合待验收 |
 | [016](#change-016) | Friends、9 位伙伴详情与熟悉度；解锁暂缓 | `in-progress` · 已实现，待实机验收 |
-| [017](#change-017) | 修复伙伴滑动中的前后遮挡 | `in-progress` · 已修复并采样验证，待 iPhone 验收 |
+| [017](#change-017) | 修复伙伴滑动中的前后遮挡 | `in-progress` · 11/30 iPhone 正反向拖动遮挡已确认修复，其余组合待测 |
 | [018](#change-018) | paw 前景层级与拖动同步 | `in-progress` · 已修同步拖动，待实机验收 |
 | [019](#change-019) | 统一能量描述高度，防止滑条上下跳动 | `resolved` · 用户已验收 |
 | [020](#change-020) | Captions On / Off 新图标 | `in-progress` · 已批准并接入，待实机验收 |
-| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
+| [021](#change-021) | Captions Off 时隐藏按需提示按钮 | `in-progress` · 早期检查通过；后续 041 已移除按需入口，字幕开关保留 |
 | [022](#change-022) | 小幅减少完成／停止页中心留白 | `in-progress` · 11/30 已实现及代码／浏览器检查，待真机验收 |
 | [023](#change-023) | 考虑全 app 背景音乐 BGM | `unresolved` · 待讨论方案 |
 | [024](#change-024) | 按钮文案整体动作／状态统一方案 | `resolved` · 11/30 用户决定不改，已关闭 |
@@ -48,6 +93,7 @@
 | [038](#change-038) | 当前数据的匿名 Supabase 同步与迁移 | `in-progress` · 云端与接入已准备，待实机验收 |
 | [039](#change-039) | 双平台 2D AR 原生依赖与权限（P0） | `in-progress` · 原生准备与 Android 编译通过，AR 交互属 P1 |
 | [040](#change-040) | 统一原生开发包 rebuild 交付 | `in-progress` · 准备交付，待老师构建／安装验证 |
+| [041](#change-041) | 三档语音频率、扩展录音与耳机播放恢复 | `in-progress` · iPhone 设置与耳机后续语音已确认，更广设备／中断组合待测 |
 
 创建日期 2026-11-19。
 
@@ -71,7 +117,7 @@
 
 - 2026-11-20，用户授权按 018 → 019 → 015 顺序实施；代码与浏览器验证现已完成，实机验收待确认。其他待办不因本次授权自动开始。
 - 2026-11-19，用户确认 002–010 可以写入本文件，先后授权实现 002–003、005–007。本轮再授权实现 008、010–012；001、004、009 继续暂缓。013 bottom sheet 本轮先记录，014 本轮检查素材，等待用户补齐后再接入音频。
-- 实际 app 仓库位于 `/Users/haorangao/Desktop/Stanford/CS 147L/ALONG`；本文件现位于 ALONG/docs，供团队后续实现参考；历史原位置为 CS 147/A8。
+- Haoran 电脑上的 app 仓库位于 `/Users/haorangao/Desktop/Stanford/CS 147L/ALONG`，不是 Lyra 当前电脑的目录；Lyra 本轮实际 checkout 见上方交付记录。本文件现位于 ALONG/docs，供团队后续实现参考；历史原位置为 CS 147/A8。
 - 行为与视觉以当前运行的 Figma 原型为准。Slides 用于补充 task flow、设计意图与素材，发生冲突时不覆盖当前原型。
 - Figma design：<https://www.figma.com/design/TMWUATmc7UnVC3Wdv5RoK1/ALONG?node-id=0-1>。
 - Figma prototype：<https://www.figma.com/proto/TMWUATmc7UnVC3Wdv5RoK1/ALONG?node-id=2256-3&starting-point-node-id=2256%3A3>。
@@ -681,6 +727,7 @@
 
 ## 015 活动控制栏独立控制声音和字幕，移除 Quiet 与字幕 checkbox
 
+- **2026-11-30 后续覆盖**：四按钮顺序及 Mute／Captions 独立控制保留；本节历史 Occasional／On request 选项由 [041](#change-041) 的 Low／Medium／High 自动语音替代，当前设置不再提供按需模式。
 - 提出及确认日期：2026-11-19。
 - 状态 `in-progress`（代码及浏览器验证完成，待 iPhone 实机验收）。
 - 用户确认控制顺序为 **Pause / Mute / Captions / Finish**，并明确要求删除 Activity settings 里的 Show captions checkbox。
@@ -994,6 +1041,7 @@
 
 ## 021 Captions Off 时同时隐藏按需提示按钮
 
+- **2026-11-30 后续覆盖**：以下 Ask for a prompt／All prompts shared 验证发生在 041 之前；[041](#change-041) 已将会话规范为自动语音并迁移旧偏好，当前界面不再提供这些按需入口。字幕显示开关及不重置提示的约束继续保留。
 - 提出日期 2026-11-20；本次实施日期 2026-11-30。状态 `in-progress`，代码与浏览器检查已完成，仍待真机验收。
 - 涉及文件：`src/components/SessionCaptions.tsx`。
 - 字幕关闭直接隐藏 caption overlay，Ask for a prompt 和 All prompts shared 均不显示；重新打开仍使用原 promptIndex，不重置音频、暂停或提示序列。320px 浏览器验证两种状态均隐藏，重新打开保留第三条及耗尽状态。
@@ -1457,6 +1505,8 @@
 
 ## 建议实施顺序与共同验收要求
 
+> 以下状态总述及文件清单保留为 11/20 起累积的历史快照，不代表当前进度；其中“待 iPhone／试听”“未 commit／push”及旧待办状态，以 [11/30 交付记录](#delivery-2026-11-30)、顶部表格和各项最新日期记录为准。仍适用的共同验收原则继续保留。
+
 - 当前 008、010、011、019 已由用户确认 resolved；016 Friends 本阶段与 018 跟手修正已实现，待实机验收。013 bottom sheet、028 Setup 首屏已由用户验收；017 动画遮挡已修并采样验证、待 iPhone 验收；004 场景交互暂未修改；014 已接入音频待试听；009 字体 fine tune 继续暂缓。
 - 只有实际开始实施的项目才标记 in-progress，完成对应验证后才标记 resolved；不能因写入本文件而视为已实现。
 - 实际开始实现某项后更新状态；验收完成后记录日期、具体检查、结果和剩余限制，再标记 resolved。
@@ -1545,10 +1595,11 @@
 ## 041 恢复三档伙伴说话频率和扩展语音
 
 - 提出及实现日期：2026-11-30。用户在 iPhone 上报告当前所有伙伴都约一分钟一句，要求核对 Figma 中的快／中／慢频率，并提供三位伙伴的原始参考录音。
-- 当前原生代码沿用旧版 Occasional／On request 和每活动三句；找到保留的后续 Figma 导出，包含 Companion speech 的 Low／Medium／High 爪子滑条与 492 段扩展语音。当前 Figma 元数据和代码层资源列表确认扩展文件存在；MCP 返回的源码资源链接无法在当前资源读取器打开，因此频率细节和界面依据保留的完整导出及其原始截图核对，没有声称重新完整试玩 Figma。
-- Activity settings 内恢复原型滑条和辅助文案，默认 Medium。首句在四秒有效活动时间后出现；Low 在上一句结束后留 60 秒，Medium 按 15／18／22／16 秒循环，High 按 8／10／12／9 秒循环。实际提示起点还包含每句录音时长，界面保留原型的约 20–30 秒／12–20 秒说明。
+- 状态 `in-progress`：iPhone 设置和耳机连续播放流程已由用户确认，更广设备／中断组合待验收。提交及 PR 状态见 [11/30 交付记录](#delivery-2026-11-30)。
+- 修改前原生代码沿用旧版 Occasional／On request 和每活动三句；找到保留的后续 Figma 导出，包含 Companion speech 的 Low／Medium／High 爪子滑条与 492 段扩展语音。当前 Figma 元数据和代码层资源列表确认扩展文件存在；MCP 返回的源码资源链接无法在当前资源读取器打开，因此频率细节和界面依据保留的完整导出及其原始截图核对，没有声称重新完整试玩 Figma。
+- Activity settings 内恢复原型滑条和辅助文案，默认 Medium。支持拖动及点击 Low／Medium／High 标签；复用 `EnergySlider.tsx`／`EnergySlider.web.tsx`，语音滑条的可访问标签为 Companion speech frequency，原能量滑条仍为 Your energy。首句在四秒有效活动时间后出现；Low 在上一句结束后留 60 秒，Medium 按 15／18／22／16 秒循环，High 按 8／10／12／9 秒循环。实际提示起点还包含每句录音时长，界面保留原型的约 20–30 秒／12–20 秒说明。
 - 每个活动使用八句专属台词加十二句共享台词，二十句不循环；新增 `assets/voices-expanded/` 使用已有完整生成包，旧包原样保留。全部 492 段音频哈希匹配；这次用户提供的三个 MP3 也与保存的参考哈希完全一致，无需重新生成或上传录音。
-- 语音播完后才安排下一句，字幕与 Mute 保持独立。换档不截断正在说的话；暂停／后台不累计等待，剩余时间不足不启动长句，Continue 不重播旧句或重复奖励。旧 Quiet 迁移为静音且字幕关闭；旧 On request 迁移为静音自动模式，避免升级后突然出声。
+- 语音播完后才安排下一句，字幕与 Mute 保持独立。换档不截断正在说的话；暂停／后台不累计等待，剩余时间不足不启动长句，Continue 不重播旧句或重复奖励。尚无三档频率字段的旧偏好默认迁移为 Medium：Occasional 保留静音／字幕偏好；On request 改为静音自动模式并保留字幕偏好；Quiet 改为静音且字幕关闭，避免升级后突然出声。已有有效 Low／High 新偏好继续保留。
 - 用户实测发现“第一句有声音、之后没声”，使用耳机。复现播放被原生音频路线暂停但没有完成事件时，会一直等待旧句的问题；增加启动和播放进度超时，先停止旧播放器再允许后续调度，并保留 Retry voice。加载完成后才发起原生播放，再次检查剩余时间；暂停／卸载后的迟到加载不能擅自发声，重试会重新占用当前句以避免重叠。
 - 验证：165 项测试、类型和 whitespace 检查通过；使用真实 Expo manifest 的 iOS 启动 URL 验证代码包包含新频率和扩展素材，后续语音文件 HTTP 200。用户 Reload、新开 High 活动并用耳机试听后确认“后续语音都正常了”。这是本次 iPhone 流程验收，不声称所有 Android、耳机切换或无障碍组合均已实测。
-- 保留既有首页手势修复和其他本地工作；未 commit／push，未改依赖、SDK、app／EAS／原生配置，未触发 build。Metro 继续从当前工作区运行。
+- 实现及手机验收阶段保留既有首页手势修复和其他本地工作，当时未 commit／push；随后已随 `0620e28` 推送至 `Lyra-changes`，见 [PR #1](https://github.com/cs147L-26au/ALONG/pull/1)。未改依赖、SDK、app／EAS／原生配置，未触发 build；Metro 沿用当前工作区。
