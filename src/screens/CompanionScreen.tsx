@@ -3,28 +3,31 @@ import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Page, Text } from "../components/ui";
 import { friendById } from "../data/companions";
+import { unlockedCompanions } from "../domain/profile";
 import { useAlong } from "../state/AlongProvider";
 import { navigationAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
 export default function CompanionScreen() {
-  const { id } = useLocalSearchParams<{ id: string | string[] }>();
+  const { id, fromUnlock } = useLocalSearchParams<{ id: string | string[]; fromUnlock?: string }>();
   const friend = friendById(id);
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { selectCompanion } = useAlong();
+  const { selectCompanion, profile } = useAlong();
   const back = () =>
-    router.canGoBack() ? router.back() : router.replace("/friends");
+    fromUnlock === "1" || !router.canGoBack() ? router.replace("/friends") : router.back();
   if (!friend)
     return (
       <Page title="Companion" back={back} home={() => router.dismissTo("/")}>
         <Text>This companion isn’t in the collection.</Text>
         <Button
-          label="Back to companions"
+          label="Back to Companions"
           onPress={() => router.replace("/friends")}
         />
       </Page>
     );
+  const available = unlockedCompanions(profile).includes(friend.id);
+  const selected = profile.companion === friend.id;
   return (
     <Page
       title="Companion"
@@ -36,7 +39,7 @@ export default function CompanionScreen() {
         {friend.name}
       </Text>
       <View style={styles.status}>
-        {!friend.starter && (
+        {!available && (
           <Image
             source={navigationAssets.lock}
             accessible={false}
@@ -44,7 +47,7 @@ export default function CompanionScreen() {
           />
         )}
         <Text style={{ fontWeight: "600" }}>
-          {friend.starter ? "Available" : "Locked"}
+          {selected ? "With you" : available ? "Available" : "Locked"}
         </Text>
       </View>
       <View
@@ -56,7 +59,7 @@ export default function CompanionScreen() {
               height -
                 insets.top -
                 insets.bottom -
-                (friend.starter ? 390 : 430),
+                (available ? 390 : 430),
             ),
           },
         ]}
@@ -71,25 +74,23 @@ export default function CompanionScreen() {
         />
       </View>
       <Text>{friend.description}</Text>
-      {friend.starter ? (
+      {available ? (
         <Button
           label={`Choose ${friend.name}`}
           onPress={() => {
-            selectCompanion(friend.starter!);
+            selectCompanion(friend.id);
             router.dismissTo("/");
           }}
         />
       ) : (
         <Text style={styles.notice}>
-          New companion under construction. Come back later!
+          Earn {100 - profile.familiarity} more {100 - profile.familiarity === 1 ? "point" : "points"} to unlock a random companion.
         </Text>
       )}
       <Button
         secondary
-        label="Back to companions"
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace("/friends")
-        }
+        label="Back to Companions"
+        onPress={back}
       />
     </Page>
   );

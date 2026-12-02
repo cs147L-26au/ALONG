@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityScene } from "../components/ActivityScene";
 import { ActivitySettings } from "../components/ActivitySettings";
 import { ReadingCard } from "../components/ReadingCard";
-import { SessionCaptions } from "../components/SessionCaptions";
+import { SessionPromptButton } from "../components/SessionCaptions";
 import { Button, Page, Text } from "../components/ui";
 import { promptsForActivity } from "../data/companionPrompts";
 import {
@@ -50,7 +50,8 @@ export default function SessionScreen() {
     advancePrompt,
     voiceLedger,
   } = useAlong();
-  const voice = useCompanionVoice(session, profile.companion, voiceLedger);
+  const companionId = session?.companionId ?? profile.companion;
+  const voice = useCompanionVoice(session, companionId, voiceLedger);
   const [now, setNow] = useState(Date.now());
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [settingsNotice, setSettingsNotice] = useState("");
@@ -105,9 +106,10 @@ export default function SessionScreen() {
   const left = remaining(session, now);
   const settings = sessionSettings(session);
   const paused = session.status === "paused";
-  const companion = companionAssets[profile.companion];
+  const companion = companionAssets[companionId];
   const prompts = promptsForActivity(activity.id);
   const promptIndex = session.promptIndex ?? -1;
+  const caption = settings.showCaptions ? prompts[promptIndex] : undefined;
   const showTimer = left !== null && settings.timerDisplay !== "hidden";
   const timerValue =
     settings.timerDisplay === "elapsed"
@@ -121,9 +123,10 @@ export default function SessionScreen() {
   };
   return (
     <Page
+      liveScene
       title={activity.custom ? activity.title : activity.title.replaceAll(
         "Sleepy",
-        companionAssets[profile.companion].name,
+        companionAssets[companionId].name,
       )}
       back={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))}
       home={() => router.dismissTo("/")}
@@ -167,22 +170,20 @@ export default function SessionScreen() {
         )}
       </View>
       <ActivityScene
+        companionId={companionId}
         activity={activity}
         height={Math.max(
           278,
           Math.min(500, height - insets.top - insets.bottom - 395),
         )}
-        overlay={
-          <SessionCaptions
-            companion={companion.name}
-            text={prompts[promptIndex]}
-            showCaptions={settings.showCaptions}
-            requestMode={settings.promptFrequency === "request"}
+        caption={caption ? { companion: companion.name, text: caption } : undefined}
+        overlay={settings.promptFrequency === "request" && (
+          <SessionPromptButton
             hasMore={promptIndex + 1 < prompts.length}
             paused={!active || paused}
             onRequest={() => advancePrompt(true)}
           />
-        }
+        )}
       />
       <View
         testID="companion-voice"

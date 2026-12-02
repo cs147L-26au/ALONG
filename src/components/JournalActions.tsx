@@ -5,7 +5,6 @@ import { useJournal } from "../state/JournalProvider";
 import { formatArchiveDay } from "../domain/journal";
 import { navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
-import { CloudSyncNotice } from "./CloudSync";
 import { Button, Text } from "./ui";
 const clearStyle = { backgroundColor: "#F6DEDB", borderColor: "#D3A6A0", minHeight: 58 };
 export function JournalActions({ dayKey }: { dayKey: string }) {
@@ -32,7 +31,6 @@ export function JournalActions({ dayKey }: { dayKey: string }) {
 export function JournalStatus() {
   const { error, ready, busy, retry } = useJournal();
   return <>
-    <CloudSyncNotice />
     {!ready && !error && <Text variant="small" accessibilityRole="status">Loading your day…</Text>}
     {error && <Text accessibilityRole="alert" variant="small">{error}</Text>}
     {!ready && error && <Button secondary label="Try loading again" disabled={busy} onPress={() => { void retry(); }} />}

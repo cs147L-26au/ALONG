@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import vm from "node:vm";
 import ts from "typescript";
 import { companionPrompts, customPrompts, promptsForActivity } from "../src/data/companionPrompts.ts";
-import type { CompanionId } from "../src/theme/assets.ts";
+import { additionalCompanions, voiceCompanion, type CompanionId } from "../src/domain/companions.ts";
 
 const root = new URL("../", import.meta.url);
 const companions: CompanionId[] = ["sleepy", "rabbit", "tabby"];
@@ -46,6 +46,7 @@ function loadVoiceRegistry() {
     module,
     exports: module.exports,
     require(path: string) {
+      if (path === "../domain/companions.ts") return { voiceCompanion };
       assert.ok(path.endsWith(".mp3"), path);
       const resolved = new URL(path, file);
       assert.ok(fs.existsSync(resolved), path);
@@ -145,5 +146,19 @@ test("pure duration lookup matches delivered audio for every cue and never loops
   for (const activity of ["unknown", "toString", "constructor", "__proto__"]) {
     assert.deepEqual(voiceCuesForActivity(activity), []);
     assert.equal(voiceDuration("sleepy", activity, 0), undefined);
+  }
+});
+
+
+test("the six additional companions reuse Sleepy’s matching audio and duration", async () => {
+  const { voiceSource } = loadVoiceRegistry();
+  const { voiceDuration } = await import("../src/data/voiceCatalog.ts");
+  for (const companion of additionalCompanions) {
+    for (const activity of ["water", "custom-tea"]) {
+      for (const index of [0, 19, 20]) {
+        assert.equal(voiceSource(companion, activity, index), voiceSource("sleepy", activity, index));
+        assert.equal(voiceDuration(companion, activity, index), voiceDuration("sleepy", activity, index));
+      }
+    }
   }
 });

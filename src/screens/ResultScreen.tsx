@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { BackHandler, Image, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CompanionNotice } from "../components/CompanionNotice";
+import { friendById } from "../data/companions";
 import { Button, Page, Text } from "../components/ui";
 import { type ActivityId } from "../data/activities";
 import { rewardForSession } from "../domain/session";
@@ -16,7 +18,7 @@ export default function ResultScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound } = useAlong();
+  const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound, savedUnlockId, dismissFriendUnlock } = useAlong();
   const [notice, setNotice] = useState("");
   useFocusEffect(useCallback(() => {
     const back = Platform.OS === "android"
@@ -42,10 +44,15 @@ export default function ResultScreen() {
     );
   const activity = catalogById[session.activityId];
   const completed = session.status === "completed";
-  const companion = companionAssets[profile.companion];
+  const companionId = session.companionId ?? profile.companion;
+  const companion = companionAssets[companionId];
+  const receipt = profile.pendingFriendUnlock;
+  const friend = completed && receipt?.session.id === session.id && savedUnlockId === session.id
+    ? friendById(receipt.friendId) : undefined;
+  const dismiss = () => dismissFriendUnlock(session.id);
   const continued = (session.continuationCount ?? 0) > 0;
   const picture =
-    completed && profile.companion === "sleepy"
+    completed && companionId === "sleepy"
       ? navigationAssets.cheer
       : companion.body;
   return (
@@ -111,7 +118,13 @@ export default function ResultScreen() {
             }}
           />
         )}
-        {notice ? (
+        {friend && (
+        <CompanionNotice friend={friend} onDismiss={dismiss} onSee={() => {
+          dismiss();
+          router.push({ pathname: "/companion/[id]", params: { id: friend.id, fromUnlock: "1" } });
+        }} />
+      )}
+      {notice ? (
           <Text accessibilityRole="alert" variant="small">
             {notice}
           </Text>

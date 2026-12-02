@@ -117,13 +117,9 @@ export function useCompanionVoice(
     });
     const update = () => {
       if (!current.current) return;
-      // Foregrounding does not resume a session. Provider pauses it in the background.
-      if (
-        AppState.currentState === "active" &&
-        current.current.active &&
-        !current.current.running
-      )
-        blocked.current = false;
+      // The provider controls whether a session pauses. A transient system
+      // permission alert can interrupt audio while the activity remains running.
+      if (AppState.currentState === "active") blocked.current = false;
       manager.update({ ...current.current, blocked: blocked.current });
     };
     apply.current = update;

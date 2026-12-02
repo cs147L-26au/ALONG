@@ -1,3 +1,4 @@
+import type { CompanionId } from "./companions.ts";
 import type { Energy } from "./discovery.ts";
 
 export type TimerDisplay = "remaining" | "elapsed" | "hidden";
@@ -51,6 +52,7 @@ export function parseSessionSettings(raw: string | null): SessionSettings {
 export type Session = {
   id: string;
   activityId: string;
+  companionId?: CompanionId;
   energy: Energy;
   durationSeconds: number | null;
   elapsedSeconds: number;

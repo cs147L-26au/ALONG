@@ -1,3 +1,4 @@
+import { SceneViewport } from "./LiveScene";
 import React, { type ReactNode } from "react";
 import {
   Image,
@@ -206,6 +207,7 @@ export function Page({
   header,
   contentStyle,
   onViewportLayout,
+  liveScene = false,
   top,
 }: {
   children: ReactNode;
@@ -217,6 +219,7 @@ export function Page({
   header?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   top?: ReactNode;
+  liveScene?: boolean;
   onViewportLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const content = (
@@ -265,7 +268,11 @@ export function Page({
           </View>
         ))}
       {top}
-      {scroll ? (
+      {scroll && liveScene ? (
+        <SceneViewport onLayout={onViewportLayout} contentContainerStyle={styles.scroll}>
+          {content}
+        </SceneViewport>
+      ) : scroll ? (
         <ScrollView
           onLayout={onViewportLayout}
           contentContainerStyle={styles.scroll}

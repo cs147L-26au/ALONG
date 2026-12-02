@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { Page, Text, Button, Icon } from "../components/ui";
+import { CloudSyncFooter } from "../components/CloudSync";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
 import { MoodIcon } from "../components/MoodIcon";
 import { MOODS, dayExamples, entriesForDay, momentError } from "../domain/journal";
@@ -68,6 +69,7 @@ export default function MyDayScreen() {
         </View>
       </View>
       {journal.entries.length > 0 && <JournalActions dayKey={today} />}
+      <CloudSyncFooter />
     </Page>
   </KeyboardAvoidingView>;
 }

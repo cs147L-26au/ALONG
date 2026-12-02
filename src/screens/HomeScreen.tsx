@@ -1,10 +1,8 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCallback } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   Image,
-  Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -19,40 +17,37 @@ import {
   HOME_SCENE_OVERLAY_Z,
   useReducedMotion,
 } from "../components/HomeCompanion";
-import { CloudSyncNotice } from "../components/CloudSync";
+import { LiveSceneWindow, SceneViewport, useLiveScene } from "../components/LiveScene";
+import { CloudSyncFooter } from "../components/CloudSync";
 import { useCompanionCarousel } from "../components/useCompanionCarousel";
-import { Button, Text } from "../components/ui";
+import { Text } from "../components/ui";
+import { homeCompanions } from "../domain/profile";
 import { useAlong } from "../state/AlongProvider";
 import {
   companionAssets,
   navigationAssets,
   sceneAssets,
-  type CompanionId,
 } from "../theme/assets";
 import { colors } from "../theme/theme";
-
-const companions: CompanionId[] = ["sleepy", "rabbit", "tabby"];
 
 // Original inline symbols from the running Figma prototype.
 function HomeSymbol({
   name,
 }: {
-  name: "previous" | "next" | "camera" | "expand";
+  name: "previous" | "next";
 }) {
   const paths = {
     previous: "m15 5-7 7 7 7",
     next: "m9 5 7 7-7 7",
-    camera: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
-    expand: "M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6",
   };
   return (
     <Svg
-      width={name === "camera" ? 23 : 24}
-      height={name === "camera" ? 23 : 24}
+      width={24}
+      height={24}
       viewBox="0 0 24 24"
       fill="none"
       stroke={colors.text}
-      strokeWidth={name === "previous" || name === "next" ? 2 : 1.8}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -65,8 +60,15 @@ export default function HomeScreen() {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { profile, selectCompanion, beginDiscovery, storageError } = useAlong();
-  const [placeholder, setPlaceholder] = useState<string | null>(null);
+  const { profile, selectCompanion, beginDiscovery, storageError, restoredUnlock, clearRestoredUnlock } = useAlong();
+  const companions = homeCompanions(profile);
+  useFocusEffect(useCallback(() => {
+    if (restoredUnlock) {
+      clearRestoredUnlock();
+      router.push("/result");
+    }
+  }, [restoredUnlock, clearRestoredUnlock, router]));
+  const { live } = useLiveScene();
   const reducedMotion = useReducedMotion();
   const current = companions.indexOf(profile.companion);
   const companion = companionAssets[profile.companion];
@@ -115,7 +117,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <ScrollView
+      <SceneViewport
         contentContainerStyle={styles.scroll}
         scrollEnabled={!carousel.dragging}
         directionalLockEnabled
@@ -139,19 +141,10 @@ export default function HomeScreen() {
             <View style={[styles.headerTools, width <= 350 && { gap: 4 }]}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Camera preview"
-                onPress={() => setPlaceholder("Camera preview")}
-                style={[styles.camera, width <= 350 && { width: 44 }]}
-              >
-                <HomeSymbol name="camera" />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
                 accessibilityLabel="Friends"
                 onPress={() => router.push("/friends")}
                 style={({ pressed }) => [
                   styles.friends,
-                  width <= 350 && { paddingHorizontal: 8 },
                   pressed && styles.pressed,
                 ]}
               >
@@ -160,14 +153,6 @@ export default function HomeScreen() {
                   style={styles.friendsArt}
                   accessible={false}
                 />
-                <Text
-                  style={[
-                    styles.friendsLabel,
-                    width <= 350 && { fontSize: 15 },
-                  ]}
-                >
-                  Friends
-                </Text>
               </Pressable>
             </View>
           </View>
@@ -177,8 +162,9 @@ export default function HomeScreen() {
               { paddingHorizontal: gutter, paddingBottom: bottomPadding, gap },
             ]}
           >
-            <View {...carousel.panHandlers} style={styles.sceneCard}>
-              <View style={{ height: sceneHeight, overflow: "hidden" }}>
+            <View {...(live ? {} : carousel.panHandlers)} style={styles.sceneCard}>
+              <LiveSceneWindow companion={profile.companion} source={companion.body}
+                radius={21} style={{ height: sceneHeight, overflow: "hidden" }}>
                 <Image
                   source={sceneAssets.window}
                   accessibilityLabel="Room photograph"
@@ -191,7 +177,7 @@ export default function HomeScreen() {
                   }}
                 />
                 <View style={styles.previewBadge}>
-                  <Text style={styles.previewLabel}>AR preview</Text>
+                  <Text style={styles.previewLabel}>Sample room</Text>
                 </View>
                 {companions.map((id, index) => (
                   <HomeCompanion
@@ -206,15 +192,7 @@ export default function HomeScreen() {
                     onSelect={() => carousel.controller.choose(index)}
                   />
                 ))}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Expand scene"
-                  onPress={() => setPlaceholder("Expand scene")}
-                  style={styles.expand}
-                >
-                  <HomeSymbol name="expand" />
-                </Pressable>
-              </View>
+              </LiveSceneWindow>
               <View style={styles.companionControl}>
                 <Pressable
                   accessibilityRole="button"
@@ -225,9 +203,7 @@ export default function HomeScreen() {
                   <HomeSymbol name="previous" />
                 </Pressable>
                 <View style={styles.caption}>
-                  <Text style={styles.companionHint}>
-                    Choose your companion
-                  </Text>
+                  {!live && <Text style={styles.companionHint}>Choose your companion</Text>}
                   <Text
                     accessibilityLiveRegion="polite"
                     style={styles.companionName}
@@ -276,35 +252,15 @@ export default function HomeScreen() {
                 </Pressable>
               ))}
             </View>
-            <CloudSyncNotice />
             {storageError && (
               <Text accessibilityRole="alert" variant="small">
                 {storageError}
               </Text>
             )}
+            <CloudSyncFooter />
           </View>
         </View>
-      </ScrollView>
-      <Modal
-        visible={placeholder !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPlaceholder(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View
-            style={styles.modalCard}
-            accessibilityViewIsModal
-            onAccessibilityEscape={() => setPlaceholder(null)}
-          >
-            <Text variant="heading" accessibilityRole="header">
-              {placeholder}
-            </Text>
-            <Text>Function not implemented yet. Come back later!</Text>
-            <Button label="OK" onPress={() => setPlaceholder(null)} />
-          </View>
-        </View>
-      </Modal>
+      </SceneViewport>
     </SafeAreaView>
   );
 }
@@ -332,31 +288,12 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   headerTools: { flexDirection: "row", alignItems: "center", gap: 7 },
-  camera: {
-    width: 46,
-    height: 48,
-    borderWidth: 1,
-    borderColor: "#E2D8BF",
-    borderRadius: 15,
-    backgroundColor: colors.card,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   friends: {
-    minHeight: 52,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: "#A69B83",
-    borderRadius: 17,
-    backgroundColor: colors.card,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
+    width: 46, minHeight: 46,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 15,
+    backgroundColor: colors.card, alignItems: "center", justifyContent: "center",
   },
-  friendsArt: { width: 26, height: 30, resizeMode: "contain" },
-  friendsLabel: { fontSize: 17, lineHeight: 23, fontWeight: "600" },
+  friendsArt: { width: 30, height: 30, resizeMode: "contain" },
   body: { paddingTop: 4 },
   sceneCard: {
     borderRadius: 22,
@@ -394,20 +331,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     opacity: 0.45,
     boxShadow: "0px 0px 4px rgba(55,41,23,0.2)",
-  },
-  expand: {
-    position: "absolute",
-    right: 9,
-    bottom: 9,
-    zIndex: HOME_SCENE_OVERLAY_Z,
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#C9C5AE",
-    backgroundColor: "#FFFAF0F5",
-    alignItems: "center",
-    justifyContent: "center",
   },
   companionControl: {
     flexDirection: "row",
@@ -452,21 +375,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   pressed: { opacity: 0.75 },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "#18211470",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-  },
-  modalCard: {
-    width: "100%",
-    maxWidth: 360,
-    padding: 24,
-    gap: 18,
-    borderRadius: 24,
-    backgroundColor: colors.paper,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
 });

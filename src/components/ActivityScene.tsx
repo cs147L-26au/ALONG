@@ -1,38 +1,57 @@
 import { Image, ImageBackground, StyleSheet, View } from "react-native";
 import type { ReactNode } from "react";
-import type { Activity, ActivityId } from "../data/activities";
+import type { Activity } from "../data/activities";
+import { LiveSceneWindow } from "./LiveScene";
+import type { SceneCaption } from "./SessionCaptions";
 import { useAlong } from "../state/AlongProvider";
-import { companionSceneActivityAssets, companionAssets, sceneAssets } from "../theme/assets";
+import { companionActivityArt, companionAssets, sceneAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
 import { Text } from "./ui";
 
 export function ActivityScene({
   activity,
   overlay,
+  caption,
+  companionId,
   height,
 }: {
   activity: Activity;
   overlay?: ReactNode;
+  caption?: SceneCaption;
+  companionId?: keyof typeof companionAssets;
   height?: number;
 }) {
   const { profile } = useAlong();
+  const companion = companionId ?? profile.companion;
+  const body = companionAssets[companion].body;
+  const artwork = activity.custom ? body : companionActivityArt(companion, activity.id);
+  const sceneHeight = height ?? 300;
+  const pictureSize = Math.min(230, sceneHeight - 24);
   return (
-    <ImageBackground
-      source={sceneAssets[activity.scene]}
+    <LiveSceneWindow
+      companion={companion}
+      source={artwork}
+      radius={26}
       style={[styles.scene, height === undefined ? undefined : { height }]}
-      imageStyle={styles.background}
+      overlay={overlay}
+      caption={caption}
     >
-      <View style={styles.label}>
-        <Text variant="small">
-          Sample {activity.scene === "outside" ? "garden" : "room"}
-        </Text>
-      </View>
-      <Image
-        source={activity.custom ? companionAssets[profile.companion].body : companionSceneActivityAssets[profile.companion][activity.id as ActivityId]}
-        style={[styles.companion, height === undefined ? undefined : { width: Math.min(230, height - 24), height: Math.min(230, height - 24) }]}
-      />
-      {overlay}
-    </ImageBackground>
+      <ImageBackground
+        source={sceneAssets[activity.scene]}
+        style={styles.photo}
+        imageStyle={styles.background}
+      >
+        <View style={styles.label}>
+          <Text variant="small">
+            Sample {activity.scene === "outside" ? "garden" : "room"}
+          </Text>
+        </View>
+        <Image
+          source={artwork}
+          style={[styles.companion, { width: pictureSize, height: pictureSize }]}
+        />
+      </ImageBackground>
+    </LiveSceneWindow>
   );
 }
 const styles = StyleSheet.create({
@@ -41,15 +60,12 @@ const styles = StyleSheet.create({
     height: 300,
     borderRadius: 26,
     overflow: "hidden",
-    justifyContent: "flex-end",
-    alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
   },
+  photo: { ...StyleSheet.absoluteFill, justifyContent: "flex-end", alignItems: "center" },
   background: { resizeMode: "cover" },
   companion: {
-    width: 230,
-    height: 230,
     resizeMode: "contain",
     marginBottom: 12,
   },

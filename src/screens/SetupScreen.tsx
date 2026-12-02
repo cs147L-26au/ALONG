@@ -63,6 +63,7 @@ export default function SetupScreen() {
   );
   return (
     <Page
+      liveScene
       title="Activity setup"
       back={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))}
       home={() => router.dismissTo("/")}

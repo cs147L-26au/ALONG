@@ -1,5 +1,5 @@
 import type { ActivityId } from "./activities";
-import type { CompanionId } from "../theme/assets";
+import { voiceCompanion, type VoiceCompanionId, type CompanionId } from "../domain/companions.ts";
 
 // Exact expanded Figma dialogue and measured seconds from the verified 492-clip
 // release. This module intentionally has no audio imports so scheduling stays pure.
@@ -8,7 +8,7 @@ export type VoiceCue = {
   readonly clip: string;
   readonly kind: "short" | "long";
   readonly wordCount: number;
-  readonly durations: Readonly<Record<CompanionId, number>>;
+  readonly durations: Readonly<Record<VoiceCompanionId, number>>;
 };
 
 const commonCues: readonly VoiceCue[] = [
@@ -252,5 +252,5 @@ export function voiceDuration(
   index: number,
 ): number | undefined {
   if (!Number.isInteger(index) || index < 0) return undefined;
-  return voiceCuesForActivity(activity)[index]?.durations[companion];
+  return voiceCuesForActivity(activity)[index]?.durations[voiceCompanion(companion)];
 }

@@ -12,6 +12,9 @@ export const colors = {
   danger: "#823D27",
 };
 
+// Keep camera controls legible while revealing the scene behind their fill.
+export const sceneControlFill = "#FFFBF2BF";
+
 export const shared = StyleSheet.create({
   card: {
     backgroundColor: colors.card,

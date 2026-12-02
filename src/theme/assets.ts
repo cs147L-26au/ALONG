@@ -1,6 +1,7 @@
 import type { ActivityId, Energy } from "../data/activities";
 
-export type CompanionId = "sleepy" | "rabbit" | "tabby";
+import type { CompanionId, VoiceCompanionId } from "../domain/companions";
+export type { CompanionId } from "../domain/companions";
 
 type CompanionAssets = {
   name: string;
@@ -10,6 +11,10 @@ type CompanionAssets = {
   chat: number;
   energy: Record<Energy, number>;
 };
+
+function bodyOnly(name: string, body: number): CompanionAssets {
+  return { name, body, activities: body, invite: body, chat: body, energy: { low: body, medium: body, high: body } };
+}
 
 export const companionAssets: Record<CompanionId, CompanionAssets> = {
   sleepy: {
@@ -48,6 +53,12 @@ export const companionAssets: Record<CompanionId, CompanionAssets> = {
       high: require("../../assets/along/52-head-tabby.png"),
     },
   },
+  hamster: bodyOnly("Hamster", require("../../assets/along/friend-hamster.png")),
+  squirrel: bodyOnly("Squirrel", require("../../assets/along/friend-squirrel.png")),
+  snake: bodyOnly("Snake", require("../../assets/along/friend-snake.png")),
+  fox: bodyOnly("Fox", require("../../assets/along/friend-fox.png")),
+  piglet: bodyOnly("Piglet", require("../../assets/along/friend-piglet.png")),
+  alpaca: bodyOnly("Alpaca", require("../../assets/along/friend-alpaca.png")),
 };
 
 export const activityAssets: Record<ActivityId, number> = {
@@ -93,7 +104,7 @@ const sleepySceneActivityAssets: Record<ActivityId, number> = {
 };
 
 export const companionActivityAssets: Record<
-  CompanionId,
+  VoiceCompanionId,
   Record<ActivityId, number>
 > = {
   sleepy: activityAssets,
@@ -140,13 +151,21 @@ export const companionActivityAssets: Record<
 };
 
 export const companionSceneActivityAssets: Record<
-  CompanionId,
+  VoiceCompanionId,
   Record<ActivityId, number>
 > = {
   sleepy: sleepySceneActivityAssets,
   rabbit: companionActivityAssets.rabbit,
   tabby: companionActivityAssets.tabby,
 };
+
+export function companionActivityArt(companion: CompanionId, activityId: string, kind: "scene" | "card" = "scene") {
+  if (companion === "sleepy" || companion === "rabbit" || companion === "tabby") {
+    const poses = (kind === "card" ? companionActivityAssets : companionSceneActivityAssets)[companion];
+    if (Object.hasOwn(poses, activityId)) return poses[activityId as ActivityId];
+  }
+  return companionAssets[companion].body;
+}
 
 export const sceneAssets = {
   window: require("../../assets/along/camera-window.jpg"),

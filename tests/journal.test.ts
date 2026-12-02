@@ -19,7 +19,7 @@ test('sharing requires a mood or nonblank text and enforces the text limit', () 
   assert.ok(momentError('a'.repeat(2001), 'calm'));
   assert.throws(() => createJournalEntry('journal-x', '', null, 'sleepy', now));
   assert.throws(() => createJournalEntry('journal-x', 'hi', 'unknown' as never, 'sleepy', now));
-  assert.throws(() => createJournalEntry('journal-x', 'hi', null, 'fox' as never, now));
+  assert.throws(() => createJournalEntry('journal-x', 'hi', null, 'unknown' as never, now));
 });
 test('journal preserves paragraphs, the original companion and exactly one saved fixed reply', () => {
   const record = entry();
@@ -148,4 +148,11 @@ test('a mutation includes other dates restored after the archive was opened', as
   store.values.set(JOURNAL_KEY, JSON.stringify({version: 1, entries: [loaded, restored]}));
   await repo.clearDay(loaded.dayKey);
   assert.deepEqual((await repo.reload()).entries, [restored]);
+});
+
+
+test("a newly available companion survives a serialized journal read", () => {
+  const entry = createJournalEntry("journal-new-friend", "Tea", "calm", "fox", now);
+  const restored = parseJournal(JSON.stringify({ version: 1, entries: [entry] }));
+  assert.equal(restored.entries[0]?.companionId, "fox");
 });

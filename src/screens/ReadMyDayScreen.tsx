@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button, Icon, Page, Text } from "../components/ui";
+import { CloudSyncFooter } from "../components/CloudSync";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
 import { MoodIcon } from "../components/MoodIcon";
 import { archiveDays, entriesForDay, formatArchiveDay, JOURNAL_TEXT_LIMIT, MOODS, momentError, type JournalEntry, type Mood } from "../domain/journal";
@@ -121,6 +122,7 @@ export default function ReadMyDayScreen() {
       </View>}
       <Button secondary label="Back to conversation" onPress={back} />
       <JournalActions dayKey={selected} />
+      <CloudSyncFooter />
       <Modal visible={deleting !== null} transparent animationType="fade" onRequestClose={closeDelete}>
         <View style={styles.overlay}><View accessibilityViewIsModal onAccessibilityEscape={closeDelete} style={[shared.card, styles.dialog]}>
           <Text variant="heading" accessibilityRole="header">Delete this moment?</Text>

@@ -8,6 +8,7 @@ import { JournalProvider } from "../state/JournalProvider";
 import { AlongProvider } from "../state/AlongProvider";
 import { fontAssets } from "../theme/assets";
 import { CloudSyncLifecycle } from "../components/CloudSync";
+import { LiveSceneProvider } from "../components/LiveScene";
 import { colors } from "../theme/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -28,6 +29,7 @@ export default function RootLayout() {
       <AlongProvider>
         <JournalProvider>
         <StatusBar style="dark" />
+        <LiveSceneProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -47,6 +49,7 @@ export default function RootLayout() {
           <Stack.Screen name="session" options={{ gestureEnabled: false }} />
           <Stack.Screen name="result" options={{ gestureEnabled: false }} />
         </Stack>
+        </LiveSceneProvider>
         </JournalProvider>
       </AlongProvider>
     </SafeAreaProvider>

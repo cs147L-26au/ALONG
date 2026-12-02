@@ -21,7 +21,9 @@ import {
   initialProfile,
   parseProfile,
   recordCompletion,
-  acknowledgeCompanionNotice,
+  acknowledgeFriendUnlock,
+  chooseCompanion,
+  prepareFriendDemo,
   toggleSaved as toggleSavedProfile,
   type Profile,
 } from "../domain/profile";
@@ -44,7 +46,6 @@ import {
 } from "../domain/session";
 import { CompletionSound } from "../services/completionSound";
 import { VoiceLedger } from "../services/companionVoice";
-import { CompanionNotice } from "../components/CompanionNotice";
 import { colors } from "../theme/theme";
 import type { CompanionId } from "../theme/assets";
 
@@ -55,6 +56,8 @@ const SETTINGS_KEY = "along-native-session-settings-v1";
 function useAlongState() {
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [ready, setReady] = useState(false);
+  const [savedUnlockId, setSavedUnlockId] = useState<string | null>(null);
+  const [restoredUnlock, setRestoredUnlock] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [energy, setEnergy] = useState<Energy>("low");
   const [suggestions, setSuggestions] = useState(() =>
@@ -70,6 +73,11 @@ function useAlongState() {
   catalogRef.current = catalogById;
   const writeQueue = useRef(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
+  const cameraPrompt = useRef(false);
+  const setSystemCameraPrompt = useCallback((pending: boolean) => { cameraPrompt.current = pending; }, []);
+  const clearRestoredUnlock = useCallback(() => setRestoredUnlock(false), []);
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
   const [completionSound] = useState(() => new CompletionSound());
   const voiceLedger = useRef(new VoiceLedger()).current;
 
@@ -79,12 +87,15 @@ function useAlongState() {
       .then((entries) => {
         if (active) {
           const raw = entries.find(([key]) => key === STORAGE_KEY)?.[1] ?? null;
-          setProfile(
-            parseProfile(
-              raw,
-              activities.map((a) => a.id),
-            ),
-          );
+          const restored = parseProfile(raw, activities.map(activity => activity.id));
+          setProfile(restored);
+          const unlock = restored.pendingFriendUnlock;
+          setSavedUnlockId(unlock?.session.id ?? null);
+          if (unlock && !sessionRef.current) {
+            sessionRef.current = unlock.session;
+            setSession(unlock.session);
+            setRestoredUnlock(true);
+          }
           setPreferences(
             parseSessionSettings(
               entries.find(([key]) => key === SETTINGS_KEY)?.[1] ?? null,
@@ -115,7 +126,11 @@ function useAlongState() {
     if (!ready || storageError) return;
     // Serialize writes so a slower, older write cannot replace the latest bookmark.
     writeQueue.current = writeQueue.current
-      .then(() => userStorage.setItem(STORAGE_KEY, JSON.stringify(profile)))
+      .then(async () => {
+        await userStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        const id = profile.pendingFriendUnlock?.session.id;
+        if (id && profileRef.current.pendingFriendUnlock?.session.id === id) setSavedUnlockId(id);
+      })
       .catch(() => {
         setStorageError(
           "Changes are kept for this visit, but could not be saved on this device.",
@@ -146,7 +161,8 @@ function useAlongState() {
         sessionRef.current = next;
         setSession(next);
         if (next.status === "completed") {
-          setProfile((previous) => recordCompletion(previous, next, now));
+          const roll = Math.random();
+          setProfile(previous => recordCompletion(previous, next, now, roll));
           const foreground = AppState.currentState !== "background" && AppState.currentState !== "inactive";
           void completionSound.complete(next, foreground);
         }
@@ -220,7 +236,7 @@ function useAlongState() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") {
+      if (state === "background" || (state === "inactive" && !cameraPrompt.current)) {
         pause();
         completionSound.stop();
       }
@@ -236,14 +252,14 @@ function useAlongState() {
       const activity = catalogRef.current[activityId];
       if (!activity) return;
       completionSound.stop();
-      const next = createSession(
+      const next = { ...createSession(
         `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         activityId,
         activity.energy,
         seconds,
         Date.now(),
         preferences,
-      );
+      ), companionId: profileRef.current.companion };
       sessionRef.current = next;
       setSession(next);
       return next.id;
@@ -256,7 +272,12 @@ function useAlongState() {
     catalog,
     catalogById,
     createInvitation: (activity: CustomActivity) => setProfile(previous => addCustomActivity(previous, activity)),
-    dismissCompanionNotice: () => setProfile(acknowledgeCompanionNotice),
+    savedUnlockId,
+    restoredUnlock,
+    clearRestoredUnlock,
+    setSystemCameraPrompt,
+    dismissFriendUnlock: (id: string) => setProfile(previous => acknowledgeFriendUnlock(previous, id)),
+    unlockFriendDemo: () => setProfile(prepareFriendDemo),
     ready,
     storageError,
     energy,
@@ -266,7 +287,7 @@ function useAlongState() {
     voiceLedger,
     completionSound,
     selectCompanion: (companion: CompanionId) =>
-      setProfile((p) => ({ ...p, companion })),
+      setProfile(previous => chooseCompanion(previous, companion)),
     toggleSaved: (id: string) => setProfile((p) => toggleSavedProfile(p, id)),
     refresh: () =>
       setSuggestions((s) => refreshSuggestions(s, energy, activities)),
@@ -311,10 +332,6 @@ export function AlongProvider({ children }: { children: ReactNode }) {
   return (
     <AlongContext.Provider value={state}>
       {children}
-      <CompanionNotice
-        visible={state.profile.pendingCompanionNotice === true}
-        onDismiss={state.dismissCompanionNotice}
-      />
     </AlongContext.Provider>
   );
 }

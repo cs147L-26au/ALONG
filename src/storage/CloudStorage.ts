@@ -11,7 +11,7 @@ export interface CloudBackend {
   read(): Promise<CloudDocument[]>;
   put(scope: DocumentScope, raw: string, revision: number, operationId: string): Promise<CloudDocument>;
 }
-export type SyncStatus = { state: "disabled" | "syncing" | "synced" | "offline" | "conflict" | "identity"; message: string | null };
+export type SyncStatus = { state: "disabled" | "syncing" | "synced" | "offline" | "rejected" | "conflict" | "identity"; message: string | null };
 type Pending = { id: string; raw: string };
 type DocumentState = { revision: number; pending: Pending | null; inFlight?: Pending | null };
 type Metadata = { version: 1; projectId: string; ownerId: string | null; documents: Record<DocumentScope, DocumentState> };
@@ -19,6 +19,7 @@ export const SYNC_KEY = "along-cloud-sync-v1";
 export const BACKUP_KEY = "along-cloud-original-v1";
 
 export class SyncConflict extends Error {}
+export class SyncRejected extends Error {}
 export class IdentityMismatch extends Error {}
 
 /** Three existing documents, one durable local outbox; network never owns the timer. */
@@ -108,11 +109,13 @@ export class CloudStorage {
     if (!this.backend || !this.metadata || this.blocked) return;
     if (this.worker) { this.resyncRequested = true; return this.worker; }
     this.worker = this.performSync().catch(error => {
-      const state = error instanceof IdentityMismatch ? "identity" : error instanceof SyncConflict ? "conflict" : "offline";
-      if (state !== "offline") this.blocked = true;
+      const state = error instanceof IdentityMismatch ? "identity"
+        : error instanceof SyncConflict ? "conflict"
+          : error instanceof SyncRejected ? "rejected" : "offline";
+      if (state === "identity" || state === "conflict") this.blocked = true;
       this.report(state, state === "offline"
-        ? "Saved on this device. Cloud sync will retry when you reconnect."
-        : "Cloud sync needs attention. Your data is kept on this device.");
+        ? "Saved on this device · Sync pending"
+        : "Saved on this device · Sync needs attention");
     }).finally(() => {
       this.worker = null;
       const again = this.resyncRequested && this.status.state === "synced" &&
@@ -126,7 +129,7 @@ export class CloudStorage {
   }
   private async performSync() {
     const backend = this.backend!;
-    this.report("syncing");
+    this.report("syncing", this.status.message);
     const owner = await backend.connect(this.metadata!.ownerId);
     await this.serial(async () => {
       if (this.metadata!.ownerId && this.metadata!.ownerId !== owner) throw new IdentityMismatch();

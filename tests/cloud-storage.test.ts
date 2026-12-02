@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CloudStorage, IdentityMismatch, SyncConflict, SYNC_KEY, BACKUP_KEY, type CloudBackend, type CloudDocument, type LocalStorage } from '../src/storage/CloudStorage.ts';
+import { CloudStorage, IdentityMismatch, SyncConflict, SyncRejected, SYNC_KEY, BACKUP_KEY, type CloudBackend, type CloudDocument, type LocalStorage } from '../src/storage/CloudStorage.ts';
 import { documentKeys, normalizeDocument, type DocumentScope } from '../src/storage/cloudDocuments.ts';
 import { initialProfile } from '../src/domain/profile.ts';
 import { DEFAULT_SESSION_SETTINGS } from '../src/domain/session.ts';
@@ -51,6 +51,38 @@ test('offline changes stay local and sync after reconnect without changing activ
   const m=memory();const c=cloud();c.setOffline(true);const store=new CloudStorage(m.local,c.backend,ids());await store.getItem(documentKeys.profile);
   await store.setItem(documentKeys.profile,profile());await store.sync();assert.equal(store.getStatus().state,'offline');assert.equal(m.values.get(documentKeys.profile),profile());
   c.setOffline(false);await store.sync();assert.equal(store.getStatus().state,'synced');assert.deepEqual(c.rows.get('profile')!.value,JSON.parse(normalizeDocument('profile',profile())));
+});
+test('a rejected new-companion profile keeps the queued operation and syncs journal changes after a server fix', async () => {
+  const m = memory();
+  const remote = cloud();
+  const store = new CloudStorage(m.local, remote.backend, ids());
+  await store.sync();
+  remote.gate(async () => { throw new SyncRejected('Invalid profile document'); });
+
+  const foxProfile = JSON.stringify({
+    ...initialProfile,
+    companion: 'fox',
+    unlockedCompanionIds: ['sleepy', 'rabbit', 'tabby', 'fox'],
+    homeCompanionIds: ['sleepy', 'rabbit', 'fox'],
+  });
+  await store.setItem(documentKeys.profile, foxProfile);
+  await store.setItem(documentKeys.journal, journal);
+  await store.sync();
+
+  assert.equal(store.getStatus().state, 'rejected');
+  assert.equal(await store.getItem(documentKeys.profile), foxProfile);
+  assert.equal(await store.getItem(documentKeys.journal), journal);
+  assert.equal(remote.rows.size, 0);
+  const originalOperation = remote.calls[0].id;
+
+  remote.gate(null);
+  const restored = new CloudStorage(m.local, remote.backend, () => 'restart-op');
+  await restored.sync();
+
+  assert.equal(restored.getStatus().state, 'synced');
+  assert.equal(remote.rows.get('profile')?.last_operation_id, originalOperation);
+  assert.deepEqual(remote.rows.get('profile')?.value, JSON.parse(normalizeDocument('profile', foxProfile)));
+  assert.deepEqual(remote.rows.get('journal')?.value, JSON.parse(journal));
 });
 test('journal edit, deletion and day clear survive an in-flight write, offline restart and retry', async () => {
   const day = 86400000;

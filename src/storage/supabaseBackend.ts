@@ -1,6 +1,6 @@
 import type { Database } from "../types/database";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { IdentityMismatch, SyncConflict, type CloudBackend, type CloudDocument } from "./CloudStorage.ts";
+import { IdentityMismatch, SyncConflict, SyncRejected, type CloudBackend, type CloudDocument } from "./CloudStorage.ts";
 import { documentScopes, type DocumentScope } from "./cloudDocuments.ts";
 
 function cloudRow(value: unknown): CloudDocument {
@@ -41,6 +41,7 @@ export function makeSupabaseBackend(getClient: () => SupabaseClient<Database>, p
         p_scope: scope, p_value: JSON.parse(raw), p_expected_revision: revision, p_operation_id: operationId,
       });
       if (error?.code === "40001") throw new SyncConflict();
+      if (error?.code === "22023") throw new SyncRejected(error.message);
       if (error) throw error;
       return cloudRow(data);
     },

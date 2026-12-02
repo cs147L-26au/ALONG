@@ -5,9 +5,9 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import type { Activity, ActivityId } from "../data/activities";
+import type { Activity } from "../data/activities";
 import { useAlong } from "../state/AlongProvider";
-import { companionActivityAssets, companionAssets } from "../theme/assets";
+import { companionActivityArt, companionAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
 import { DiscoverySymbol } from "./DiscoverySymbol";
 import { Text } from "./ui";
@@ -16,17 +16,20 @@ export function ActivityCard({
   activity,
   onPress,
   compact = false,
+  cardHeight,
   mixedEnergy = false,
 }: {
   activity: Activity;
   onPress: () => void;
   compact?: boolean;
+  cardHeight?: number;
   mixedEnergy?: boolean;
 }) {
   const { width, height } = useWindowDimensions();
-  const artSize = compact
+  const regularArtSize = compact
     ? Math.max(58, Math.min(72, width * 0.17))
     : Math.max(58, Math.min(104, width * 0.24));
+  const artSize = cardHeight === undefined ? regularArtSize : Math.min(regularArtSize, cardHeight * 0.7);
   const rowHeight = compact
     ? 70
     : Math.max(60, Math.min(170, (height - 430) / 3));
@@ -37,23 +40,23 @@ export function ActivityCard({
     companionAssets[profile.companion].name,
   );
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { height: cardHeight }]}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${activity.noTimer ? "no timer" : activity.seconds < 60 ? `${activity.seconds} seconds` : `${activity.seconds / 60} minutes`}`}
         style={({ pressed }) => [
           styles.main,
-          { minHeight: rowHeight },
+          cardHeight === undefined ? { minHeight: rowHeight } : styles.fillCard,
           pressed && { opacity: 0.65 },
         ]}
       >
         <Image
-          source={activity.custom ? companionAssets[profile.companion].body : companionActivityAssets[profile.companion][activity.id as ActivityId]}
+          source={activity.custom ? companionAssets[profile.companion].body : companionActivityArt(profile.companion, activity.id, "card")}
           style={[styles.art, { width: artSize, height: artSize }]}
         />
         <View style={{ flex: 1, gap: 5 }}>
-          <Text variant="heading" style={styles.title}>
+          <Text variant="heading" style={styles.title} numberOfLines={cardHeight === undefined ? undefined : 2}>
             {title}
           </Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
@@ -102,6 +105,7 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     paddingRight: 0,
   },
+  fillCard: { alignSelf: "stretch" },
   art: { width: 84, height: 88, resizeMode: "contain" },
   title: { fontSize: 18, lineHeight: 23, fontWeight: "500" },
   save: {

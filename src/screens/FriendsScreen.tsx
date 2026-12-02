@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Page, Text, Icon } from "../components/ui";
 import { friends } from "../data/companions";
+import { unlockedCompanions } from "../domain/profile";
 import { useAlong } from "../state/AlongProvider";
 import { navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
@@ -18,12 +19,14 @@ const familiarityTips = [
   "With No timer, tap Finish when you’re done.",
   "Leaving early adds 0 points.",
   "Continuing the same activity doesn’t earn extra points.",
-  "At 100 points, you’ll see a notice and familiarity resets to 0. New companions are under construction.",
+  "At 100 points, you unlock a random companion and keep any extra points.",
 ];
 
 export default function FriendsScreen() {
   const router = useRouter();
-  const { profile } = useAlong();
+  const { profile, unlockFriendDemo } = useAlong();
+  const unlocked = unlockedCompanions(profile);
+  const allUnlocked = unlocked.length === friends.length;
   const [help, setHelp] = useState(false);
   const { width } = useWindowDimensions();
   const [gridWidth, setGridWidth] = useState(Math.min(width, 600) - 40);
@@ -40,11 +43,11 @@ export default function FriendsScreen() {
       <Text variant="title" accessibilityRole="header" style={styles.title}>
         Your companions
       </Text>
-      <Text>3 of 9 companions available.</Text>
+      <Text>{unlocked.length} of {friends.length} companions available.</Text>
       <View style={[shared.card, styles.progressCard]}>
         <View style={styles.heading}>
           <Text variant="heading" style={styles.progressTitle}>
-            Total familiarity
+            Familiarity
           </Text>
           <Text testID="familiarity-score" style={styles.score}>
             {score}
@@ -62,8 +65,7 @@ export default function FriendsScreen() {
           <View style={[styles.fill, { width: `${score}%` }]} />
         </View>
         <Text>
-          {100 - score} more {100 - score === 1 ? "point" : "points"} to reach
-          100.
+          {allUnlocked ? "All friends unlocked" : `${100 - score} more ${100 - score === 1 ? "point" : "points"} to reach 100.`}
         </Text>
         <View style={styles.help}>
           <Pressable
@@ -83,7 +85,9 @@ export default function FriendsScreen() {
           </Pressable>
           {help && (
             <View role="list" style={styles.helpList}>
-              {familiarityTips.map((tip) => (
+              {(allUnlocked
+                ? [...familiarityTips.slice(0, -1), "Every 100 points starts a new round. You keep any extra points."]
+                : familiarityTips).map((tip) => (
                 <View key={tip} role="listitem" style={styles.helpItem}>
                   <Text aria-hidden>•</Text>
                   <Text style={styles.helpTip}>{tip}</Text>
@@ -99,7 +103,8 @@ export default function FriendsScreen() {
       >
         {friends.map((friend) => {
           const selected = profile.companion === friend.id;
-          const status = !friend.starter
+          const locked = !unlocked.includes(friend.id);
+          const status = locked
             ? "Locked"
             : selected
               ? "With you"
@@ -126,14 +131,14 @@ export default function FriendsScreen() {
                 accessible={false}
                 style={[
                   styles.art,
-                  !friend.starter && { opacity: 0.5 },
-                  !friend.starter &&
+                  locked && { opacity: 0.5 },
+                  locked &&
                     Platform.OS === "web" && { filter: "grayscale(0.6)" },
                 ]}
               />
               <Text style={styles.name}>{friend.name}</Text>
               <View style={styles.status}>
-                {!friend.starter && (
+                {locked && (
                   <Image
                     source={navigationAssets.lock}
                     accessible={false}
@@ -149,6 +154,9 @@ export default function FriendsScreen() {
           );
         })}
       </View>
+      <Pressable accessibilityRole="button" onPress={unlockFriendDemo} style={styles.demo}>
+        <Text variant="small">Unlock friend demo</Text>
+      </Pressable>
     </Page>
   );
 }
@@ -191,6 +199,7 @@ const styles = StyleSheet.create({
   helpList: { gap: 8, paddingBottom: 14 },
   helpItem: { flexDirection: "row", gap: 8 },
   helpTip: { flex: 1 },
+  demo: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, paddingHorizontal: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   card: {
     minHeight: 126,

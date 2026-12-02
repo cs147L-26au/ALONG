@@ -1,6 +1,8 @@
+import { isCompanionId, type CompanionId } from "./companions.ts";
+
 export const MOODS = ["heavy", "mixed", "calm", "bright"] as const;
 export type Mood = (typeof MOODS)[number];
-export type JournalCompanion = "sleepy" | "rabbit" | "tabby";
+export type JournalCompanion = CompanionId;
 export type JournalEntry = {
   id: string;
   createdAt: number;
@@ -51,7 +53,7 @@ export function localDayKey(timestamp: number, timezone = Intl.DateTimeFormat().
 export function createJournalEntry(id: string, text: string, mood: Mood | null, companionId: JournalCompanion, now: number, timezone = Intl.DateTimeFormat().resolvedOptions().timeZone): JournalEntry {
   if (!/^journal-[A-Za-z0-9-]+$/.test(id) || !Number.isSafeInteger(now) || now < 0) throw new Error("Invalid journal record.");
   if (mood !== null && !isMood(mood)) throw new Error("Invalid mood.");
-  if (!["sleepy", "rabbit", "tabby"].includes(companionId)) throw new Error("Invalid companion.");
+  if (!isCompanionId(companionId)) throw new Error("Invalid companion.");
   const error = momentError(text, mood);
   if (error) throw new Error(error);
   return { id, createdAt: now, dayKey: localDayKey(now, timezone), timezone, companionId, mood, text: text.trim(), ...replyForMoment(text, mood) };
@@ -67,7 +69,7 @@ export function parseJournal(raw: string | null): Journal {
     try {
       const { id, createdAt, dayKey, timezone, companionId, mood, text, reply, replyId } = entry;
       if (typeof id !== "string" || !/^journal-[A-Za-z0-9-]+$/.test(id) || !Number.isSafeInteger(createdAt) || createdAt < 0) continue;
-      if (!["sleepy", "rabbit", "tabby"].includes(companionId) || (mood !== null && !isMood(mood)) || momentError(text, mood)) continue;
+      if (!isCompanionId(companionId) || (mood !== null && !isMood(mood)) || momentError(text, mood)) continue;
       if (typeof dayKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) continue;
       if (new Date(dayKey + "T12:00:00Z").toISOString().slice(0, 10) !== dayKey) continue;
       // Check that the original sharing time can be displayed. The saved dayKey

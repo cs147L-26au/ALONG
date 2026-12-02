@@ -1,9 +1,9 @@
 import type { ActivityId } from "./activities";
-import type { CompanionId } from "../theme/assets";
+import { voiceCompanion, type VoiceCompanionId, type CompanionId } from "../domain/companions.ts";
 
 // Static requires keep all 492 verified expanded clips available offline.
 // Shared clips are bundled once and reused at the end of every 20-cue sequence.
-const sharedVoiceAssets: Record<CompanionId, readonly number[]> = {
+const sharedVoiceAssets: Record<VoiceCompanionId, readonly number[]> = {
   sleepy: [
     require("../../assets/voices-expanded/sleepy/common-0.mp3"),
     require("../../assets/voices-expanded/sleepy/common-1.mp3"),
@@ -48,7 +48,7 @@ const sharedVoiceAssets: Record<CompanionId, readonly number[]> = {
   ],
 };
 
-export const voiceAssets: Record<CompanionId, Record<ActivityId, readonly number[]>> = {
+export const voiceAssets: Record<VoiceCompanionId, Record<ActivityId, readonly number[]>> = {
   sleepy: {
     water: [
       require("../../assets/voices-expanded/sleepy/water-0.mp3"),
@@ -651,7 +651,7 @@ export const voiceAssets: Record<CompanionId, Record<ActivityId, readonly number
   },
 };
 
-export const customVoiceAssets: Record<CompanionId, readonly number[]> = {
+export const customVoiceAssets: Record<VoiceCompanionId, readonly number[]> = {
   sleepy: [
     require("../../assets/voices-expanded/sleepy/custom-0.mp3"),
     require("../../assets/voices-expanded/sleepy/custom-1.mp3"),
@@ -693,8 +693,9 @@ export function voiceSource(
   index: number,
 ): number | undefined {
   if (!Number.isInteger(index) || index < 0) return undefined;
-  if (activity.startsWith("custom-")) return customVoiceAssets[companion]?.[index];
-  const activities = voiceAssets[companion];
+  const voice = voiceCompanion(companion);
+  if (activity.startsWith("custom-")) return customVoiceAssets[voice]?.[index];
+  const activities = voiceAssets[voice];
   return activities && Object.hasOwn(activities, activity)
     ? activities[activity as ActivityId]?.[index]
     : undefined;

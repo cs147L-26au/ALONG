@@ -1,5 +1,6 @@
 import { parseCustomActivities, type CustomActivity } from "./customActivities.ts";
-import { rewardForSession, type Session } from "./session.ts";
+import { normalizeSessionSettings, rewardForSession, type Session } from "./session.ts";
+import { additionalCompanions, isCompanionId, starterCompanions, type CompanionId } from "./companions.ts";
 
 type Completion = {
   sessionId: string;
@@ -9,16 +10,21 @@ type Completion = {
   activitySnapshot?: { title: string; seconds: number | null };
 };
 
+export type FriendUnlock = { friendId: CompanionId; session: Session };
+
 export type Profile = {
   version: 1;
-  companion: "sleepy" | "rabbit" | "tabby";
+  companion: CompanionId;
+  unlockedCompanionIds?: CompanionId[];
+  homeCompanionIds?: CompanionId[];
+  recentCompanionIds?: CompanionId[];
   savedIds: string[];
   completed: Completion[];
   familiarity: number;
   customActivities?: CustomActivity[];
   familiarityTotal?: number;
   familiarityResetCount?: number;
-  pendingCompanionNotice?: boolean;
+  pendingFriendUnlock?: FriendUnlock;
   // Keep IDs after their entries leave visible history so replay cannot grant credit again.
   creditedSessionIds?: string[];
 };
@@ -43,6 +49,98 @@ function isId(value: unknown): value is string {
 
 function isNonnegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+export function unlockedCompanions(profile: Profile): readonly CompanionId[] {
+  return profile.unlockedCompanionIds ?? starterCompanions;
+}
+
+export function homeCompanions(profile: Profile): readonly CompanionId[] {
+  return profile.homeCompanionIds ?? starterCompanions;
+}
+
+function replaceHomeSlot(profile: Profile, id: CompanionId): CompanionId[] {
+  const slots = [...homeCompanions(profile)];
+  if (slots.includes(id)) return slots;
+  const recent = profile.recentCompanionIds ?? [];
+  let replacement = -1;
+  let oldest = -1;
+  for (const [index, occupant] of slots.entries()) {
+    if (occupant === profile.companion) continue;
+    const rank = recent.indexOf(occupant);
+    const age = rank < 0 ? recent.length : rank;
+    if (age > oldest) {
+      replacement = index;
+      oldest = age;
+    }
+  }
+  if (replacement !== -1) slots[replacement] = id;
+  return slots;
+}
+
+export function chooseCompanion(profile: Profile, id: CompanionId): Profile {
+  if (!unlockedCompanions(profile).includes(id)) return profile;
+  if (profile.companion === id && profile.recentCompanionIds?.[0] === id) return profile;
+  return {
+    ...profile,
+    companion: id,
+    homeCompanionIds: replaceHomeSlot(profile, id),
+    recentCompanionIds: [id, ...(profile.recentCompanionIds ?? []).filter(previous => previous !== id)],
+  };
+}
+
+export function prepareFriendDemo(profile: Profile): Profile {
+  if (profile.familiarity === 99) return profile;
+  return { ...profile, familiarity: 99, familiarityTotal: totalFamiliarity(profile) };
+}
+
+function totalFamiliarity(profile: Profile) {
+  return profile.familiarityTotal ??
+    Math.max(profile.familiarity, profile.completed.reduce((value, entry) => value + entry.reward, 0));
+}
+
+function readCompanions(value: unknown): CompanionId[] {
+  return Array.isArray(value) ? [...new Set(value.filter(isCompanionId))] : [];
+}
+
+function parseUnlock(
+  raw: unknown,
+  available: readonly CompanionId[],
+  completions: readonly Completion[],
+): FriendUnlock | undefined {
+  if (!isRecord(raw) || !isCompanionId(raw.friendId) ||
+    !available.includes(raw.friendId) || !isRecord(raw.session)) return;
+  const saved = raw.session;
+  const completion = completions.find(entry => entry.sessionId === saved.id && entry.activityId === saved.activityId);
+  if (!completion || saved.status !== "completed" ||
+    (saved.energy !== "low" && saved.energy !== "medium" && saved.energy !== "high") ||
+    (saved.durationSeconds !== null &&
+      (!isNonnegativeInteger(saved.durationSeconds) || saved.durationSeconds < 15 || saved.durationSeconds > 3600)) ||
+    typeof saved.elapsedSeconds !== "number" || !Number.isFinite(saved.elapsedSeconds) || saved.elapsedSeconds < 0) return;
+  return {
+    friendId: raw.friendId,
+    session: {
+      id: completion.sessionId,
+      activityId: completion.activityId,
+      energy: saved.energy,
+      durationSeconds: saved.durationSeconds,
+      elapsedSeconds: saved.elapsedSeconds,
+      runningSince: null,
+      status: "completed",
+      settings: normalizeSessionSettings(saved.settings),
+      ...(isCompanionId(saved.companionId) && available.includes(saved.companionId) ? { companionId: saved.companionId } : {}),
+      ...(typeof saved.promptIndex === "number" && Number.isInteger(saved.promptIndex) && saved.promptIndex >= -1
+        ? { promptIndex: saved.promptIndex } : {}),
+      ...(typeof saved.nextPromptAt === "number" && Number.isFinite(saved.nextPromptAt) && saved.nextPromptAt >= 0
+        ? { nextPromptAt: saved.nextPromptAt } : {}),
+    },
+  };
+}
+
+export function acknowledgeFriendUnlock(profile: Profile, sessionId: string): Profile {
+  if (profile.pendingFriendUnlock?.session.id !== sessionId) return profile;
+  const { pendingFriendUnlock: _dismissed, ...next } = profile;
+  return next;
 }
 
 export function parseProfile(
@@ -70,10 +168,15 @@ export function parseProfile(
         ),
       ]
     : [];
-  const companion =
-    stored.companion === "rabbit" || stored.companion === "tabby"
-      ? stored.companion
-      : initialProfile.companion;
+  const unlocked = [...new Set<CompanionId>([...starterCompanions, ...readCompanions(stored.unlockedCompanionIds)])];
+  const companion = isCompanionId(stored.companion) && unlocked.includes(stored.companion)
+    ? stored.companion : initialProfile.companion;
+  const recent = readCompanions(stored.recentCompanionIds).filter(id => unlocked.includes(id));
+  const slots = [...new Set([
+    ...readCompanions(stored.homeCompanionIds).filter(id => unlocked.includes(id)),
+    ...starterCompanions,
+  ])].slice(0, 3);
+  if (!slots.includes(companion)) slots[2] = companion;
 
   const completed: Completion[] = [];
   const seen = new Set<string>();
@@ -123,13 +226,14 @@ export function parseProfile(
   const rawScore = isNonnegativeInteger(stored.familiarity)
     ? stored.familiarity
     : historyTotal;
-  const score = hasReset ? rawScore : Math.max(rawScore, historyTotal);
+  const hasTotal = isNonnegativeInteger(stored.familiarityTotal);
+  const score = hasReset || hasTotal ? rawScore : Math.max(rawScore, historyTotal);
   const crossed = score >= 100;
   const familiarity = crossed ? 0 : score;
   const total = Math.max(
     historyTotal,
     isNonnegativeInteger(stored.familiarityTotal) ? stored.familiarityTotal : 0,
-    hasReset ? 0 : score,
+    hasReset || hasTotal ? 0 : score,
   );
   const resetCount = Math.min(
     (hasReset ? (stored.familiarityResetCount as number) : 0) +
@@ -137,8 +241,13 @@ export function parseProfile(
     Number.MAX_SAFE_INTEGER,
   );
 
+  const unlock = parseUnlock(stored.pendingFriendUnlock, unlocked, completed.slice(0, historyLimit));
   return {
     version: 1,
+    ...(unlocked.length > starterCompanions.length ? { unlockedCompanionIds: unlocked } : {}),
+    ...(Array.isArray(stored.homeCompanionIds) || !starterCompanions.some(id => id === companion) ? { homeCompanionIds: slots } : {}),
+    ...(recent.length ? { recentCompanionIds: recent } : {}),
+    ...(unlock ? { pendingFriendUnlock: unlock } : {}),
     ...(customActivities.length ? { customActivities } : {}),
     companion,
     savedIds,
@@ -148,8 +257,6 @@ export function parseProfile(
       ? {
           familiarityTotal: total,
           familiarityResetCount: resetCount,
-          pendingCompanionNotice:
-            crossed || stored.pendingCompanionNotice === true,
         }
       : isNonnegativeInteger(stored.familiarityTotal)
         ? { familiarityTotal: total }
@@ -171,6 +278,7 @@ export function recordCompletion(
   profile: Profile,
   session: Session,
   now: number,
+  roll = Math.random(),
 ): Profile {
   const reward = rewardForSession(session);
   if (
@@ -193,26 +301,31 @@ export function recordCompletion(
   const evicted = completed.slice(historyLimit);
   const score = profile.familiarity + reward;
   const crossed = score >= 100;
-  const total = Math.min(
-    (profile.familiarityTotal ??
-      Math.max(
-        profile.familiarity,
-        profile.completed.reduce((sum, item) => sum + item.reward, 0),
-      )) + reward,
-    Number.MAX_SAFE_INTEGER,
-  );
+  const total = Math.min(totalFamiliarity(profile) + reward, Number.MAX_SAFE_INTEGER);
+  const unlocked = unlockedCompanions(profile);
+  const remainingFriends = additionalCompanions.filter(id => !unlocked.includes(id));
+  const friend = crossed && remainingFriends.length
+    ? remainingFriends[Math.min(remainingFriends.length - 1, Math.floor(Math.max(0, Number.isFinite(roll) ? roll : 0) * remainingFriends.length))]
+    : undefined;
   return {
     ...profile,
     completed: completed.slice(0, historyLimit),
-    familiarity: crossed ? 0 : score,
+    familiarity: score % 100,
     familiarityTotal: total,
+    ...(friend ? {
+      unlockedCompanionIds: [...unlocked, friend],
+      homeCompanionIds: replaceHomeSlot(profile, friend),
+      pendingFriendUnlock: {
+        friendId: friend,
+        session: { ...session, companionId: session.companionId ?? profile.companion },
+      },
+    } : {}),
     ...(crossed
       ? {
           familiarityResetCount: Math.min(
             (profile.familiarityResetCount ?? 0) + 1,
             Number.MAX_SAFE_INTEGER,
           ),
-          pendingCompanionNotice: true,
         }
       : {}),
     ...(evicted.length > 0
@@ -224,10 +337,4 @@ export function recordCompletion(
         }
       : {}),
   };
-}
-
-export function acknowledgeCompanionNotice(profile: Profile): Profile {
-  return profile.pendingCompanionNotice
-    ? { ...profile, pendingCompanionNotice: false }
-    : profile;
 }

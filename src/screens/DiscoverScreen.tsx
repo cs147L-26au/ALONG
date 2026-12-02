@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { EnergyDescription } from "../components/EnergyDescription";
 import { EnergySlider } from "../components/EnergySlider";
 import { useRouter } from "expo-router";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { ActivityCard } from "../components/ActivityCard";
 import { DiscoveryNavigation } from "../components/DiscoveryNavigation";
 import { DiscoverySymbol } from "../components/DiscoverySymbol";
@@ -28,12 +29,25 @@ const descriptions: Record<Energy, string> = {
 const energyDescriptions = energies.map(
   (level) => `${labels[level]} · ${descriptions[level]}`,
 );
+const suggestionGap = 8;
+
 export default function DiscoverScreen() {
   const router = useRouter();
   const { profile, energy, setEnergy, suggestions, refresh, undo } = useAlong();
+  const { fontScale } = useWindowDimensions();
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [suggestionsTop, setSuggestionsTop] = useState(0);
+  const ids = suggestions.current[energy];
+  const count = ids.length;
+  // Reserve two title lines, the duration, and the card's padding at the current type size.
+  const minCardHeight = Math.ceil((2 * 23 + 21) * Math.max(1, fontScale) + 21);
+  // Leave the same 20 pt bottom inset as the scroll content.
+  const availableHeight = viewportHeight - suggestionsTop - 20 - (count - 1) * suggestionGap;
+  const cardHeight = Math.max(minCardHeight, Math.floor(availableHeight / Math.max(1, count)));
   return (
     <Page
       header={<DiscoveryNavigation collections />}
+      onViewportLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
       contentStyle={{ paddingTop: 6, gap: 14 }}
     >
       <Text accessibilityRole="header" variant="title" style={styles.title}>
@@ -112,9 +126,13 @@ export default function DiscoverScreen() {
           </Pressable>
         </View>
       </View>
-      <View style={{ gap: 8 }}>
-        {suggestions.current[energy].map((id) => (
+      <View
+        style={{ gap: suggestionGap }}
+        onLayout={event => setSuggestionsTop(event.nativeEvent.layout.y)}
+      >
+        {ids.map((id) => (
           <ActivityCard
+            cardHeight={cardHeight}
             key={id}
             activity={activityById[id as ActivityId]}
             onPress={() =>
