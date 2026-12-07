@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { useRouter } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import {
@@ -9,6 +9,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type HostInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityScene } from "../components/ActivityScene";
@@ -23,6 +24,7 @@ import {
   remaining,
   sessionSettings,
 } from "../domain/session";
+import { announceAccessibility, spokenDuration, useAccessibilityFocus } from "../hooks/useAccessibilityFocus";
 import { useCompanionVoice } from "../hooks/useCompanionVoice";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
@@ -55,6 +57,9 @@ export default function SessionScreen() {
   const [now, setNow] = useState(Date.now());
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [settingsNotice, setSettingsNotice] = useState("");
+  const finishOpener = useRef<ComponentRef<typeof Pressable>>(null);
+  const timerFocus = useRef<HostInstance | null>(null);
+  const confirmationFocus = useAccessibilityFocus(confirmation !== null, finishOpener, timerFocus);
   const handledSession = useRef<string | null>(null);
   const active = session?.status === "running" || session?.status === "paused";
   const askToFinish = () => {
@@ -92,6 +97,20 @@ export default function SessionScreen() {
     disablePrevention();
     router.replace("/result");
   }, [session, active, disablePrevention, router]);
+  const spokenCue = useRef<string | null>(null);
+  const settingsForSpeech = session ? sessionSettings(session) : null;
+  const cueIndex = session?.promptIndex ?? -1;
+  const cueText = session && settingsForSpeech?.showCaptions && cueIndex >= 0
+    ? promptsForActivity(session.activityId)[cueIndex]
+    : undefined;
+  useEffect(() => {
+    if (!session?.id) { spokenCue.current = null; return; }
+    const key = `${session.id}:${cueIndex}`;
+    if (!active || !cueText || !settingsForSpeech?.muted || spokenCue.current === key) return;
+    if (confirmation) return;
+    spokenCue.current = key;
+    announceAccessibility(`${companionAssets[companionId].name} says: ${cueText}`);
+  }, [session?.id, active, cueIndex, cueText, settingsForSpeech?.muted, companionId, confirmation]);
   if (!session)
     return (
       <Page title="Activity" home={() => router.dismissTo("/")}>
@@ -117,6 +136,16 @@ export default function SessionScreen() {
       : (left ?? 0);
   const timerLabel =
     settings.timerDisplay === "elapsed" ? "Time elapsed" : "Time remaining";
+  const timerReadout = (
+    <View
+      accessibilityElementsHidden={Platform.OS !== "web"}
+      importantForAccessibility={Platform.OS === "web" ? "auto" : "no-hide-descendants"}
+      style={[shared.row, { justifyContent: "center" }]}
+    >
+      <Text variant="small">{timerLabel}</Text>
+      <Text style={styles.timer}>{formatTime(timerValue)}</Text>
+    </View>
+  );
   const cancel = () => {
     if (confirmation?.wasRunning) resume();
     setConfirmation(null);
@@ -134,12 +163,27 @@ export default function SessionScreen() {
       <View style={[shared.card, { gap: 10 }]}>
         {showTimer ? (
           <>
-            <View style={[shared.row, { justifyContent: "center" }]}>
-              <Text variant="small">{timerLabel}</Text>
-              <Text style={styles.timer}>{formatTime(timerValue)}</Text>
-            </View>
+            {Platform.OS === "web" ? timerReadout : (
+              <Pressable
+                ref={node => { timerFocus.current = node; }}
+                accessibilityRole="button"
+                accessibilityLabel={timerLabel}
+                accessibilityHint="Reads the current time"
+                onPress={() => {
+                  const currentTime = Date.now();
+                  const seconds = settings.timerDisplay === "elapsed"
+                    ? Math.floor(elapsed(session, currentTime))
+                    : Math.ceil(remaining(session, currentTime) ?? 0);
+                  announceAccessibility(timerLabel + ": " + spokenDuration(Math.max(0, seconds)));
+                }}
+              >
+                {timerReadout}
+              </Pressable>
+            )}
             {left !== null && (
               <View
+                accessibilityElementsHidden={Platform.OS !== "web"}
+                importantForAccessibility={Platform.OS === "web" ? "auto" : "no-hide-descendants"}
                 accessibilityRole="progressbar"
                 accessibilityLabel={timerLabel}
                 aria-valuemin={0}
@@ -164,7 +208,7 @@ export default function SessionScreen() {
             )}
           </>
         ) : (
-          <Text variant="small" style={{ textAlign: "center" }}>
+          <Text ref={node => { timerFocus.current = node; }} accessible variant="small" style={{ textAlign: "center" }}>
             {left === null ? "No timer" : "Timer hidden"}
           </Text>
         )}
@@ -243,6 +287,7 @@ export default function SessionScreen() {
           ].map((control) => (
             <Pressable
               key={control.key}
+              ref={control.key === "finish" ? finishOpener : undefined}
               accessibilityRole="button"
               accessibilityLabel={control.accessibilityLabel ?? control.label}
               accessibilityState={
@@ -317,10 +362,12 @@ export default function SessionScreen() {
         transparent
         animationType="fade"
         onRequestClose={cancel}
+        onShow={confirmationFocus.afterLayout}
+        onDismiss={confirmationFocus.onDismiss}
       >
         <View style={styles.overlay}>
-          <View accessibilityViewIsModal style={[shared.card, styles.dialog]}>
-            <Text variant="heading" accessibilityRole="header">
+          <View accessibilityViewIsModal onAccessibilityEscape={cancel} style={[shared.card, styles.dialog]}>
+            <Text ref={node => { confirmationFocus.heading.current = node; }} accessible variant="heading" accessibilityRole="header">
               {left === null
                 ? "Leave this activity?"
                 : "Leave this activity early?"}

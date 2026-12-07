@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button, Icon, Page, Text } from "../components/ui";
@@ -6,6 +6,7 @@ import { CloudSyncFooter } from "../components/CloudSync";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
 import { MoodIcon } from "../components/MoodIcon";
 import { archiveDays, entriesForDay, formatArchiveDay, JOURNAL_TEXT_LIMIT, MOODS, momentError, type JournalEntry, type Mood } from "../domain/journal";
+import { focusAccessibility, useAccessibilityFocus } from "../hooks/useAccessibilityFocus";
 import { useJournal } from "../state/JournalProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
 import { colors, shared } from "../theme/theme";
@@ -17,16 +18,21 @@ const timeShared = (entry: JournalEntry) => new Intl.DateTimeFormat("en-US", {
 
 function EntryEditor({ entry, close }: { entry: JournalEntry; close: () => void }) {
   const { busy, edit } = useJournal();
+  const heading = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => focusAccessibility(heading.current));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [text, setText] = useState(entry.text);
   const [mood, setMood] = useState(entry.mood);
   return <View style={styles.editor}>
-    <Text style={styles.label}>Edit your moment</Text>
+    <Text ref={heading} accessible accessibilityRole="header" style={styles.label}>Edit your moment</Text>
     <TextInput multiline accessibilityLabel="Edit your words" value={text} onChangeText={setText}
       editable={!busy} maxLength={JOURNAL_TEXT_LIMIT} placeholder="Write a few words…" placeholderTextColor={colors.muted}
       textAlignVertical="top" style={styles.input} />
-    <View style={styles.row}>
-      {MOODS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={moodLabel(value)}
-        accessibilityState={{ selected: mood === value, disabled: busy }} disabled={busy}
+    <View accessibilityRole="radiogroup" accessibilityLabel="How are you feeling?" style={styles.row}>
+      {MOODS.map(value => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={moodLabel(value)}
+        accessibilityState={{ checked: mood === value, disabled: busy }} disabled={busy}
         onPress={() => setMood(mood === value ? null : value)} style={[styles.moodButton, mood === value && styles.selected]}>
         <MoodIcon mood={value} size={19} /><Text variant="small">{moodLabel(value)}</Text>
       </Pressable>)}
@@ -49,6 +55,16 @@ export default function ReadMyDayScreen() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<JournalEntry | null>(null);
+  const dateControl = useRef<ComponentRef<typeof Pressable>>(null);
+  const editControls = useRef(new Map<string, ComponentRef<typeof Pressable>>());
+  const deleteControls = useRef(new Map<string, ComponentRef<typeof Pressable>>());
+  const editOpener = useRef<ComponentRef<typeof Pressable> | null>(null);
+  const deleteOpener = useRef<ComponentRef<typeof Pressable> | null>(null);
+  const focus = useAccessibilityFocus(deleting !== null, deleteOpener, dateControl);
+  const closeEditor = () => {
+    setEditing(null);
+    requestAnimationFrame(() => focusAccessibility(editOpener.current ?? dateControl.current));
+  };
   const selected = chosenDay && days.includes(chosenDay) ? chosenDay : today;
   const entries = entriesForDay(journal, selected);
   const moods = entries.filter(entry => entry.mood);
@@ -62,7 +78,7 @@ export default function ReadMyDayScreen() {
         <Image source={navigationAssets.review} accessible={false} style={styles.reviewIcon} />
         <View style={{ flex: 1 }}>
           <Text variant="small">My journal</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Choose date, ${formatArchiveDay(selected)}`}
+          <Pressable ref={dateControl} accessibilityRole="button" accessibilityLabel={`Choose date, ${formatArchiveDay(selected)}`}
             accessibilityState={{ expanded: open, disabled: !ready || busy }} disabled={!ready || busy}
             onPress={() => setOpen(!open)} style={styles.dateToggle}>
             <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
@@ -75,6 +91,7 @@ export default function ReadMyDayScreen() {
         {days.map(day => <Pressable key={day} accessibilityRole="button" accessibilityState={{ selected: selected === day }}
           style={[styles.dateOption, selected === day && styles.selected]} onPress={() => {
             setChosenDay(day === today ? null : day); setEditing(null); setOpen(false);
+            requestAnimationFrame(() => focusAccessibility(dateControl.current));
           }}>
           <Text>{formatArchiveDay(day)}{day === today ? " · Today" : ""}</Text>
           {selected === day && <Icon name="check" size={18} />}
@@ -99,15 +116,23 @@ export default function ReadMyDayScreen() {
                 {entry.mood && <View style={styles.tag}><MoodIcon mood={entry.mood} size={19} /><Text variant="small">{moodLabel(entry.mood)}</Text></View>}
               </View>
               <View style={styles.entryActions}>
-                <Pressable accessibilityRole="button" accessibilityLabel="Edit moment"
+                <Pressable ref={node => {
+                    if (node) editControls.current.set(entry.id, node);
+                    else editControls.current.delete(entry.id);
+                  }} accessibilityRole="button"
+                  accessibilityLabel={`Edit moment at ${timeShared(entry)}`}
                   accessibilityState={{ disabled: busy || hasActiveEditor }} disabled={busy || hasActiveEditor}
-                  onPress={() => setEditing(entry.id)}
+                  onPress={() => { editOpener.current = editControls.current.get(entry.id) ?? null; setEditing(entry.id); }}
                   style={({ pressed }) => [styles.iconAction, pressed && styles.selected, (busy || hasActiveEditor) && { opacity: 0.45 }]}>
                   <Icon name="pencil" size={20} />
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Delete moment"
+                <Pressable ref={node => {
+                    if (node) deleteControls.current.set(entry.id, node);
+                    else deleteControls.current.delete(entry.id);
+                  }} accessibilityRole="button"
+                  accessibilityLabel={`Delete moment at ${timeShared(entry)}`}
                   accessibilityState={{ disabled: busy || hasActiveEditor }} disabled={busy || hasActiveEditor}
-                  onPress={() => setDeleting(entry)}
+                  onPress={() => { deleteOpener.current = deleteControls.current.get(entry.id) ?? null; setDeleting(entry); }}
                   style={({ pressed }) => [styles.iconAction, pressed && styles.selected, (busy || hasActiveEditor) && { opacity: 0.45 }]}>
                   <Icon name="trash" size={20} color="#B44942" />
                 </Pressable>
@@ -116,21 +141,21 @@ export default function ReadMyDayScreen() {
             {!!entry.text && <Text>{entry.text}</Text>}
             <Text style={styles.label}>{companionAssets[entry.companionId].name}</Text>
             <Text>{entry.reply}</Text>
-            {editing === entry.id && <EntryEditor entry={entry} close={() => setEditing(null)} />}
+            {editing === entry.id && <EntryEditor entry={entry} close={closeEditor} />}
           </View>)}
         </>}
       </View>}
       <Button secondary label="Back to conversation" onPress={back} />
       <JournalActions dayKey={selected} />
       <CloudSyncFooter />
-      <Modal visible={deleting !== null} transparent animationType="fade" onRequestClose={closeDelete}>
+      <Modal visible={deleting !== null} transparent animationType="fade" onRequestClose={closeDelete} onShow={focus.afterLayout} onDismiss={focus.onDismiss}>
         <View style={styles.overlay}><View accessibilityViewIsModal onAccessibilityEscape={closeDelete} style={[shared.card, styles.dialog]}>
-          <Text variant="heading" accessibilityRole="header">Delete this moment?</Text>
+          <Text ref={node => { focus.heading.current = node; }} accessible variant="heading" accessibilityRole="header">Delete this moment?</Text>
           {deleting && <Text>This removes your moment from {formatArchiveDay(deleting.dayKey)} at {timeShared(deleting)} and its companion reply.</Text>}
           {error && <Text accessibilityRole="alert">{error}</Text>}
           <Button secondary label="Keep moment" disabled={busy} onPress={closeDelete} />
           <Button secondary label="Delete moment" disabled={busy} style={{ backgroundColor: "#F6DEDB" }} onPress={async () => {
-            if (deleting && await remove(deleting.id)) setDeleting(null);
+            if (deleting && await remove(deleting.id)) { deleteOpener.current = null; setDeleting(null); }
           }} />
         </View></View>
       </Modal>

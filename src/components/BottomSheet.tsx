@@ -4,11 +4,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme/theme";
 
 /** Fixed backdrop with a separately animated, reusable sheet. Only the handle drags. */
-export function BottomSheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
+export function BottomSheet({ visible, onClose, onPresented, onDismiss, children }: { visible: boolean; onClose: () => void; onPresented?: () => void; onDismiss?: () => void; children: ReactNode }) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const presentedForOpen = useRef(false);
   const offset = useRef(new Animated.Value(height)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const closeRef = useRef(onClose);
@@ -24,15 +25,23 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
     return () => { active = false; subscription.remove(); };
   }, []);
   useEffect(() => {
+    if (!visible) presentedForOpen.current = false;
     if (visible && !mounted) { offset.setValue(height); opacity.setValue(0); setMounted(true); return; }
     if (!mounted) return;
     const animation = Animated.parallel([
       Animated.timing(offset, { toValue: visible ? 0 : sheetHeight.current + 24, duration: reduceMotion ? 0 : 240, useNativeDriver: nativeDriver }),
       Animated.timing(opacity, { toValue: visible ? 1 : 0, duration: reduceMotion ? 0 : 180, useNativeDriver: nativeDriver }),
     ]);
-    animation.start(({ finished }) => { if (finished && !visible) setMounted(false); });
+    animation.start(({ finished }) => {
+      if (!finished) return;
+      if (!visible) setMounted(false);
+      else if (!presentedForOpen.current) {
+        presentedForOpen.current = true;
+        onPresented?.();
+      }
+    });
     return () => animation.stop();
-  }, [visible, mounted, height, offset, opacity, reduceMotion, nativeDriver]);
+  }, [visible, mounted, height, offset, opacity, reduceMotion, nativeDriver, onPresented]);
   const pan = useMemo(() => {
     const returnToTop = () => Animated.timing(offset, {
       toValue: 0, duration: motionRef.current ? 0 : 180, useNativeDriver: nativeDriver,
@@ -55,7 +64,7 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
       onShouldBlockNativeResponder: () => true,
     });
   }, [offset, nativeDriver]);
-  return <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
+  return <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} onDismiss={onDismiss}>
     <View style={styles.overlay} pointerEvents={visible ? "auto" : "none"}>
       <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
         <Pressable testID="bottom-sheet-backdrop" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" focusable={false} onPress={onClose} style={styles.backdrop} />

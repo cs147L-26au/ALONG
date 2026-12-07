@@ -151,6 +151,54 @@ export function nearestSurfaceHit(
   return nearest;
 }
 
+/** Choose the nearest valid plane center in front of the camera. */
+export function accessibleSurfacePlacement(
+  surfaces: ReadonlyMap<string, HorizontalSurface>,
+  camera: Point3,
+  forward: Point3,
+) {
+  let nearest: ReturnType<typeof nearestSurfaceHit> = null;
+  for (const [anchorId, surface] of surfaces) {
+    const sum = surface.boundary.reduce<Point2>(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
+    const count = surface.boundary.length;
+    const feet = worldPoint(surface, [sum[0] / count, sum[1] / count]);
+    const delta: Point3 = [feet[0] - camera[0], feet[1] - camera[1], feet[2] - camera[2]];
+    const distance = Math.hypot(...delta);
+    if (dot(delta, forward) <= 0.05 || !pointOnSurface(surface, feet, 0.001)) continue;
+    if (!nearest || distance < nearest.distance) {
+      nearest = { anchorId, feet, normal: surface.axes[1], distance };
+    }
+  }
+  return nearest;
+}
+
+export type AccessibleMove = "left" | "right" | "closer" | "farther";
+
+export function accessibleSurfaceStep(
+  surface: HorizontalSurface,
+  feet: Point3,
+  cameraForward: Point3,
+  direction: AccessibleMove,
+  cameraPosition: Point3,
+): Point3 | null {
+  const toward: Point3 = [cameraPosition[0] - feet[0], 0, cameraPosition[2] - feet[2]];
+  if (Math.hypot(...toward) < 0.001) {
+    toward[0] = -cameraForward[0];
+    toward[2] = -cameraForward[2];
+  }
+  const length = Math.hypot(...toward);
+  if (!Number.isFinite(length) || length < 0.001) return null;
+  const x = toward[0] / length;
+  const z = toward[2] / length;
+  const offset: Record<AccessibleMove, Point2> = {
+    left: [-z, x], right: [z, -x], closer: [x, z], farther: [-x, -z],
+  };
+  const [dx, dz] = offset[direction];
+  const step = 0.08;
+  const next = pointOnSurface(surface, [feet[0] + dx * step, feet[1], feet[2] + dz * step], Infinity);
+  return next ? worldPoint(surface, next) : null;
+}
+
 export function hitsSprite(
   pointer: Point2,
   projectedCorners: readonly Point2[],

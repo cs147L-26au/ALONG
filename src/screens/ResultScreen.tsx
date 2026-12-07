@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { BackHandler, Image, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import { CompanionNotice } from "../components/CompanionNotice";
 import { friendById } from "../data/companions";
 import { Button, Page, Text } from "../components/ui";
 import { type ActivityId } from "../data/activities";
+import { useAccessibilityFocus } from "../hooks/useAccessibilityFocus";
 import { rewardForSession } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
@@ -20,6 +21,12 @@ export default function ResultScreen() {
   const insets = useSafeAreaInsets();
   const { session, profile, beginDiscovery, continueActivity, catalogById, completionSound, savedUnlockId, dismissFriendUnlock } = useAlong();
   const [notice, setNotice] = useState("");
+  const resultTitle = useRef<ComponentRef<typeof Text>>(null);
+  const completed = session?.status === "completed";
+  const receipt = profile.pendingFriendUnlock;
+  const friend = completed && receipt?.session.id === session.id && savedUnlockId === session.id
+    ? friendById(receipt.friendId) : undefined;
+  const unlockFocus = useAccessibilityFocus(!!friend, resultTitle);
   useFocusEffect(useCallback(() => {
     const back = Platform.OS === "android"
       ? BackHandler.addEventListener("hardwareBackPress", () => {
@@ -43,12 +50,8 @@ export default function ResultScreen() {
       </Page>
     );
   const activity = catalogById[session.activityId];
-  const completed = session.status === "completed";
   const companionId = session.companionId ?? profile.companion;
   const companion = companionAssets[companionId];
-  const receipt = profile.pendingFriendUnlock;
-  const friend = completed && receipt?.session.id === session.id && savedUnlockId === session.id
-    ? friendById(receipt.friendId) : undefined;
   const dismiss = () => dismissFriendUnlock(session.id);
   const continued = (session.continuationCount ?? 0) > 0;
   const picture =
@@ -62,7 +65,7 @@ export default function ResultScreen() {
       home={goHome}
       contentStyle={{ gap: 12 }}
     >
-      <Text variant="title" accessibilityRole="header" style={styles.title}>
+      <Text ref={resultTitle} accessible variant="title" accessibilityRole="header" style={styles.title}>
         {activity.custom ? activity.title : activity.title.replaceAll("Sleepy", companion.name)}
       </Text>
       <View
@@ -119,7 +122,8 @@ export default function ResultScreen() {
           />
         )}
         {friend && (
-        <CompanionNotice friend={friend} onDismiss={dismiss} onSee={() => {
+        <CompanionNotice friend={friend} onDismiss={dismiss} titleRef={unlockFocus.heading}
+          onShow={unlockFocus.afterLayout} onClosed={unlockFocus.onDismiss} onSee={() => {
           dismiss();
           router.push({ pathname: "/companion/[id]", params: { id: friend.id, fromUnlock: "1" } });
         }} />

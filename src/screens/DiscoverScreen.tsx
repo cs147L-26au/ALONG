@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { EnergyDescription } from "../components/EnergyDescription";
 import { EnergySlider } from "../components/EnergySlider";
 import { useRouter } from "expo-router";
@@ -13,6 +13,7 @@ import {
   type ActivityId,
   type Energy,
 } from "../data/activities";
+import { announceAccessibility, focusAccessibility } from "../hooks/useAccessibilityFocus";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets } from "../theme/assets";
 import { colors } from "../theme/theme";
@@ -34,6 +35,7 @@ const suggestionGap = 8;
 export default function DiscoverScreen() {
   const router = useRouter();
   const { profile, energy, setEnergy, suggestions, refresh, undo } = useAlong();
+  const refreshControl = useRef<ComponentRef<typeof Pressable>>(null);
   const { fontScale } = useWindowDimensions();
   const [viewportHeight, setViewportHeight] = useState(0);
   const [suggestionsTop, setSuggestionsTop] = useState(0);
@@ -109,7 +111,13 @@ export default function DiscoverScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Undo refresh"
-              onPress={undo}
+              onPress={() => {
+                undo();
+                requestAnimationFrame(() => {
+                  focusAccessibility(refreshControl.current);
+                  announceAccessibility("Previous suggestions restored.");
+                });
+              }}
               style={styles.undo}
             >
               <DiscoverySymbol name="undo" size={21} />
@@ -119,7 +127,11 @@ export default function DiscoverScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Refresh suggestions"
-            onPress={refresh}
+            ref={refreshControl}
+            onPress={() => {
+              refresh();
+              announceAccessibility("Suggestions refreshed.");
+            }}
             style={styles.refresh}
           >
             <DiscoverySymbol name="refresh" />

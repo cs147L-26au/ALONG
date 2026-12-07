@@ -7,6 +7,7 @@ import { InviteIdeaIcon } from "../components/InviteIdeaIcon";
 import { DiscoverySymbol } from "../components/DiscoverySymbol";
 import { Button, Page, Text } from "../components/ui";
 import { createCustomActivity, customTitleError } from "../domain/customActivities";
+import { spokenDuration } from "../hooks/useAccessibilityFocus";
 import { formatTime } from "../domain/session";
 import { useAlong } from "../state/AlongProvider";
 import { companionAssets, navigationAssets } from "../theme/assets";
@@ -21,6 +22,7 @@ export default function InviteScreen() {
   const companion = companionAssets[profile.companion];
   const [draft, setDraft] = useState("");
   const [duration, setDuration] = useState<number | null>(120);
+  const durationOpener = useRef<ComponentRef<typeof Pressable>>(null);
   const [editingTime, setEditingTime] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -77,7 +79,7 @@ export default function InviteScreen() {
           </View>
           <View style={{ gap: 8 }}>
             <Text style={styles.label}>Duration</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Duration ${duration === null ? "no timer" : formatTime(duration)}. Edit time`} onPress={() => { Keyboard.dismiss(); setEditingTime(true); }} style={styles.duration}>
+            <Pressable ref={durationOpener} accessibilityRole="button" accessibilityLabel={`Edit time. ${duration === null ? "No timer" : spokenDuration(duration)}`} onPress={() => { Keyboard.dismiss(); setEditingTime(true); }} style={styles.duration}>
               <DiscoverySymbol name="clock" size={20} />
               <Text style={{ flex: 1 }}>{duration === null ? "No timer" : `${Math.floor(duration / 60) ? Math.floor(duration / 60) + " min " : ""}${duration % 60 ? duration % 60 + " sec" : ""}`.trim()}</Text>
               <Text style={{ fontWeight: "600" }}>Edit time</Text>
@@ -89,7 +91,7 @@ export default function InviteScreen() {
         </View>
         <View style={{ flex: 1, minHeight: 12 }} />
         <Button label="Send invite" disabled={sending} onPress={send} icon={<Image source={navigationAssets.send} accessible={false} style={{ width: 27, height: 27, resizeMode: "contain" }} />} />
-        <DurationEditor visible={editingTime} value={duration} onClose={() => setEditingTime(false)} onSave={value => { draftId.current = null; setDuration(value); setEditingTime(false); }} />
+        <DurationEditor opener={durationOpener} visible={editingTime} value={duration} onClose={() => setEditingTime(false)} onSave={value => { draftId.current = null; setDuration(value); setEditingTime(false); }} />
       </Page>
     </KeyboardAvoidingView>
   );

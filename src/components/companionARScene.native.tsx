@@ -4,7 +4,7 @@ import { Image, PixelRatio, StyleSheet, View, type GestureResponderEvent } from 
 import type { ViroAnchor, ViroCameraTransform } from "@reactvision/react-viro";
 import { companionArtBounds } from "../theme/companionArtBounds";
 import { companionAssets } from "../theme/assets";
-import { hitsSprite, horizontalSurface, intersectPlaneRay, nearestSurfaceHit, pointOnSurface, type HorizontalSurface, type Point2, type Point3 } from "./arPlaneGeometry";
+import { accessibleSurfacePlacement, accessibleSurfaceStep, hitsSprite, horizontalSurface, intersectPlaneRay, nearestSurfaceHit, pointOnSurface, type HorizontalSurface, type Point2, type Point3 } from "./arPlaneGeometry";
 import { captionWorldPoints, projectCaption, type CaptionProjection } from "./sceneCaptionPosition";
 import type { CameraViewProps, PlacementStatus } from "./cameraPreviewRuntime";
 
@@ -84,7 +84,7 @@ export function createCompanionCameraView(viro: Viro) {
   function CompanionScene({ arSceneNavigator }: { arSceneNavigator?: Projection } = {}) {
     const controls = useContext(Controls);
     if (!controls) throw new Error("Missing AR preview controls");
-    const { companion, source: nextSource, interactive, onCaptionProjection, placeAgain, rescan, onTracking, onPlacement, input } = controls;
+    const { companion, source: nextSource, interactive, onCaptionProjection, placeAgain, rescan, onTracking, onPlacement, input, accessibleCommand } = controls;
     const [surfaces, setSurfaces] = useState(new Map<string, HorizontalSurface>());
     const [placement, setPlacement] = useState<Placement | null>(null);
     const [tracking, setTracking] = useState(false);
@@ -265,6 +265,28 @@ export function createCompanionCameraView(viro: Viro) {
       }
     }
 
+    useImperativeHandle(accessibleCommand, () => action => {
+      const camera = pose.current;
+      if (!interactive || !trackingRef.current || !camera) return "Tracking is not ready. You can turn off the camera to continue.";
+      const current = placementRef.current;
+      if (action === "place") {
+        if (current) return "Companion already placed.";
+        const hit = accessibleSurfacePlacement(surfacesRef.current, camera.position, camera.forward);
+        if (!hit) return "No suitable surface in front of the camera. You can turn off the camera to continue.";
+        touch.current = null;
+        movePlacement({ anchorId: hit.anchorId, feet: hit.feet, normal: hit.normal, id: ++serial.current });
+        return ""; // The transition to the placed status announces success.
+      }
+      if (!current) return "Place the companion first.";
+      const surface = surfacesRef.current.get(current.anchorId);
+      if (!surface) return "Surface lost. Use Place again or turn off the camera.";
+      const feet = accessibleSurfaceStep(surface, current.feet, camera.forward, action, camera.position);
+      if (!feet) return "Cannot move farther in that direction on this surface.";
+      touch.current = null;
+      movePlacement({ ...current, feet, normal: surface.axes[1] });
+      return `Companion moved ${action}.`;
+    });
+
     useImperativeHandle(input, () => ({
       begin(point) {
         touch.current = null;
@@ -427,7 +449,9 @@ export function createCompanionCameraView(viro: Viro) {
     return (
       <Controls.Provider value={{ ...props, input }}>
         <View style={styles.camera}>
-          <ViroARSceneNavigator initialScene={initialScene} autofocus />
+          <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <ViroARSceneNavigator initialScene={initialScene} autofocus />
+          </View>
           <View
             style={StyleSheet.absoluteFill}
             collapsable={false}

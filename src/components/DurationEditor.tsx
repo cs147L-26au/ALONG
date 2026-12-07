@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Pressable, ScrollView, StyleSheet, View, type HostInstance } from "react-native";
 import { validateDuration } from "../domain/session";
 import { colors, shared } from "../theme/theme";
 import { Button, Icon, Text } from "./ui";
 import { DurationWheel } from "./DurationWheel";
+import { useAccessibilityFocus } from "../hooks/useAccessibilityFocus";
 import { BottomSheet } from "./BottomSheet";
 
 const minuteValues = Array.from({ length: 61 }, (_, index) => index);
@@ -16,12 +17,15 @@ export function DurationEditor({
   value,
   onClose,
   onSave,
+  opener,
 }: {
   visible: boolean;
   value: number | null;
   onClose: () => void;
   onSave: (seconds: number | null) => void;
+  opener: RefObject<HostInstance | null>;
 }) {
+  const focus = useAccessibilityFocus(visible, opener);
   const lastTimed = useRef(value ?? 120);
   const [draft, setDraft] = useState(value ?? 120);
   const [untimed, setUntimed] = useState(value === null);
@@ -67,10 +71,10 @@ export function DurationEditor({
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose}>
+    <BottomSheet visible={visible} onClose={onClose} onPresented={focus.afterLayout} onDismiss={focus.onDismiss}>
           <ScrollView scrollEnabled={!moving.minutes && !moving.seconds} style={{ flexShrink: 1 }} contentContainerStyle={styles.content} bounces={false}>
             <View style={[shared.row, { justifyContent: "space-between" }]}>
-              <Text variant="heading" accessibilityRole="header">
+              <Text ref={node => { focus.heading.current = node; }} accessible variant="heading" accessibilityRole="header">
                 Edit time
               </Text>
               <Pressable
@@ -91,7 +95,7 @@ export function DurationEditor({
                 onInteractionChange={movingMinutes}
                 onChange={changeMinutes}
               />
-              <Text style={styles.separator}>:</Text>
+              <Text accessible={false} importantForAccessibility="no" style={styles.separator}>:</Text>
               <DurationWheel
                 key={
                   minutes === 60

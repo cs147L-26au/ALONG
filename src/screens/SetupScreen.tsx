@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Image,
@@ -13,6 +13,7 @@ import { ActivityScene } from "../components/ActivityScene";
 import { DurationEditor } from "../components/DurationEditor";
 import { ReadingCard } from "../components/ReadingCard";
 import { Button, Icon, Page, Text } from "../components/ui";
+import { spokenDuration } from "../hooks/useAccessibilityFocus";
 import { formatTime } from "../domain/session";
 import { readingStore } from "../services/readingStore";
 import { useAlong } from "../state/AlongProvider";
@@ -34,6 +35,7 @@ export default function SetupScreen() {
   );
   const [readingToken] = useState(() => `setup:${Date.now()}:${Math.random()}`);
   const readingScope = `${readingToken}:${routeId}`;
+  const durationOpener = useRef<ComponentRef<typeof Pressable>>(null);
   const [editing, setEditing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(height - insets.top - insets.bottom - 64);
@@ -98,7 +100,8 @@ export default function SetupScreen() {
       <Pressable
         accessibilityRole="button"
         onLayout={event => measure("duration", event.nativeEvent.layout.height)}
-        accessibilityLabel={`Duration ${duration === null ? "no timer" : formatTime(duration)}. Edit time`}
+        ref={durationOpener}
+        accessibilityLabel={`Edit time. ${duration === null ? "No timer" : spokenDuration(duration)}`}
         onPress={() => setEditing(true)}
         style={[
           shared.row,
@@ -190,6 +193,7 @@ export default function SetupScreen() {
       </View>
       <DurationEditor
         visible={editing}
+        opener={durationOpener}
         value={duration}
         onClose={() => setEditing(false)}
         onSave={(value) => {

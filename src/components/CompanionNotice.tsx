@@ -1,22 +1,26 @@
-import { Image, Modal, Pressable, StyleSheet, View } from "react-native";
+import type { RefObject } from "react";
+import { Image, Modal, Pressable, StyleSheet, View, type HostInstance } from "react-native";
 import type { Friend } from "../data/companions";
 import { colors, shared } from "../theme/theme";
 import { Button, Text } from "./ui";
 
-export function CompanionNotice({ friend, onDismiss, onSee }: {
+export function CompanionNotice({ friend, onDismiss, onSee, titleRef, onShow, onClosed }: {
   friend: Friend;
   onDismiss: () => void;
   onSee: () => void;
+  titleRef: RefObject<HostInstance | null>;
+  onShow: () => void;
+  onClosed: () => void;
 }) {
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onDismiss}>
+    <Modal visible transparent animationType="fade" onRequestClose={onDismiss} onShow={onShow} onDismiss={onClosed}>
       <View style={styles.overlay}>
         <View accessibilityViewIsModal onAccessibilityEscape={onDismiss} style={[shared.card, styles.dialog]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close new companion"
             onPress={onDismiss} style={styles.close}>
             <Text style={{ fontSize: 26, lineHeight: 30 }}>×</Text>
           </Pressable>
-          <Text variant="heading" accessibilityRole="header">New companion!</Text>
+          <Text ref={node => { titleRef.current = node; }} accessible variant="heading" accessibilityRole="header">New companion!</Text>
           <Image source={friend.body} accessible={false} style={styles.art} />
           <Text>You unlocked {friend.name}.</Text>
           <Button label="See the new friend" onPress={onSee} />

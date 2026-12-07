@@ -1,4 +1,5 @@
-import type { ComponentType } from "react";
+import type { ComponentType, RefObject } from "react";
+import type { AccessibleMove } from "./arPlaneGeometry";
 import type { CaptionProjection } from "./sceneCaptionPosition";
 import type { CompanionId } from "../theme/assets";
 
@@ -6,9 +7,13 @@ export type CameraTracking = "waiting" | "unavailable" | "limited" | "normal";
 
 export type PlacementStatus = "scanning" | "select" | "placed" | "surface-lost" | "image-failed";
 
+export type AccessibleCameraAction = "place" | AccessibleMove;
+export type AccessibleCameraCommand = (action: AccessibleCameraAction) => string;
+
 export type CameraViewProps = {
   source: number;
   interactive: boolean;
+  accessibleCommand: RefObject<AccessibleCameraCommand | null>;
   onCaptionProjection?: (projection: CaptionProjection | null) => void;
   companion: CompanionId;
   placeAgain: number;

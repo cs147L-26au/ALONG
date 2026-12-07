@@ -1,5 +1,5 @@
 import { SceneViewport } from "./LiveScene";
-import React, { type ReactNode } from "react";
+import React, { type ComponentProps, type ReactNode } from "react";
 import {
   Image,
   Pressable,
@@ -21,7 +21,7 @@ export function Text({
   variant = "body",
   style,
   ...props
-}: TextProps & { variant?: "body" | "title" | "heading" | "small" }) {
+}: TextProps & { variant?: "body" | "title" | "heading" | "small"; ref?: ComponentProps<typeof NativeText>["ref"] }) {
   return (
     <NativeText
       {...props}
@@ -160,17 +160,20 @@ export function Button({
   icon,
   secondary = false,
   disabled = false,
+  ref,
   style,
 }: {
   label: string;
   onPress: () => void;
   icon?: ReactNode;
+  ref?: ComponentProps<typeof Pressable>["ref"];
   secondary?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}

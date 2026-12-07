@@ -69,15 +69,18 @@ export function DurationWheel({ label, values, value, disabled, onChange, onInte
   )), [values]);
 
   return <View style={styles.column}>
-    <Text style={styles.label}>{label}</Text>
+    <Text accessible={false} importantForAccessibility="no" style={styles.label}>{label}</Text>
     <View accessible accessibilityRole="adjustable" accessibilityLabel={label}
-      accessibilityValue={{ min: values[0], max: values[values.length - 1], now: value, text: String(value).padStart(2, "0") }}
+      accessibilityValue={{ min: values[0], max: values[values.length - 1], now: value, text: `${value} ${value === 1 ? label.toLowerCase().slice(0, -1) : label.toLowerCase()}` }}
       accessibilityState={{ disabled }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={event => {
-        if (disabled) return;
-        const step = event.nativeEvent.actionName === "increment" ? 1 : -1;
+        const action = event.nativeEvent.actionName;
+        if (disabled || (action !== "increment" && action !== "decrement")) return;
+        const step = action === "increment" ? 1 : -1;
+        const next = values[Math.max(0, Math.min(values.length - 1, index + step))];
+        if (next === value) return;
         controller.sync(index * ROW_HEIGHT);
-        callbacks.current.onChange(values[Math.max(0, Math.min(values.length - 1, index + step))]);
+        callbacks.current.onChange(next);
       }} style={[styles.wheel, disabled && styles.disabled]}>
       <View style={styles.viewport}>
         <Animated.ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.rows}

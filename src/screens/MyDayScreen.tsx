@@ -6,6 +6,7 @@ import { CloudSyncFooter } from "../components/CloudSync";
 import { JournalActions, JournalStatus } from "../components/JournalActions";
 import { MoodIcon } from "../components/MoodIcon";
 import { MOODS, dayExamples, entriesForDay, momentError } from "../domain/journal";
+import { announceAccessibility } from "../hooks/useAccessibilityFocus";
 import { useAlong } from "../state/AlongProvider";
 import { useJournal } from "../state/JournalProvider";
 import { companionAssets, navigationAssets, sceneAssets } from "../theme/assets";
@@ -58,11 +59,14 @@ export default function MyDayScreen() {
         <View accessibilityRole="radiogroup" accessibilityLabel="How are you feeling?" style={{ gap: 5 }}>
           <Text style={styles.label}>How are you feeling?</Text>
           <View style={{ flexDirection: "row", gap: 5 }}>
-            {MOODS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={value[0].toUpperCase()+value.slice(1)} accessibilityState={{ selected: mood === value, disabled: !ready || busy }} aria-pressed={mood === value} disabled={!ready || busy} onPress={() => changeMood(mood === value ? null : value)} style={[styles.mood, mood === value && styles.selected]}><MoodIcon mood={value} /><Text style={styles.tag}>{value[0].toUpperCase()+value.slice(1)}</Text></Pressable>)}
+            {MOODS.map(value => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={value[0].toUpperCase()+value.slice(1)} accessibilityState={{ checked: mood === value, disabled: !ready || busy }} aria-checked={mood === value} disabled={!ready || busy} onPress={() => changeMood(mood === value ? null : value)} style={[styles.mood, mood === value && styles.selected]}><MoodIcon mood={value} /><Text style={styles.tag}>{value[0].toUpperCase()+value.slice(1)}</Text></Pressable>)}
           </View>
         </View>
         <View style={{ gap: 6 }}><Text style={styles.label}>{title}</Text><TextInput accessibilityLabel={title} placeholder="Write a few words…" placeholderTextColor={colors.muted} value={draft} onChangeText={changeDraft} editable={ready && !busy} maxLength={2000} multiline textAlignVertical="top" style={styles.input} /></View>
-        <Button label="Share" disabled={!ready || busy || !!momentError(draft, mood)} icon={<Image source={navigationAssets.send} accessible={false} style={{ width: 24, height: 24, resizeMode: "contain" }} />} style={{ minHeight: 46, paddingVertical: 8, borderRadius: 12 }} onPress={async () => { Keyboard.dismiss(); if (await share(profile.companion)) setExamplesOpen(false); }} />
+        <Button label="Share" disabled={!ready || busy || !!momentError(draft, mood)} icon={<Image source={navigationAssets.send} accessible={false} style={{ width: 24, height: 24, resizeMode: "contain" }} />} style={{ minHeight: 46, paddingVertical: 8, borderRadius: 12 }} onPress={async () => { Keyboard.dismiss(); if (await share(profile.companion)) {
+          setExamplesOpen(false);
+          announceAccessibility("Moment saved. The companion’s reply is in your conversation.");
+        } }} />
         <View>
           <Pressable accessibilityRole="button" accessibilityLabel="Try an example" accessibilityState={{ expanded: examplesOpen }} aria-expanded={examplesOpen} onPress={() => setExamplesOpen(value => !value)} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 5 }}><View style={{ transform: [{ rotate: examplesOpen ? "90deg" : "0deg" }] }}><Icon name="chevron" size={14} /></View><Text style={styles.exampleLabel}>Try an example</Text></Pressable>
           {examplesOpen && <View style={{ gap: 6 }}>{dayExamples.map(example => <Button key={example.text} secondary label={example.text} disabled={busy || !ready} style={{ minHeight: 44, borderRadius: 12, paddingVertical: 8 }} onPress={() => changeDraft(example.text)} />)}<Text variant="small">Companion replies are prewritten.</Text></View>}

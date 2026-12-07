@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useFocusEffect } from "expo-router";
 import {
-  ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet,
+  ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, type HostInstance,
   useWindowDimensions, View,
 } from "react-native";
+import { announceAccessibility, useAccessibilityFocus } from "../hooks/useAccessibilityFocus";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { readingStore } from "../services/readingStore";
 import { colors, shared } from "../theme/theme";
@@ -21,19 +22,33 @@ export function ReadingCard({ scope, label = "Find something to read", enabled =
   useFocusEffect(useCallback(() => close, [close]));
   useEffect(() => { if (!enabled) close(); }, [enabled, close]);
   const visible = enabled && state.viewer === scope;
+  const opener = useRef<HostInstance | null>(null);
+  const focus = useAccessibilityFocus(visible, opener);
+  const lastTitle = useRef<{ title?: string } | null>(null);
+  const title = state.poem?.title;
+  useEffect(() => {
+    if (!visible) {
+      lastTitle.current = null;
+      return;
+    }
+    if (lastTitle.current && title && title !== lastTitle.current.title) {
+      announceAccessibility(`Poem available. ${title}.`);
+    }
+    lastTitle.current = { title };
+  }, [visible, title]);
 
   return (
     <>
-      <Button secondary label={label} disabled={!enabled}
+      <Button ref={node => { opener.current = node; }} secondary label={label} disabled={!enabled}
         onPress={() => readingStore.open(scope)} icon={<Icon name="library" size={20} />} />
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={close} onShow={focus.afterLayout} onDismiss={focus.onDismiss}>
         <View style={[styles.overlay, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={close}
-            accessibilityRole="button" accessibilityLabel="Close reading" />
-          <View accessibilityViewIsModal style={[shared.card, styles.dialog,
+            accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" focusable={false} />
+          <View accessibilityViewIsModal onAccessibilityEscape={close} style={[shared.card, styles.dialog,
             { maxHeight: Math.max(240, height - insets.top - insets.bottom - 48) }]}>
             <View style={styles.header}>
-              <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>Something to read</Text>
+              <Text ref={node => { focus.heading.current = node; }} accessible variant="heading" accessibilityRole="header" style={{ flex: 1 }}>Something to read</Text>
               <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close reading"
                 style={styles.close}><Icon name="close" /></Pressable>
             </View>

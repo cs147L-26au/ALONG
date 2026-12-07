@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, sceneControlFill } from "../theme/theme";
 import { spatialCaptionLayout, type CaptionProjection } from "./sceneCaptionPosition";
 import { SessionSymbol } from "./SessionSymbol";
@@ -15,6 +15,8 @@ export function SessionCaptionBubble({ caption, spatial }: {
   return (
     <View
       pointerEvents="none"
+      accessibilityElementsHidden={Platform.OS !== "web"}
+      importantForAccessibility={Platform.OS === "web" ? "auto" : "no-hide-descendants"}
       style={[
         styles.captionBubble,
         spatial
@@ -23,10 +25,24 @@ export function SessionCaptionBubble({ caption, spatial }: {
       ]}
     >
       <Text style={styles.speaker}>{caption.companion} says</Text>
-      <Text style={styles.caption} accessibilityLiveRegion="polite" aria-live="polite">
+      <Text style={styles.caption} aria-live={Platform.OS === "web" ? "polite" : undefined}>
         {caption.text}
       </Text>
     </View>
+  );
+}
+
+/** A native reading target stays in the scene slot when AR projections move. */
+export function AccessibleSceneCaption({ caption }: { caption: SceneCaption }) {
+  if (Platform.OS === "web") return null;
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={`${caption.companion} says: ${caption.text}`}
+      pointerEvents="none"
+      style={styles.captionTarget}
+    />
   );
 }
 
@@ -61,6 +77,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFBF2F5",
     boxShadow: "0px 2px 5px rgba(38,48,32,0.2)",
   },
+  captionTarget: { position: "absolute", left: 10, right: 10, top: 60, height: 44 },
   regularCaption: { left: 10, right: 10, top: 60 },
   speaker: { fontFamily: "Inter", fontSize: 14, lineHeight: 20, color: "#634830" },
   caption: {

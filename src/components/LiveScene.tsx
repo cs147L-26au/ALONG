@@ -7,11 +7,12 @@ import {
   Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet,
   Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle,
 } from "react-native";
-import { navigationAssets, type CompanionId } from "../theme/assets";
+import { companionAssets, navigationAssets, type CompanionId } from "../theme/assets";
 import { useAlong } from "../state/AlongProvider";
 import { colors, sceneControlFill } from "../theme/theme";
-import { prepareCamera, readCameraPermission, type CameraRuntimeResult, type CameraTracking, type PlacementStatus } from "./cameraPreviewRuntime";
-import { SessionCaptionBubble, type SceneCaption } from "./SessionCaptions";
+import { announceAccessibility } from "../hooks/useAccessibilityFocus";
+import { prepareCamera, readCameraPermission, type AccessibleCameraAction, type AccessibleCameraCommand, type CameraRuntimeResult, type CameraTracking, type PlacementStatus } from "./cameraPreviewRuntime";
+import { AccessibleSceneCaption, SessionCaptionBubble, type SceneCaption } from "./SessionCaptions";
 import type { CaptionProjection } from "./sceneCaptionPosition";
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -93,6 +94,7 @@ class ARBoundary extends Component<{ children: ReactNode; onFailure: () => void 
 export function LiveSceneProvider({ children }: { children: ReactNode }) {
   const { setSystemCameraPrompt } = useAlong();
   const root = useRef<ComponentRef<typeof View>>(null);
+  const accessibleCommand = useRef<AccessibleCameraCommand | null>(null);
   const attempt = useRef<AbortController | null>(null);
   const cameraRef = useRef<ActiveCamera | null>(null);
   const slotRef = useRef<SceneSlot | null>(null);
@@ -272,6 +274,7 @@ export function LiveSceneProvider({ children }: { children: ReactNode }) {
           <View
             pointerEvents={visible ? "box-none" : "none"}
             accessibilityElementsHidden={!visible}
+            importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
             style={[styles.clip, {
               left: layout.clip.x, top: layout.clip.y,
               width: Math.max(1, layout.clip.width), height: Math.max(1, layout.clip.height),
@@ -289,6 +292,7 @@ export function LiveSceneProvider({ children }: { children: ReactNode }) {
                   companion={art.companion}
                   source={art.source}
                   interactive={visible}
+                  accessibleCommand={accessibleCommand}
                   placeAgain={placeAgain}
                   rescan={rescan}
                   onPlacement={setPlacement}
@@ -309,6 +313,11 @@ export function LiveSceneProvider({ children }: { children: ReactNode }) {
                   )}
                   <SceneControls
                     tracking={tracking} placement={placement}
+                    companion={companionAssets[art.companion].name}
+                    onAccessibleAction={action => {
+                      const message = accessibleCommand.current?.(action);
+                      if (message) announceAccessibility(message);
+                    }}
                     onPlaceAgain={() => {
                       setCaptionProjection(null);
                       setPlaceAgain(value => value + 1);
@@ -326,8 +335,22 @@ export function LiveSceneProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function SceneControls({ tracking, placement, onPlaceAgain, onScanAgain }: {
+const placeActions = [{ name: "place", label: "Place companion on detected surface" }];
+const moveActions = [
+  { name: "left", label: "Move companion left" },
+  { name: "right", label: "Move companion right" },
+  { name: "closer", label: "Move companion closer" },
+  { name: "farther", label: "Move companion farther away" },
+];
+
+function isCameraAction(name: string): name is AccessibleCameraAction {
+  return name === "place" || name === "left" || name === "right" || name === "closer" || name === "farther";
+}
+
+function SceneControls({ tracking, placement, companion, onAccessibleAction, onPlaceAgain, onScanAgain }: {
   tracking: CameraTracking;
+  companion: string;
+  onAccessibleAction: (action: AccessibleCameraAction) => void;
   placement: PlacementStatus;
   onPlaceAgain: () => void;
   onScanAgain: () => void;
@@ -349,10 +372,25 @@ function SceneControls({ tracking, placement, onPlaceAgain, onScanAgain }: {
             : placement === "image-failed" ? "Companion picture unavailable"
               : "Live camera";
   const canReplace = placement === "placed" || placement === "surface-lost" || placement === "image-failed";
+  const canPlace = tracking === "normal" && placement === "select";
+  const canMove = tracking === "normal" && placement === "placed";
+  const spokenStatus = canPlace ? "Surface detected. Place companion is available in Actions."
+    : canMove ? `${companion} is on the surface. Move companion is available in Actions.`
+      : text;
+  useEffect(() => { announceAccessibility(spokenStatus); }, [spokenStatus]);
   return (
     <>
       <View pointerEvents="none" style={styles.status}>
-        <Text accessibilityLiveRegion="polite" style={styles.statusText}>{text}</Text>
+        <Text
+          accessible
+          accessibilityLabel={spokenStatus}
+          accessibilityActions={canPlace ? placeActions : canMove ? moveActions : undefined}
+          onAccessibilityAction={event => {
+            const { actionName } = event.nativeEvent;
+            if (isCameraAction(actionName)) onAccessibleAction(actionName);
+          }}
+          style={styles.statusText}
+        >{text}</Text>
       </View>
       <CameraToggle />
       {(canRescan || canReplace) && (
@@ -452,6 +490,7 @@ export function LiveSceneWindow({ companion, source, radius, style, children, ov
         <CameraToggle />
         {overlay}
       </>}
+      {caption && <AccessibleSceneCaption caption={caption} />}
     </View>
   );
 }
